@@ -27,7 +27,7 @@ const {
 	path = '/',
 	alternatePath,
 	pageType = 'profile',
-	ogImagePath = '/og-poliklot-2026-11.jpg',
+	ogImagePath = '/og-poliklot-2026-12-eclipse.jpg',
 	ogImageAlt: defaultOgImageAlt,
 	datePublished,
 	dateModified = '2026-09-08',
@@ -44,7 +44,9 @@ const article = pageType === 'article'
 	: undefined;
 if (pageType === 'article' && !article) throw new Error(`Missing article metadata for ${canonical.pathname}`);
 const ogImage = new URL(article?.shareImage.src ?? ogImagePath, siteUrl);
-const ogImageAlt = article?.shareImage.alt ?? defaultOgImageAlt ?? 'Игорь Майоров / Poliklot — от идеи к продукту. Свои проекты и ИИ-команда.';
+const ogImageAlt = article?.shareImage.alt ?? defaultOgImageAlt ?? (locale === 'ru'
+	? 'Poliklot — человек на краю скалы перед огненным глазом орла, похожим на солнечное затмение.'
+	: 'Poliklot — a figure on a cliff faces a fiery eagle’s eye that looks like a solar eclipse.');
 const personId = new URL('/#igor-poliklot', siteUrl);
 const rootClassName = getRootClassName({ theme: 'light' });
 const languageHref = alternatePath ?? (locale === 'ru' ? '/en/' : '/');

@@ -4,6 +4,8 @@ import {copy, person, TELEGRAM_URL} from '../src/data/site.ts';
 import {projects} from '../src/data/projects.ts';
 import {publishedArticles} from '../src/data/articles.ts';
 
+const coverPath = '/og-poliklot-2026-12-eclipse.jpg';
+
 function schemas(html) {
 	return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
 		.flatMap(([, json]) => JSON.parse(json));
@@ -36,7 +38,8 @@ for (const locale of ['ru', 'en']) {
 		assert.ok(html.includes(`id="project-${project.id}"`));
 		assert.ok(html.includes(`href="${project.url}"`));
 	}
-	assert.ok(html.includes('https://poliklot.ru/og-poliklot-2026-11.jpg'));
+	assert.ok(html.includes(`property="og:image" content="https://poliklot.ru${coverPath}"`));
+	assert.ok(html.includes(`name="twitter:image" content="https://poliklot.ru${coverPath}"`));
 }
 
 for (const article of publishedArticles) {
@@ -47,6 +50,6 @@ for (const article of publishedArticles) {
 	assert.ok(html.includes('href="/#about"'), `${article.slug}: visible author link`);
 }
 
-const cover = await readFile(new URL('../public/og-poliklot-2026-11.jpg', import.meta.url));
-assert.deepEqual(await readFile(new URL('../dist/og-poliklot-2026-11.jpg', import.meta.url)), cover);
+const cover = await readFile(new URL(`../public${coverPath}`, import.meta.url));
+assert.deepEqual(await readFile(new URL(`../dist${coverPath}`, import.meta.url)), cover);
 console.log(`Personal brand checked: RU/EN identity, ${projects.length} projects, AI team, author links and social cover.`);
