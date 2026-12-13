@@ -187,14 +187,16 @@ test('compact parts and documents are covered before the neutral frontend handof
 	assert.equal(at('product-grid', 100), '0');
 });
 
-test('independent native tracks add two screens without stretching later chapters', () => {
+test('the longer product track keeps the five-screen layers timeline aligned at the handoff', () => {
 	assert.match(layers, /timeline-scope: --scope-layers, --product-story/);
-	assert.match(layers, /\.product-timeline-track \{ top: 0; height: calc\(4 \* var\(--stage-height\)\); view-timeline: --product-story block/);
-	assert.match(layers, /\.layers-timeline-track \{ top: calc\(2 \* var\(--stage-height\)\); bottom: 0; view-timeline: --scope-layers block/);
-	assert.match(opening, /#scope-1 \{ height: calc\(3 \* var\(--stage-height\)\)/);
+	const screens = Number(layers.match(/--product-scroll-span: calc\((\d+) \* var\(--stage-height\)\)/)?.[1]);
+	assert.equal(screens, 6);
+	assert.match(layers, /\.product-timeline-track \{ top: 0; height: calc\(var\(--product-scroll-span\) \+ var\(--stage-height\)\); view-timeline: --product-story block/);
+	assert.match(layers, /\.layers-timeline-track \{ top: calc\(var\(--product-scroll-span\) - var\(--stage-height\)\); bottom: 0; view-timeline: --scope-layers block/);
+	assert.match(opening, /#scope-1 \{ height: var\(--product-scroll-span\)/);
 	assert.ok(layers.indexOf('view-timeline-inset:') > layers.indexOf('view-timeline: --scope-layers'), 'inset follows the shorthand that resets it');
-	// 3 product screens + 5 original chapters = 8; contain subtracts 1 viewport.
-	const productSpan = 4 - 1, laterStart = 2, laterSpan = 8 - laterStart - 1;
+	// Each contain range excludes one stage height. The layers start one stage before the handoff.
+	const productSpan = screens, laterStart = screens - 1, laterSpan = screens + 5 - laterStart - 1;
 	assert.equal(productSpan, laterStart + .2 * laterSpan);
 	assert.equal(laterSpan, 5);
 	assert.match(layers, /class="scope-opening-camera" data-story-motion/);

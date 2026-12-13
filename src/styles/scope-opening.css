@@ -95,7 +95,7 @@
 @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) and (timeline-scope: --scope-layers) {
 	@media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (min-width: 901px) and (min-height: 700px) {
 		.scope-presentation .product-fallback { display: none; }
-		.scope-presentation #scope-1 { height: calc(3 * var(--stage-height)); display: block; padding-top: calc(var(--stage-height) * .14); }
+		.scope-presentation #scope-1 { height: var(--product-scroll-span); display: block; padding-top: calc(var(--stage-height) * .14); }
 		.scope-presentation #scope-1 .chapter-copy { position: sticky; top: calc(4.25rem + var(--stage-height) * .14); }
 		.scope-scene [data-story-motion] { animation-duration: auto; animation-timing-function: cubic-bezier(.45, 0, .2, 1); animation-fill-mode: both; animation-timeline: --product-story; animation-range: contain 0% contain 100%; }
 		.scope-scene .scope-opening-camera { animation-name: product-camera; }

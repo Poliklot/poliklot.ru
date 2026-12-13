@@ -113,8 +113,9 @@ const panels: PanelKind[] = ['frontend', 'backend', 'devops', 'access'];
 	.front-complete strong { padding: 1rem; font-size: clamp(2.8rem, 5.3vw, 4.9rem); font-weight: 650; letter-spacing: -0.07em; }
 	.scope-light { position: absolute; inset: 5% 0; background: radial-gradient(ellipse at 50% 60%, #1269e826, transparent 68%); }
 
-	/* The original five-screen timeline starts two screens later. Its 20% is
-	   the end of the independent three-screen product story. Later surfaces hold
+	/* The product story gets more scroll distance for its short transitions.
+	   The five-screen layers timeline starts one stage before the handoff so its
+	   20% still aligns with the end of the product story. Later surfaces hold
 	   while content is read. Completed cards leave the stage instead of ghosting.
 	   Geometry invariant: all surfaces stay opaque and PARALLEL, with a fixed
 	   depth order (3, 1, -1, -3). Only the common camera rotates. Depth lives on
@@ -123,10 +124,13 @@ const panels: PanelKind[] = ['frontend', 'backend', 'devops', 'access'];
 	   These CSS-owned layers remain reversible, with no timers, inertia or scroll hijacking. */
 	@supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) and (timeline-scope: --scope-layers) {
 		@media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (min-width: 901px) and (min-height: 700px) {
-			.scope-presentation { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3rem; timeline-scope: --scope-layers, --product-story; }
+			.scope-presentation {
+				--product-scroll-span: calc(6 * var(--stage-height));
+				display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 3rem; timeline-scope: --scope-layers, --product-story;
+			}
 			.product-timeline-track, .layers-timeline-track { display: block; position: absolute; left: 0; width: 1px; opacity: 0; pointer-events: none; }
-			.product-timeline-track { top: 0; height: calc(4 * var(--stage-height)); view-timeline: --product-story block; }
-			.layers-timeline-track { top: calc(2 * var(--stage-height)); bottom: 0; view-timeline: --scope-layers block; }
+			.product-timeline-track { top: 0; height: calc(var(--product-scroll-span) + var(--stage-height)); view-timeline: --product-story block; }
+			.layers-timeline-track { top: calc(var(--product-scroll-span) - var(--stage-height)); bottom: 0; view-timeline: --scope-layers block; }
 			.product-timeline-track, .layers-timeline-track { view-timeline-inset: 4.25rem 0; }
 			.scope-scene { position: sticky; top: 4.25rem; grid-column: 2; grid-row: 1; height: var(--stage-height); display: grid; place-items: center; align-self: start; overflow: clip; }
 			.scope-chapters { grid-column: 1; grid-row: 1; display: block; }
