@@ -1,6 +1,9 @@
+name: poliklot-analytics
+
 services:
   analytics:
-    image: arp242/goatcounter:2.7.0
+    image: poliklot/goatcounter:2.7.0-ru1
+    build: ./goatcounter
     container_name: poliklot-analytics
     restart: unless-stopped
     command:
@@ -12,12 +15,11 @@ services:
     volumes:
       - goatcounter_data:/home/goatcounter/goatcounter-data
     networks:
-      - pravosloy_internal
+      - site-edge
 
 volumes:
   goatcounter_data:
 
 networks:
-  pravosloy_internal:
+  site-edge:
     external: true
-    name: pravosloy_internal

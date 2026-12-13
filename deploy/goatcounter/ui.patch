@@ -1,0 +1,182 @@
+--- a/tpl/settings_main.gohtml
++++ b/tpl/settings_main.gohtml
+@@ -6,6 +6,16 @@
+ <div class="form-wrap">
+ 	<form method="post" action="{{.Base}}/settings/main" class="vertical">
+ 		<input type="hidden" name="csrf" value="{{.User.CSRFToken}}">
++
++		<fieldset id="section-browser-tracking">
++			<legend>{{.T "poliklot/browser-tracking|Your own visits"}}</legend>
++			<p>{{.T "poliklot/browser-tracking-help|Open a link to disable or enable counting your own visits to poliklot.ru. Each link sets a fixed state; opening it again does not toggle the setting."}}</p>
++			<ul>
++				<li><a href="/#analytics-off" target="_blank" rel="noopener">{{.T "poliklot/tracking-off|Disable counting in this browser (opens in a new tab)"}}</a></li>
++				<li><a href="/#analytics-on" target="_blank" rel="noopener">{{.T "poliklot/tracking-on|Enable counting in this browser (opens in a new tab)"}}</a></li>
++			</ul>
++			<p>{{.T "poliklot/browser-tracking-scope|The preference only applies to this browser profile. Set it separately on other devices and in private windows. Clearing site data resets it. Previously collected visits are not deleted. No need to press Save."}}</p>
++		</fieldset>
+ 
+ 		<fieldset id="section-site">
+ 			<legend>{{.T "header/site-settings|Site settings"}}</legend>
+@@ -108,10 +118,6 @@
+ 			<span>{{.T `help/ignore-ips|
+ 				Never count requests coming from these IP addresses. Comma-separated. Only supports exact matches. %[Add your current IP].`
+ 					(tag "a" `href="#_" id="add-ip"`)}}
+-				{{if .Site.LinkDomain}}<br>
+-					<span>{{.T `help/ignore-ips-2|Alternatively, %[disable for this browser] (click again to enable).`
+-						(tag "a" (printf `target="_blank" href="%s#toggle-goatcounter"` (.Site.LinkDomainURL true)))}}
+-				{{end}}
+ 			</span>
+ 		</fieldset>
+ 
+--- a/tpl/_backend_top.gohtml
++++ b/tpl/_backend_top.gohtml
+@@ -1,5 +1,5 @@
+ <!DOCTYPE html>
+-<html lang="en">
++<html lang="{{if .User.Settings.Language}}{{.User.Settings.Language}}{{else}}en{{end}}">
+ <head>
+ 	{{template "_favicon.gohtml" .}}
+ 	<meta name="viewport" content="width=device-width, initial-scale=1">
+--- a/tpl/_settings_nav.gohtml
++++ b/tpl/_settings_nav.gohtml
+@@ -12,6 +12,6 @@
+ 		{{end}}
+ 	{{end}}
+ 	{{if .User.AccessSuperuser}}
+-		<a class="{{if has_prefix .Path "/settings/server"}}active{{end}}"  href="{{.Base}}/settings/server">Server management</a>
++		<a class="{{if has_prefix .Path "/settings/server"}}active{{end}}"  href="{{.Base}}/settings/server">{{.T "poliklot/server|Server management"}}</a>
+ 	{{end}}
+ </nav>
+--- a/tpl/settings_server.gohtml
++++ b/tpl/settings_server.gohtml
+@@ -1,25 +1,24 @@
+ {{template "_backend_top.gohtml" .}}
+ {{template "_settings_nav.gohtml" .}}
+ 
+-<h2 id="setting">Server management</h2>
++<h2 id="setting">{{.T "poliklot/server|Server management"}}</h2>
+ 
+ <pre>
+-Version:   {{.Version}}
++{{.T "poliklot/version|Version:"}}   {{.Version}}
+ Go:        {{.Go}} {{.GOOS}}/{{.GOARCH}} (race={{.Race}} cgo={{.Cgo}})
+-Database:  {{.Database}}
+-Uptime:    {{.Uptime}}
++{{.T "poliklot/database|Database:"}}  {{.Database}}
++{{.T "poliklot/uptime|Uptime:"}}    {{.Uptime}}
+ </pre>
+ 
+-<style>li >a { display: inline-block; width: 9em; }</style>
+-<p>Various special pages for server management; these pages are available only
+-to users with “server mangagement” access set.</p>
++<style>li >a { display: inline-block; min-width: 12em; }</style>
++<p>{{.T "poliklot/server-help|These pages are available only to users with server management access."}}</p>
+ <ul>
+-	<li><a href="{{.Base}}/bosmang/cache"   >Cache</a>            – View contents of caches.</li>
+-	<li><a href="{{.Base}}/bosmang/bgrun"   >Background tasks</a> – View and manage background tasks.</li>
+-	<li><a href="{{.Base}}/bosmang/metrics" >Metrics</a>          – Some performance metrics.</li>
+-	<li><a href="{{.Base}}/bosmang/profile" >Profile</a>          – Go internal performance metrics (pprof).</li>
+-	<li><a href="{{.Base}}/bosmang/error"   >Error</a>            – Generate an error; for testing logs and -errors flag.</li>
+-	<li><a href="{{.Base}}/bosmang/email"   >Email</a>            – Send test email, for testing <code>-smtp</code> setting.</li>
++	<li><a href="{{.Base}}/bosmang/cache"   >{{.T "poliklot/cache|Cache"}}</a>            – {{.T "poliklot/cache-help|View contents of caches."}}</li>
++	<li><a href="{{.Base}}/bosmang/bgrun"   >{{.T "poliklot/tasks|Background tasks"}}</a> – {{.T "poliklot/tasks-help|View and manage background tasks."}}</li>
++	<li><a href="{{.Base}}/bosmang/metrics" >{{.T "poliklot/metrics|Metrics"}}</a>          – {{.T "poliklot/metrics-help|Some performance metrics."}}</li>
++	<li><a href="{{.Base}}/bosmang/profile" >{{.T "poliklot/profile|Profile"}}</a>          – {{.T "poliklot/profile-help|Go internal performance metrics (pprof)."}}</li>
++	<li><a href="{{.Base}}/bosmang/error"   >{{.T "poliklot/error|Error"}}</a>            – {{.T "poliklot/error-help|Generate an error; for testing logs and -errors flag."}}</li>
++	<li><a href="{{.Base}}/bosmang/email"   >{{.T "poliklot/email|Email"}}</a>            – {{.T "poliklot/email-help|Send test email, for testing <code>-smtp</code> setting."}}</li>
+ </ul>
+ 
+ {{template "_backend_bottom.gohtml" .}}
+--- a/tpl/user_pref.gohtml
++++ b/tpl/user_pref.gohtml
+@@ -52,8 +52,8 @@
+ 				<option {{option_value .User.Settings.DateFormat "2006-01-02"}}>year-month-day (2006-01-02)</option>
+ 				<option {{option_value .User.Settings.DateFormat "02-01-2006"}}>day-month-year (02-01-2006)</option>
+ 				<option {{option_value .User.Settings.DateFormat "01/02/06"}}>month/day/year (01/02/06)</option>
+-				<option {{option_value .User.Settings.DateFormat "2 Jan ’06"}}>Short text (2 Jan '06)</option>
+-				<option {{option_value .User.Settings.DateFormat "Mon Jan 2 2006"}}>Long text (Mon Jan 2 2006)</option>
++				<option {{option_value .User.Settings.DateFormat "2 Jan ’06"}}>{{.T "poliklot/date-short|Short text (2 Jan '06)"}}</option>
++				<option {{option_value .User.Settings.DateFormat "Mon Jan 2 2006"}}>{{.T "poliklot/date-long|Long text (Mon Jan 2 2006)"}}</option>
+ 			</select>
+ 
+ 			<label>{{checkbox .User.Settings.TwentyFourHours "user.settings.twenty_four_hours"}}
+@@ -64,12 +64,12 @@
+ 
+ 			<label for="number_format">{{.T "label/thousand-separator|Thousands separator"}}</label>
+ 			<select name="user.settings.number_format" id="number_format">
+-				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "8239"}}>Thin space (42 123)</option>
+-				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "160"}}>Space (42 123)</option>
+-				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "44"}}>Comma (42,123)</option>
+-				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "46"}}>Dot (42.123)</option>
+-				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "39"}}>Apostrophe (42'123)</option>
+-				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "1"}}>None (42123)</option>
++				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "8239"}}>{{.T "poliklot/num-thin|Thin space (42 123)"}}</option>
++				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "160"}}>{{.T "poliklot/num-space|Space (42 123)"}}</option>
++				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "44"}}>{{.T "poliklot/num-comma|Comma (42,123)"}}</option>
++				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "46"}}>{{.T "poliklot/num-dot|Dot (42.123)"}}</option>
++				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "39"}}>{{.T "poliklot/num-apostrophe|Apostrophe (42'123)"}}</option>
++				<option {{option_value (printf "%d" .User.Settings.NumberFormat) "1"}}>{{.T "poliklot/num-none|None (42123)"}}</option>
+ 			</select>
+ 			{{validate "settings.number_format" .Validate}}
+ 
+--- a/tpl/settings_export.gohtml
++++ b/tpl/settings_export.gohtml
+@@ -25,7 +25,7 @@
+ 				)}}
+ 			{{else}}
+ 				{{.T `p/export-process|
+-					<p>Start the process and email you a download link once it’s
++					<p>Start the process and email you a {{$.T "poliklot/download|download"}} link once it’s
+ 					done. You can only do this once per hour and will override any
+ 					previous backups you may have.</p>
+ 
+@@ -108,22 +108,22 @@
+ 	{{range $e := .Exports}}
+ 		<tr>
+ 			<td>{{dformat $e.CreatedAt  true $.User}}</td>
+-			<td>{{if $e.FinishedAt}}{{dformat $e.FinishedAt true $.User}}{{else}}<em>in progress</em>{{end}}</td>
++			<td>{{if $e.FinishedAt}}{{dformat $e.FinishedAt true $.User}}{{else}}<em>{{$.T "poliklot/export-running|in progress"}}</em>{{end}}</td>
+ 			<td>{{$e.StartFromHitID}}</td>
+ 			<td>{{if $e.LastHitID}}{{$e.LastHitID}}{{end}}</td>
+ 
+-			<td>{{if $e.NumRows}}{{$e.Size}}M; {{nformat $e.NumRows $.User}} rows{{end}}</td>
++			<td>{{if $e.NumRows}}{{$e.Size}}M; {{nformat $e.NumRows $.User}} {{$.T "poliklot/rows|rows"}}{{end}}</td>
+ 			<td class="hash"><input style="width: 8em" value="{{$e.Hash}}"></td>
+ 			<td>
+ 				{{if and $e.Exists $e.FinishedAt}}
+-					<a href="{{$.Base}}/settings/export/{{$e.ID}}">download</a>
++					<a href="{{$.Base}}/settings/export/{{$e.ID}}">{{$.T "poliklot/download|download"}}</a>
+ 				{{else}}
+-					<em>{{if $e.FinishedAt}}expired{{else}}not yet ready{{end}}</em>
++					<em>{{if $e.FinishedAt}}{{$.T "poliklot/expired|expired"}}{{else}}{{$.T "poliklot/not-ready|not yet ready"}}{{end}}</em>
+ 				{{end}}
+ 			</td>
+ 		</tr>
+ 	{{else}}
+-		<tr><td colspan="4"><em>No recent exports.</em></td></tr>
++		<tr><td colspan="4"><em>{{.T "poliklot/no-exports|No recent exports."}}</em></td></tr>
+ 	{{end}}
+ </tbody></table></div>
+ 
+--- a/tpl/settings_sites.gohtml
++++ b/tpl/settings_sites.gohtml
+@@ -46,7 +46,7 @@
+ 						<span class="help">{{.T "help/code-access|You will access your site at https://<em>[my-code]</em>.%(domain)."
+ 							.Domain }}</span>
+ 					{{else}}
+-						<input type="text" id="cname" name="cname" placeholder="Domain"><br>
++						<input type="text" id="cname" name="cname" placeholder="{{.T "poliklot/domain|Domain"}}"><br>
+ 						<span class="help">{{.T "help/domain-access|Domain to access GoatCounter from."}}</span>
+ 					{{end}}
+ 				</td>
+--- a/tpl/user_api.gohtml
++++ b/tpl/user_api.gohtml
+@@ -3,7 +3,7 @@
+ 
+ <h2 id="auth">{{.T "header/api|API"}}</h2>
+ {{if not .User.EmailVerified}}
+-	<p>You need to verify your email before you can use the API; a link was sent to {{.User.Email}}.</p>
++	<p>{{.T "poliklot/verify-api-email|You need to verify your email before you can use the API; a link was sent to %(email)." .User.Email}}</p>
+ 
+ 	Change the email address in the <a href="{{.Base}}/user/pref">{{.T "link/settings|settings"}}</a> –
+ 	<form method="post" action="{{.Base}}/user/resend-verify">
