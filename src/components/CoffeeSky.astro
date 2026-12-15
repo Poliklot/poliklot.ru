@@ -1,0 +1,83 @@
+---
+const stars = Array.from({length: 62}, (_, i) => ({x: (51 + i*293) % 640, y: (i*i*23) % 302, r: .75 + (i % 5) * .3}));
+const buildings = Array.from({length: 35}, (_, i) => ({
+	x: i * 19, y: 460 - ((i * 43) % 89) - (i % 3 === 1 ? 24 : 0), width: 14 + i % 11,
+}));
+---
+
+<svg class="sky" viewBox="0 0 640 680" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+	<defs>
+		<linearGradient id="twilight" x1="0" x2="0" y1="0" y2="1">
+			<stop stop-color="#211849"/><stop offset=".29" stop-color="#59469e"/>
+			<stop offset=".49" stop-color="#ee6377"/><stop offset=".64" stop-color="#ffac46"/>
+			<stop offset=".73" stop-color="#fff270"/><stop offset="1" stop-color="#493969"/>
+		</linearGradient>
+		<radialGradient id="afterglow">
+			<stop stop-color="#fff77b"/><stop offset=".49" stop-color="#ff9e38" stop-opacity=".85"/><stop offset="1" stop-color="#fa4638" stop-opacity="0"/>
+		</radialGradient>
+		<pattern id="screen-dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+			<circle cx="2" cy="2" r="1" fill="#241437" opacity=".32"/>
+		</pattern>
+		<pattern id="windows" width="13" height="21" patternUnits="userSpaceOnUse">
+			<path d="M1 1h3v6H1zm6 10h3v6H7z" fill="#ffb452"/>
+			<path d="M7 1h3v6H7zM1 11h3v6H1z" fill="#a76b98"/>
+		</pattern>
+		<path id="spark" d="M0-15Q1-1 12 0 1 1 0 15-1 1-12 0-1-1 0-15" />
+	</defs>
+	<path fill="url(#twilight)" d="M0 0h640v680H0z"/>
+	<circle cx="93" cy="418" r="245" fill="url(#afterglow)"/>
+	<path fill="url(#screen-dots)" d="M0 0h640v680H0z"/>
+	<g fill="#fff3cd">
+		{stars.map(({x,y,r})=><circle cx={x} cy={y} r={r}/>)}
+		{[[48,80],[127,157],[39,281],[575,213],[605,57],[514,306]].map(([x,y])=><use href="#spark" x={x} y={y}/>)}
+		<g class="comet">
+			<path d="m-20 240 233-145L-20 236zM0 208l107-64L0 205z"/>
+			<use href="#spark" x="-14" y="235"/>
+		</g>
+	</g>
+	<path d="M0 294q23-19 42-16 5-18 29-19 22-38 61-33l130 16-143 22-99 31Zm640-99-42 22-63 25-97 13 83-25q32-32 58-26l61-26Z" fill="#ffad9a" opacity=".72"/>
+	<path d="M0 261l155-48L46 253l91-18L0 287Zm640-92-31 34-72 26 18-21-66 16 151-80ZM0 333l167-37-22 8 115-9L0 343Zm640-28-158 34 44-23-142 22 256-74Z" fill="#654086"/>
+	<path d="M0 305l90-17-35 11 124-19L0 318Zm640-17-98 22 19-17-125 21 204-58Z" fill="#ffb473"/>
+	<circle cx="93" cy="425" r="74" fill="#fff9ba"/>
+	<path d="M0 381l203-13L0 387zm0 20 148-9L0 406zm0 17 194-4L0 424Z" fill="#ffad4d"/>
+	<path fill="#b3526d" d="M0 440l118-20 166-72 119 35 237-44v205H0Z"/>
+	<g fill="#643972">
+		{buildings.map(({x,y,width}) => <path d={`M${x} ${y+55}h${width}v118H${x}Z`}/>)}
+	</g>
+	<g stroke="#452959" stroke-width="2">
+		{buildings.map(({x,y,width},i)=><g transform={`translate(${x} ${y+78})`}>
+			<path d={`M0 0h${width}v156H0Z`} fill="#2b2350"/>
+			<path d={`M2 5h${width-5}v103H2Z`} fill="url(#windows)" opacity={i%3===0?'.9':'.6'} stroke="none"/>
+			{i%4===0&&<path d="M6 0v-24M3-6h10"/>}
+		</g>)}
+	</g>
+	<path d="M0 563h640v117H0z" fill="#2c2350"/>
+	<path d="M0 571h355L0 583zm0 25 364-9L0 616Zm0 58 224-26-155 38Z" fill="#b54762"/>
+	<path d="M0 575h144L0 580zm40 17h120l-27 4H24Zm-40 9h70l69 3L0 609Z" fill="#ffac54"/>
+	<g stroke="#191633" fill="none">
+		<path d="M-25 291Q43 372 248 393M-20 307Q88 385 283 396M-24 331Q106 384 202 379" stroke-width="2"/>
+		<path d="M26 520 34 323m-23 34 49-7m-50 21 50-7" stroke-width="6"/>
+		<path d="M0 553 184 586M0 581l201 29M0 622l220 20M24 557v73m62-61v70m65-59v70" stroke-width="7"/>
+	</g>
+	<path fill="#151530" d="M0 617 287 650l206-65 147-45v140H0Z"/>
+	<path d="M640 285 537 353v314l103-30z" fill="#32234b" stroke="#18162d" stroke-width="9"/>
+	<path d="M640 325 529 384v26l111-56zm0 91-107 43v14l107-34zm0 36-92 35v127l92-20Z" fill="#ffc359"/>
+	<path d="m502 476 44-71 94-48v72Z" fill="#ff7145" stroke="#17142e" stroke-width="8"/>
+	<path d="m541 458 36-64m1 58 30-73m7 58 25-59" stroke="#fff1b8" stroke-width="14"/>
+	<path d="M509 473 640 427m-57 32v149m40-158v153m-84-85 112-36m-99 76 90-26" stroke="#211730" stroke-width="9"/>
+	<path d="M537 572h26v-31h9v31h34v-17h11v22h23v25l-103 18z" fill="#2d1e40"/>
+	<path d="M611 308V199m-56 118v-72" stroke="#16132e" stroke-width="7"/>
+	<g transform="translate(578 311) rotate(-17)">
+		<circle r="51" fill="#201331" stroke="#140e27" stroke-width="7"/>
+		<circle r="46" fill="none" stroke="#ff7645" stroke-width="4"/>
+		<path d="M-24-6h40v6q0 23-20 23T-24 0Zm40 3q18-1 12 9-2 6-14 7m-40 16h48M-10-14q-4-4 0-8t0-9m14 16q-4-4 0-8t0-7" stroke="#ffdb8d" fill="none" stroke-width="4.3" stroke-linecap="round"/>
+	</g>
+</svg>
+
+<style>
+	.sky { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+	@media (prefers-reduced-motion: no-preference) {
+		.comet { animation: fly 1.65s ease-out; }
+		@keyframes fly { from { transform: translate(51%, -30%); } }
+	}
+</style>

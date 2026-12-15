@@ -45,7 +45,8 @@ const story = workflow[locale];
 						</details>}
 						{step === 'accept' && <div class="orders" role="group" aria-label={ru ? 'Проверить чеки покупателя' : 'Check the customer’s receipts'}>
 							{story.orders.map((name, i) => (
-								<button type="button" aria-label={name} aria-pressed="false" data-result={story.results[i]}>
+								<button type="button" aria-label={name} aria-pressed="false" data-result={story.results[i]}
+									data-receipt={i ? 'receipt-79' : 'receipt-42'}>
 									<span class="order-label">{name}</span>
 									<span class="order-number">{name.slice(name.indexOf(ru ? '№' : '#'))}</span>
 								</button>

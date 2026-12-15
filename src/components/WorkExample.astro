@@ -1,54 +1,370 @@
 ---
 import type {Locale} from '../data/site';
-import {workflow} from '../data/workflow';
+import {purchases} from '../data/coffee';
+import CoffeeCup from './CoffeeCup.astro';
+import CoffeeSky from './CoffeeSky.astro';
+
 interface Props { locale: Locale }
 const {locale} = Astro.props;
 const ru = locale === 'ru';
+const brand = ru ? 'Комета' : 'Kometa';
+const december = ru ? 'Декабрь' : 'December';
+const title = ru ? 'Мои заказы' : 'My orders';
 ---
 
-<details class="demo">
-	<summary>{ru ? 'Попробовать кабинет' : 'Try the portal'}</summary>
-	<div class="account">
-		<div class="bar">
-			<strong>{ru ? 'Мои заказы' : 'My orders'}</strong>
-			<select aria-label={ru ? 'Месяц' : 'Month'}>
-				<option value="december">{ru ? 'Декабрь' : 'December'}</option>
+<form class="demo" id="cabinet" aria-label={ru ? 'Демо кабинета покупателя' : 'Customer portal demo'}>
+	<div class="identity">
+		<strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong>
+		<span class="sample">{ru ? 'Демо кабинета' : 'Portal demo'}</span>
+	</div>
+	<div class="toolbar">
+		<h3>{title}</h3>
+		<label class="month">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+			<select aria-label={ru ? 'Месяц заказа' : 'Order month'}>
+				<option value="december">{december}</option>
 				<option value="november">{ru ? 'Ноябрь' : 'November'}</option>
 			</select>
-		</div>
-		{[42,79].map((number,i) => (
-			<div class="result">
-				<span>{workflow[locale].orders[i]}</span>
-				<a href={`/demo/receipt-${number}-${locale}.pdf`} download aria-label={ru ? `Скачать чек № ${number} в PDF` : `Download receipt #${number} as PDF`}>
-					{ru ? 'Скачать чек' : 'Download receipt'} ↓
-				</a>
-			</div>
-		))}
-		<p class="empty">{ru ? 'В ноябре заказов не было. Выберите другой месяц.' : 'No orders in November. Choose a different month.'}</p>
-		<details>
-			<summary>{ru ? 'Где найти чек' : 'Where to find a receipt'}</summary>
-			<p>{ru ? 'Выберите месяц покупки и нажмите «Скачать чек» рядом с номером заказа. Скачается демонстрационный PDF.' : 'Choose the month of the purchase and select “Download receipt” next to the order to get a sample PDF.'}</p>
-		</details>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+		</label>
 	</div>
-</details>
+	<div class="evening" aria-hidden="true">
+		<CoffeeSky />
+		<div class="device"><span></span></div>
+	</div>
+	{purchases.map(({number, shop, location, day, time, drink, cup, price, file}, index) => {
+		const order = ru ? `Заказ № ${number}` : `Order #${number}`;
+		const cafe = (ru ? 'Кофейня ' : 'Café ') + shop;
+		const date = ru ? `${day} декабря` : `Dec ${day}`;
+		const sum = price + ' ₽';
+		return (
+			<div class="purchase">
+				<label class="choice">
+					<input type="radio" name="purchase" value={file} checked={index === 0}/>
+					<span class="illustration"><CoffeeCup cup={cup}/></span>
+					<span class="description">
+						<span class="date">{date} · {ru ? '№' : '#'}{number}</span>
+						<strong>{drink[locale]}</strong>
+						<span class="shop">{cafe} · {location[locale]}</span>
+					</span>
+					<strong class="price">{sum}</strong>
+					<span class="indicator">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M9 5l7 7-7 7"/><path d="m4 12 5 5L20 6"/>
+						</svg>
+					</span>
+				</label>
+				<div class="preview">
+					<div class="feed">
+						<div class="slip">
+							<div class="receipt">
+								<strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong>
+								<span class="address">{cafe} · {location[locale]}</span>
+								<strong class="number">{order}</strong>
+								<time datetime={`2026-12-${day}T${time}:00`}>{day}.12.2026 · {time}</time>
+								<div class="item"><span>{drink[locale]} × 1</span><span>{sum}</span></div>
+								<strong class="total"><span>{ru ? 'Итого' : 'Total'}</span><span>{sum}</span></strong>
+								<span class="stamp">{ru ? 'Оплачено' : 'Paid'}</span>
+								<div class="barcode" aria-hidden="true"></div>
+								<small>{ru ? 'Демонстрационный чек' : 'Sample receipt'}</small>
+							</div>
+							<a class="download" href={`/demo/${file}-${locale}.pdf`} download draggable="false"
+								aria-label={ru ? `Скачать чек № ${number}, кофейня ${shop}, PDF` : `Download receipt #${number}, café ${shop}, PDF`}>
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+								<span>{ru ? 'Скачать чек' : 'Download receipt'}</span>
+								<small>PDF</small>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		);
+	})}
+	<div class="empty" role="status">
+		<span><CoffeeCup cup="logo" /></span>
+		<strong>{ru ? 'В ноябре заказов не было' : 'No orders in November'}</strong>
+		<button type="reset">{ru ? 'К заказам за декабрь' : 'See December orders'}</button>
+	</div>
+	<details class="help">
+		<summary>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14m0 2.6v.1"/></svg>
+			{ru ? 'Как скачать чек?' : 'How do I get my receipt?'}
+		</summary>
+		<p>{ru ? 'Выбери месяц и заказ. Если номера совпадают, сверь кофейню. Нажми «Скачать чек».' : 'Pick a month and an order. If the numbers match, check the café. Select “Download receipt”.'}
+			<span>{ru ? 'Можно также потянуть за нижний край чека.' : 'You can also pull the bottom edge of the receipt down.'}</span>
+		</p>
+	</details>
+</form>
+
+<script>
+	const cabinet = document.querySelector<HTMLFormElement>('#cabinet')!;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	cabinet.classList.add('waiting');
+	const inView = new IntersectionObserver(([entry], observer) => {
+		if (!entry.isIntersecting) return;
+		cabinet.classList.replace('waiting', 'arrived');
+		observer.disconnect();
+	}, {threshold: .33});
+	inView.observe(cabinet.querySelector('.evening')!);
+
+	// Keep the receipt the visitor just tested selected when they reach the portal.
+	for (const test of document.querySelectorAll<HTMLButtonElement>('.orders [data-receipt]')) {
+		test.addEventListener('click', () => {
+			cabinet.reset();
+			const choices = cabinet.elements.namedItem('purchase') as RadioNodeList;
+			choices.value = test.dataset.receipt!;
+		});
+	}
+
+	let tear: Animation | undefined;
+	const cancelTear = () => tear?.cancel();
+	cabinet.addEventListener('change', cancelTear);
+	cabinet.addEventListener('reset', cancelTear);
+	reduced.addEventListener('change', cancelTear);
+
+	for (const link of cabinet.querySelectorAll<HTMLAnchorElement>('.download')) {
+		const slip = link.closest<HTMLElement>('.slip')!;
+		let origin: number | undefined;
+		let dragged = false;
+
+		link.addEventListener('pointerdown', event => {
+			dragged = false;
+			if (!event.isPrimary || event.button !== 0 || reduced.matches || event.ctrlKey || event.metaKey) return;
+			origin = event.clientY;
+			link.setPointerCapture(event.pointerId);
+		});
+		link.addEventListener('pointermove', event => {
+			if (origin === undefined || !link.hasPointerCapture(event.pointerId)) return;
+			const dy = event.clientY - origin;
+			dragged ||= Math.abs(dy) > 8;
+			if (!dragged) return;
+			const distance = Math.min(80, Math.max(0, dy));
+			slip.style.transform = `translateY(${distance}px) rotate(${distance * -.055}deg)`;
+		});
+		link.addEventListener('pointerup', event => {
+			if (origin !== undefined && link.hasPointerCapture(event.pointerId) && dragged && event.clientY - origin >= 44) link.click();
+		});
+		link.addEventListener('lostpointercapture', () => {
+			origin = undefined;
+			slip.style.removeProperty('transform');
+		});
+		link.addEventListener('click', event => {
+			// A browser may follow pointerup with another click, even after a drag.
+			if (dragged && event.detail) {
+				event.preventDefault();
+				return;
+			}
+			if (reduced.matches || event.ctrlKey || event.metaKey) return;
+			cancelTear();
+			tear = slip.animate([
+				{transform: slip.style.transform || 'none'},
+				{transform: 'translateY(25%) rotate(-5deg)', offset: .1},
+				{transform: 'translateY(144%) rotate(9deg)', offset: .34},
+				{transform: 'translateY(-103%)', opacity: 0, offset: .35},
+				{opacity: 1, offset: .36},
+				{transform: 'none'},
+			], {duration: 1350, easing: 'ease-in-out'});
+		});
+	}
+</script>
 
 <style>
-	.demo { margin: .75rem auto 0; width: min(100%, 30rem); }
-	.demo > summary { justify-content: center; gap: .75rem; font-weight: 650; }
-	summary { font-size: 1rem; min-height: 2.8rem; }
-	summary::after { content: '+'; font-size: 1.4rem; }
-	details[open] > summary::after { content: '−'; }
-	.account { margin-top: .75rem; background: #141418; border: 1px solid var(--line); padding: clamp(1rem, 3vw, 2rem); border-radius: 1.2rem; }
-	.result, .bar { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
-	select { appearance: none; font: inherit; border: 1px solid var(--line); color: inherit; background: #101013; cursor: pointer; min-height: 2.9rem; border-radius: .75rem; padding-inline: 1rem 2.5rem; }
-	.bar { position: relative; }
-	.bar::after { content: ''; position: absolute; right: 1rem; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); pointer-events: none; }
-	.result a { color: #83e2ba; text-decoration: none; font-weight: 600; padding-block: .7rem; }
-	.result a:hover { color: white; }
-	.account details { border-top: 1px solid var(--line); padding-top: .75rem; }
-	.account summary::after { margin-left: auto; }
-	.result, .empty { margin-block: .9rem; }
-	.empty, .account:has([value="november"]:checked) .result { display: none; }
-	.account:has([value="november"]:checked) .empty { display: block; }
-	@media (max-width: 30rem) { .result { font-size: .86rem; } }
+	.demo {
+		--night: #201934;
+		--pad: clamp(24px, 3.9cqw, 60px);
+		--slot: clamp(56px, 5.5cqw, 80px);
+		--width: min(69%, 320px);
+		--accent: #bd3305;
+		display: grid;
+		grid-template-columns: 53% 47%;
+		grid-template-rows: auto auto repeat(3, 1fr) auto;
+		isolation: isolate;
+		position: relative;
+		overflow: clip;
+		scroll-margin-top: 5rem;
+		background: #fff7e4;
+		color: var(--night);
+		margin-top: clamp(14px, 2cqw, 32px);
+		border-radius: clamp(18px, 2cqw, 34px);
+		color-scheme: light;
+	}
+	.demo ::selection { background: #fee08e; }
+	.identity, .toolbar, .choice, .help { grid-column: 1; margin-inline: var(--pad); }
+	.identity, .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+	.identity { margin-top: clamp(25px, 3.1cqw, 46px); }
+	.brand { display: inline-flex; align-items: center; text-transform: uppercase; letter-spacing: -.075em; font-weight: 900; font-size: clamp(23px, 2.45cqw, 38px); line-height: 1; transform: skew(-9deg); }
+	.identity .brand { color: #da4313; }
+	.sample { color: #615869; font-size: .88rem; font-weight: 560; }
+	.toolbar { margin-block: clamp(22px, 2.7cqw, 36px) clamp(17px, 1.85cqw, 27px); }
+	.toolbar h3 { font-weight: 865; font-size: clamp(32px, 3.85cqw, 57px); letter-spacing: -.065em; }
+	.demo svg { flex-shrink: 0; width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+	.month { display: grid; align-items: center; }
+	.month > * { grid-area: 1/1; }
+	.month svg { pointer-events: none; z-index: 1; margin-inline: 12px; }
+	.month svg:last-child { justify-self: end; width: 1em; }
+	.month select {
+		appearance: none; border: 1.5px solid #a29a8c; color: inherit; background: transparent;
+		font: inherit; font-size: 1rem; font-weight: 650; border-radius: .85rem;
+		padding: 0 2.05rem 0 2.3rem; min-height: 44px; cursor: pointer;
+	}
+	.month select:hover { border-color: var(--night); }
+	.purchase { display: contents; }
+	.choice {
+		position: relative; display: flex; align-items: center; cursor: pointer;
+		gap: clamp(12px, 1.3cqw, 24px);
+		padding: clamp(11px, 1.1cqw, 16px) clamp(12px, 1.55cqw, 25px);
+		border: 2px solid transparent; border-radius: 17px;
+		margin-block: 4px; min-height: 104px;
+	}
+	.choice input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+	.illustration { display: grid; place-items: center; width: 18%; flex-shrink: 0; }
+	.description { display: grid; gap: .23em; line-height: 1.15; font-size: clamp(13px, 1.09cqw, 16px); }
+	.description strong { font-size: clamp(21px, 1.88cqw, 29px); letter-spacing: -.045em; font-weight: 820; }
+	.shop, .date { color: #635969; font-weight: 500; }
+	.price { font-size: clamp(18px, 1.65cqw, 24px); font-weight: 790; margin-left: auto; letter-spacing: -.035em; white-space: nowrap; }
+	.indicator { display: grid; place-items: center; width: 30px; aspect-ratio: 1; color: #74687a; border-radius: 100%; }
+	.indicator path:last-child, .choice:has(:checked) .indicator path:first-child { display: none; }
+	.choice:has(:checked) .indicator { background: var(--night); color: #fff9e6; }
+	.choice:has(:checked) .indicator path:last-child { display: inline; }
+	.choice:has(:checked) { background: #ffd166; border-color: var(--night); box-shadow: 0 4px var(--night); }
+	.choice:has(:checked) :is(.shop,.date) { color: #4a2d21; }
+	.choice:has(:focus-visible) { outline: 4px dotted var(--accent); outline-offset: 3px; }
+	@media (hover: none) {
+		.choice:focus-within { outline: 4px dotted var(--accent); outline-offset: 3px; }
+	}
+	@media (hover: hover) {
+		.choice:hover:not(:has(:checked)) { background: #ffeac1; }
+		.choice:hover .illustration { transform: translateY(-2px) rotate(-8deg) scale(1.06); }
+	}
+	.empty { display: none; grid-column: 1; grid-row: 3 / 6; place-content: center; justify-items: center; gap: 20px; font-size: clamp(1.15rem, 2cqw, 1.6rem); text-align: center; }
+	.empty span { color: #e35926; font-size: 3.8rem; }
+	.empty button { background: var(--night); color: white; font: inherit; font-size: 1rem; font-weight: 680; padding: 12px 20px; border: none; border-radius: 24px; cursor: pointer; }
+	.demo:has([value="november"]:checked) .purchase { display: none; }
+	.demo:has([value="november"]:checked) .empty { display: grid; }
+	.help { grid-row: 6; margin-block: 1.2rem clamp(18px, 2.2cqw, 32px); }
+	.help summary { gap: .48rem; font-size: .95rem; min-height: 44px; font-weight: 650; width: fit-content; }
+	.help p { font-size: .91rem; line-height: 1.4; max-width: 43ch; }
+	.help p span { display: none; }
+
+	.evening, .preview { grid-column: 2; grid-row: 1 / 7; position: relative; min-width: 0; }
+	.evening { background: #34285c; overflow: hidden; min-height: clamp(540px, 53cqw, 640px); }
+	.device {
+		position: absolute; left: 50%; top: var(--slot); transform: translate(-50%, -50%);
+		width: calc(var(--width) + 83px); height: 54px;
+		border: 3px solid #110f24; border-radius: 17px;
+		background: linear-gradient(#9d8db1 0%, #514862 9%, #3b3654 31%, #251f39 68%, #130d21 100%);
+		box-shadow: 0 4px 0 #120d20, 0 16px 21px -9px #0e042c99, inset 0 1px 2px #fff3fca6;
+	}
+	.device::before { content: ''; position: absolute; inset: 15px 22px; background: #060514; border-radius: 15px; box-shadow: inset 0 2px 3px #000, 0 1.5px .5px #605577, 0 -2px 1px #201c2b; }
+	.device::after { content: ''; position: absolute; top: 21px; right: 9px; width: 6px; height: 6px; border-radius: 100%; background: #9effcd; box-shadow: 0 0 6px #00ffa2, 0 0 1px 2px #191628; }
+	.device span { position: absolute; top: 19px; left: 9px; width: 6px; height: 10px; background: repeating-linear-gradient(#110f24 0 1.6px,#585071 1.6px 3px); }
+	.preview { display: none; pointer-events: none; padding-top: var(--slot); overflow: clip; }
+	.purchase:has(:checked) .preview { display: flex; justify-content: center; align-items: start; }
+	.feed { width: var(--width); container-type: inline-size; perspective: 700px; clip-path: inset(0 -35% -60%); }
+	.feed::after { content: ''; background: linear-gradient(#150a286e, transparent); position: absolute; inset: 0 0 auto; height: 22px; }
+	.slip {
+		pointer-events: auto;
+		position: relative; transform-origin: 50% 0;
+		filter: drop-shadow(0 18px 14px #12092966) drop-shadow(1px 3px 1px #09042466);
+	}
+	.slip:has(.download:active)::before { content: ''; position: absolute; inset: -100px 0 100%; background: #fff9eb; }
+	.receipt, .download {
+		background: #fffdf6;
+		background-image: repeating-linear-gradient(45deg, transparent 0 1px, #32233b05 1px 2px),
+			linear-gradient(99deg, #f8eddc, #fffdfa 18%, #fffef7 52%, #fffcf2 79%, #efe1ce);
+		color: #231d2b;
+	}
+	.receipt {
+		display: flex; flex-direction: column; align-items: center;
+		font: 550 4.65cqw/1.3 Menlo, Consolas, 'Courier New', monospace;
+		letter-spacing: -.03em; position: relative; padding: 11cqw 9cqw 5cqw;
+	}
+	.receipt .brand { font-family: var(--font); font-size: 8.4cqw; }
+	.address { margin: 3.5cqw 0 6cqw; }
+	.number { font-size: 7.4cqw; letter-spacing: -.065em; }
+	.receipt time { font-size: 4.4cqw; margin-top: .8cqw; }
+	.item, .total { display: flex; align-items: baseline; justify-content: space-between; width: 100%; }
+	.item { margin-block: 6.5cqw 3.5cqw; border-block: 1.5px dashed #7e766c; padding-block: 4.2cqw; font-size: 5.2cqw; }
+	.total { font: 850 7.9cqw/1.05 var(--font); letter-spacing: -.045em; }
+	.stamp { transform: rotate(-7deg); font: 870 5cqw/1.1 var(--font); letter-spacing: .04em; border: .7cqw solid; border-radius: 1.6cqw; color: #146951; padding: 1.2cqw 3cqw; text-transform: uppercase; margin-block: 7cqw; }
+	.barcode { width: 79%; height: 9cqw; background: repeating-linear-gradient(90deg,currentColor 0 .6cqw,transparent .6cqw 1cqw,currentColor 1cqw 1.3cqw,transparent 1.3cqw 2.1cqw,currentColor 2.1cqw 3.6cqw,transparent 3.6cqw 4cqw,currentColor 4cqw 4.6cqw,transparent 4.6cqw 5cqw,currentColor 5cqw 6cqw,transparent 6cqw 7cqw); }
+	.receipt small { font-size: 3.95cqw; margin-top: 2cqw; }
+	.download {
+		--accent: #ffb840;
+		display: flex; align-items: center; justify-content: center; gap: 2.4cqw;
+		padding: 6cqw 1cqw 9cqw; min-height: 62px; position: relative;
+		isolation: isolate; text-decoration: none; font-weight: 780; font-size: 5.45cqw;
+		border-top: 1.5px dashed #857c79; color: white;
+		mask: linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat,
+			conic-gradient(from 135deg at top, transparent 90deg, #000 0) bottom / 10px 5px repeat-x;
+	}
+	.download::before { content: ''; position: absolute; inset: 3.3cqw 5cqw 6cqw; z-index: -1; background: var(--night); border-radius: 3cqw; }
+	.download small { font-size: .67em; letter-spacing: .02em; padding: .07em .36em; border: 1px solid currentColor; border-radius: .3em; }
+	.download:focus-visible { outline-offset: -10px; }
+	.download:hover::before { background: #c5370a; }
+	@media (prefers-reduced-motion: no-preference) {
+		.waiting .slip:not(:focus-within) { opacity: 0; }
+		.arrived .help p span { display: inline; }
+		.illustration { transition: transform .24s cubic-bezier(.15, .95, .38, 1.5); }
+		.arrived .slip { animation: print-ticket .75s cubic-bezier(.13,.5,.24,1); }
+		.arrived .stamp { animation: seal .26s .58s cubic-bezier(.16,.88,.25,1.5) both; }
+		.arrived .download { touch-action: pan-x pinch-zoom; user-select: none; }
+		@keyframes print-ticket {
+			0% { transform: translateY(-99%); }
+			43% { transform: translateY(-33%); }
+			52% { transform: translateY(-32%); }
+			100% { transform: translateY(0); }
+		}
+		@keyframes seal { from { opacity: 0; scale: 1.8; } }
+	}
+	@media (forced-colors: active) {
+		.choice:has(:checked), .download { border: 2px solid Highlight; }
+		.choice:has(:focus-visible) { outline-color: Highlight; }
+	}
+	@container (max-width: 955px) {
+		.demo { --pad: 22px; }
+		.toolbar h3 { font-size: 3.8cqw; }
+		.choice { gap: 9px; padding-inline: 10px; }
+		.indicator { width: 26px; }
+		.month select { padding-inline: 1.85rem; }
+		.month svg { margin-inline: 8px; }
+	}
+	@container (max-width: 750px) {
+		.demo {
+			--pad: clamp(12px, 4.3cqw, 26px);
+			--width: clamp(222px, 68%, 288px);
+			--slot: clamp(40px, 10cqw, 55px);
+			grid-template-columns: 100%;
+			grid-template-rows: auto auto repeat(3, 1fr) auto auto;
+		}
+		.identity { margin-top: 20px; }
+		.brand { font-size: clamp(1.16rem, 5.75cqw, 1.6rem); }
+		.sample { font-size: .79rem; }
+		.toolbar { margin-block: 12px 6px; }
+		.toolbar h3 { font-size: clamp(23px, 7.7cqw, 36px); }
+		.choice { min-height: 0; padding-block: 7px; margin-block: 2px; border-radius: 12px; }
+		.choice:has(:checked) { box-shadow: 0 2px var(--night); }
+		.illustration { width: clamp(44px, 15cqw, 69px); }
+		.description { font-size: 12px; gap: .11em; }
+		.description strong { font-size: clamp(18px, 5cqw, 22px); }
+		.help { margin-block: 3px 4px; }
+		.help summary { font-size: .84rem; }
+		.help p { margin-bottom: 12px; }
+		.evening, .preview { grid-column: 1; grid-row: 7; }
+		.evening { min-height: clamp(430px, 130cqw, 538px); }
+		.device { height: 42px; width: calc(var(--width) + 58px); }
+		.device::before { inset: 11px 16px; }
+		.device::after { top: 15px; right: 6px; }
+		.device span { top: 13px; left: 6px; }
+		.empty { min-height: 234px; }
+		.demo:has([value="november"]:checked) .evening { min-height: 0; height: 0; }
+	}
+	@container (max-width: 367px) {
+		.month svg:first-child { display: none; }
+		.month select { padding-left: 9px; font-size: .9rem; }
+		.indicator { display: none; }
+		.choice { gap: 6px; padding-inline: 7px; }
+		.description { font-size: 11px; }
+		.price { font-size: 16px; }
+	}
 </style>

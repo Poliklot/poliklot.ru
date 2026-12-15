@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {route, stepId, workflow} from '../src/data/workflow.ts';
+import {purchases} from '../src/data/coffee.ts';
 
 test('the three assignments converge before independent review, rework and a staged rollout', () => {
 	assert.deepEqual(route, [
@@ -29,6 +30,14 @@ test('the animated artwork ships locally with transparent hand and character she
 	}
 });
 
+test('orders with matching numbers at different cafés have separate receipts', () => {
+	assert.equal(new Set(purchases.map(order => order.file)).size, purchases.length);
+	const matching = purchases.filter(order => order.number === 42);
+	assert.deepEqual(matching.map(order => order.shop).sort(), ['03', '08']);
+	assert.equal(matching.find(order => order.shop === '03').file, 'receipt-42');
+	assert.equal(purchases.find(order => order.number === 79).file, 'receipt-79');
+});
+
 for (const [locale, {scene, briefs, orders, verified, results}] of Object.entries(workflow)) {
 	test(`${locale}: each panel tells its part of the story without the animation`, () => {
 		for (const step of route) assert.ok(scene[step].every(Boolean));
@@ -48,9 +57,9 @@ for (const [locale, {scene, briefs, orders, verified, results}] of Object.entrie
 		assert.ok(results.every(Boolean) && verified);
 		assert.equal(new Set([...results, verified]).size, 3);
 	});
-	for (const number of [42,79]) {
-		test(`${locale}: order #${number} has a local sample receipt`, () => {
-			const file = readFileSync(new URL(`../public/demo/receipt-${number}-${locale}.pdf`, import.meta.url));
+	for (const {number, shop, file: key} of purchases) {
+		test(`${locale}: café ${shop}, order #${number} has a local sample receipt`, () => {
+			const file = readFileSync(new URL(`../public/demo/${key}-${locale}.pdf`, import.meta.url));
 			assert.equal(file.subarray(0, 5).toString(), '%PDF-');
 			assert.ok(file.toString('latin1').trimEnd().endsWith('%%EOF'));
 		});

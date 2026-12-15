@@ -1,0 +1,36 @@
+// The same order number can be issued by different shops.
+export const purchases = [
+	{
+		shop: '03',
+		location: {ru: 'На Площади', en: 'Town Square'},
+		number: 79,
+		day: 15,
+		time: '09:12',
+		drink: {ru: 'Эспрессо', en: 'Espresso'},
+		price: 150,
+		cup: 'espresso',
+		file: 'receipt-79',
+	},
+	{
+		shop: '08',
+		location: {ru: 'У реки', en: 'Riverside'},
+		number: 42,
+		day: 13,
+		time: '17:28',
+		drink: {ru: 'Капучино', en: 'Cappuccino'},
+		price: 220,
+		cup: 'cappuccino',
+		file: 'receipt-42-08',
+	},
+	{
+		shop: '03',
+		location: {ru: 'На Площади', en: 'Town Square'},
+		number: 42,
+		day: 12,
+		time: '11:06',
+		drink: {ru: 'Латте', en: 'Latte'},
+		price: 250,
+		cup: 'latte',
+		file: 'receipt-42',
+	},
+] as const;

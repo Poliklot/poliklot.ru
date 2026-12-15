@@ -1,0 +1,67 @@
+---
+import type {purchases} from '../data/coffee';
+
+interface Props {cup: (typeof purchases)[number]['cup'] | 'logo'}
+const {cup} = Astro.props;
+const logo = cup === 'logo';
+const espresso = cup === 'espresso';
+const latte = cup === 'latte';
+---
+
+<svg viewBox="0 0 112 100" aria-hidden="true" focusable="false" class:list={['cup', {logo}]}>
+	{logo ? (
+		<g transform="rotate(-20 64 54)">
+			<path fill="currentColor" d="M56 32 0 22l24 16 24 3-37 1 17 10 20 1-27 4 25 6z"/>
+			<ellipse cx="70" cy="48" rx="39" ry="38" fill="currentColor"/>
+			<path d="M47 36h41v9q0 26-21 26T47 45z" fill="#fffae7"/>
+			<path d="M85 42q19-4 12 9-4 7-14 7M44 74q23 7 47 0" fill="none" stroke="#fffae7" stroke-width="5" stroke-linecap="round"/>
+			<ellipse cx="67" cy="37" rx="20.5" ry="5.3" fill="#fffae7"/>
+			<ellipse cx="67" cy="37" rx="16" ry="3" fill="currentColor"/>
+			<path d="m64 18 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fffae7"/>
+			<path d="m72 44-1 8 6 2-14 12 3-10-6-1z" fill="currentColor"/>
+		</g>
+	) : (
+		<g stroke="#201936" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+			<ellipse fill="#271c37" stroke="none" cx="54" cy="85" rx="41" ry="7"/>
+			{latte ? (
+				<g transform="rotate(8 53 60)">
+					<path d="M24 24h59l-7 58q-20 8-44 0z" fill="#fffbeb"/>
+					<path d="m71 26-7 59 12-3 7-57Z" fill="#dfb89f" stroke="none"/>
+					<path d="M24 18q-6 0-5 9h68q1-8-4-9l-3-7H27Z" fill="#443453"/>
+					<path d="M24 18h59M30 13h39" stroke="#fff7db" stroke-width="2.5"/>
+					<path d="M23 39h60l-4 34H27Z" fill="#fc6e38"/>
+					<path d="m56 44-1 10 9 2-16 13 3-10-9-2Z" fill="white" stroke-width="2.3"/>
+					<path d="M28 43h10m-9 5h4" stroke="#ffce76" stroke-width="2"/>
+				</g>
+			) : (
+				<g transform={espresso ? 'translate(7 9) scale(.86 .9)' : undefined}>
+					<ellipse cx="53" cy="75" rx="45" ry="11" fill="#fff7e2"/>
+					<path d="M17 76q37 11 76-1" fill="none" stroke="#bb937e" stroke-width="2.4"/>
+					<path d="M79 43q21-13 22 3T75 68l2-8q15-1 16-10t-14 0Z" fill={espresso ? '#ffb22f' : '#9bd8f6'}/>
+					<path d="M17 36h67q0 43-34 43T17 36Z" fill={espresso ? '#ffad24' : '#95d5fa'}/>
+					<path d="M25 51q1 23 23 23-11-3-15-22Z" fill="#fff7e4" stroke="none"/>
+					<path d="M77 46q-4 24-22 31 21-1 26-33Z" fill={espresso ? '#f65b2b' : '#6a6ed4'} stroke="none"/>
+					<ellipse cx="50" cy="36" rx="34" ry="12" fill="#fffbef"/>
+					<ellipse cx="50" cy="38" rx="27" ry="8" fill={espresso ? '#622d24' : '#c46d33'} stroke-width="2"/>
+					{espresso ? <path d="M30 38q3-5 18-5m5 0h3" stroke="#f59a4c"/> :
+						<path d="M50 44q-23-8-13-9 8-2 13 2 12-6 16-1 1 4-16 8Z" stroke="none" fill="#fff5d6"/>}
+					<path d="M52 51q1 10 10 10-9 0-10 11 0-10-10-11 9 0 10-10Z" fill="#fffbe7" stroke-width="2"/>
+					<g fill="none" class="steam">
+						<path d="M43 20q4-3 0-8t2-9"/>
+						<path d="M57 18q3-2 0-5t1-6"/>
+					</g>
+				</g>
+			)}
+			<path d="m95 12 2 7 6 2-6 2-2 7-2-7-6-2 6-2ZM9 49l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#ffcc58" stroke-width="2.4"/>
+		</g>
+	)}
+</svg>
+
+<style>
+	.cup { display: block; width: 100%; height: auto; overflow: visible; }
+	.logo { width: 1.65em; margin: -.2em .05em -.2em 0; }
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.choice:is(:hover, :focus-within)) .steam { animation: waft 1.35s ease-out infinite; }
+		@keyframes waft { 0% { transform: translateY(3px); opacity: .3; } 42% { opacity: 1; } 100% { transform: translate(2px,-8px); opacity: 0; } }
+	}
+</style>
