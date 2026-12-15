@@ -21,10 +21,10 @@ test('both languages use the owner-confirmed public Telegram contact', () => {
 test('both languages present product ownership, projects and an AI team rather than a frontend job title', () => {
 	for (const locale of ['ru', 'en']) {
 		const t = copy[locale];
-		assert.doesNotMatch(`${t.role} ${t.pageTitle} ${t.heroOverline} ${t.footer}`, /frontend lead|full.?stack/i);
+		assert.doesNotMatch(`${t.pageTitle} ${t.heroScenes.flatMap(scene => scene.roles).join(' ')}`, /frontend lead|full.?stack/i);
 		assert.match(t.aboutFullName, /Майоров Игорь Олегович/);
-		assert.ok(t.projectsTitle && t.projectsLead && t.aboutText);
-		assert.equal(t.agentItems.length, 4);
+		assert.ok(t.projectsTitle && t.aboutText);
+		assert.ok(t.agentItems.length > 0);
 		assert.ok(t.humanItems.length > 0);
 		assert.match(t.stats[1].note, /опыт руководства|leadership experience/);
 	}
@@ -42,4 +42,17 @@ test('the project selection has unique identities, public destinations and copy 
 	}
 	const spelling = projects.find(project => project.id === 'orfoproverka');
 	assert.equal(spelling.url, 'https://orfoproverka.ru/', 'The product link must not point to the built landing repository');
+});
+
+test('the three portfolio scenes have a name, roles and copy in both languages', () => {
+	assert.equal(copy.ru.heroTitle.join(' '), person.name);
+	for (const {heroTitle, heroScenes} of Object.values(copy)) {
+		assert.ok(heroTitle.every(Boolean));
+		assert.equal(heroScenes.length, 3);
+		for (const {roles, lines} of heroScenes) {
+			assert.ok(roles.length && roles.every(Boolean));
+			assert.equal(lines.length, 2);
+			assert.ok(lines.every(Boolean));
+		}
+	}
 });

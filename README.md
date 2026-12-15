@@ -1,17 +1,14 @@
-# Poliklot — product landing
+# poliklot.ru
 
-Source for [poliklot.ru](https://poliklot.ru): the bilingual personal website of Игорь Майоров / Poliklot (Майоров Игорь Олегович), his products and his AI team.
+Source for Igor / Poliklot's personal website at [poliklot.ru](https://poliklot.ru/).
 
-## Design intent
+## Homepage
 
-- product-style storytelling instead of a traditional résumé layout;
-- product ownership from concept and design to engineering, launch and growth, rather than a frontend job title;
-- a compact public project selection in `src/data/projects.ts` with short descriptions and verified destinations;
-- AI-agent roles shown alongside Igor's personal responsibility for decisions, quality and release;
-- six technology chapters with recognizable product and infrastructure tooling;
-- commercial experience, product ownership and technical leadership before public profiles;
-- no remote fonts; the homepage stays static, interactive article tools load only where needed;
-- Russian homepage with a complete English version under `/en/`.
+- work, AI team, tools, experience, projects and articles;
+- short descriptions with links to the projects;
+- Russian and English versions;
+- static HTML, local fonts and an interactive “How I work” comic with a sample client portal;
+- interactive article tools load only where needed.
 
 ## Search and link previews
 

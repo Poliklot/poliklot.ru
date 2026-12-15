@@ -40,6 +40,7 @@ for (const locale of ['ru', 'en']) {
 	}
 	assert.ok(html.includes(`property="og:image" content="https://poliklot.ru${coverPath}"`));
 	assert.ok(html.includes(`name="twitter:image" content="https://poliklot.ru${coverPath}"`));
+	assert.ok(!('jobTitle' in people[0]), 'Do not invent a job title for the personal profile');
 }
 
 for (const article of publishedArticles) {

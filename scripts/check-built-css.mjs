@@ -12,11 +12,13 @@ for (const [, value] of css.matchAll(/(?:^|[;{])\s*animation\s*:\s*([^;{}]+)/g))
 		'CSS minification folded a named timeline into an unsupported animation shorthand');
 }
 
-for (const selector of [/\.product-glow$/, /\.fragment-paper::?before$/, /\.plan-dependencies\s*>\s*path$/]) {
-	const rule = [...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)].find(([, selectors, declarations]) =>
-		selectors.split(',').some(s => selector.test(s.trim())) && /animation-timeline\s*:/.test(declarations));
-	assert.ok(rule, `Missing separate animation-timeline for ${selector}`);
-	assert.match(rule[2], /animation-timeline\s*:\s*--product-story\s*(?:;|$)/);
+// All panels share one grid. The text version must remain readable without the player.
+assert.match(css, /\.comic[^{}]*\[data-painted\][^{}]*\{[^}]*display:\s*grid/, 'Missing comic page grid');
+for (const path of ['index.html', 'en/index.html']) {
+	const html = readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8');
+	const panels = html.match(/<article\b[^>]*\bdata-step=[^>]+>/g) ?? [];
+	assert.ok(panels.length > 1, 'Expected a server-rendered comic');
+	for (const panel of panels) assert.doesNotMatch(panel, /\shidden\b/, 'Comic panel hidden before JavaScript');
 }
 
-console.log(`Production CSS checked: ${files.length} assets, named animation timelines preserved.`);
+console.log(`Production CSS checked: ${files.length} assets, animation shorthand and workflow visibility.`);

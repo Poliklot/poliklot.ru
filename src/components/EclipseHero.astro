@@ -1,0 +1,343 @@
+---
+import {copy, GITHUB_URL, type Locale} from '../data/site';
+import {siGithub} from 'simple-icons';
+
+interface Props {locale: Locale;}
+const {locale} = Astro.props;
+const t = copy[locale];
+const ru = locale === 'ru';
+const images = ['eclipse', 'structure', 'flock'];
+---
+
+<section class="hero" aria-label={ru ? 'Знакомство' : 'Introduction'} data-scene="0">
+	<div class="landscape" aria-hidden="true">
+		{images.map((image, index) => (
+			<div class:list={['art', image, {active: !index}]}>
+				<div class="plate">
+					<img src={`/scenes/${image}.webp`} width="1732" height="908" alt="" aria-hidden="true" draggable="false" fetchpriority={index ? 'low' : 'high'} />
+					{!index && <canvas class="stage" width="1536" height="736" aria-hidden="true"></canvas>}
+					{!index && <canvas class="cloth" width="256" height="192" aria-hidden="true"></canvas>}
+				</div>
+			</div>
+		))}
+	</div>
+	<div class="page-width hero-frame">
+		<div class="hero-intro">
+			<div class="roles">
+				{t.heroScenes.map(({roles}, index) => (
+					<p class:list={{active: !index}} aria-hidden={!!index}>
+						{roles.map(role => <span>{role}</span>)}
+					</p>
+				))}
+			</div>
+			<h1>{t.heroTitle[0]} <span>{t.heroTitle[1]}</span><canvas class="lettering" width="720" height="384" aria-hidden="true"></canvas></h1>
+			<div class="hero-lead" aria-live="polite" aria-atomic="true">
+				{t.heroScenes.map(({lines}, index) => (
+					<p class:list={{active: !index}} aria-hidden={!!index}>{lines[0]} <span>{lines[1]}</span></p>
+				))}
+			</div>
+			<div class="hero-actions">
+				<a class="action action-primary" href="#projects">
+					{t.heroPrimary}
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+						<path d="M5 5l14 14m0-14v14H5"/>
+					</svg>
+				</a>
+				<a class="action action-secondary" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+					<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={siGithub.path}/></svg> GitHub
+				</a>
+			</div>
+		</div>
+
+		<div class="hero-foot">
+			<a href="#scope" class="explore">
+				<svg width="20" height="30" viewBox="0 0 20 30" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+					<rect x="1.25" y="1.25" width="17.5" height="27.5" rx="8.75"/><path d="M10 7v5" stroke-width="2" stroke-linecap="round"/>
+				</svg>
+				{ru ? 'Листайте вниз' : 'Scroll down'}
+			</a>
+			<div class="controls" role="group" aria-label={ru ? 'Сцены' : 'Scenes'} hidden>
+				<div class="counter" aria-hidden="true">
+					<strong>01</strong>
+					<div class="track">{images.map((_, index) => <i class:list={{active: !index}}></i>)}</div>
+					<span>{String(images.length).padStart(2, '0')}</span>
+				</div>
+				{[-1, 1].map(step => (
+					<button type="button" value={step} aria-label={step < 0 ? (ru ? 'Предыдущая сцена' : 'Previous scene') : (ru ? 'Следующая сцена' : 'Next scene')}>
+						<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+							<path d="M3 12h17M13 5l7 7-7 7"/>
+						</svg>
+					</button>
+				))}
+				<button type="button" class="playback" hidden
+					aria-label={ru ? 'Приостановить анимацию' : 'Pause animation'}
+					data-play={ru ? 'Продолжить анимацию' : 'Resume animation'}>
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+						<path class="pause" d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"/>
+						<path class="play" d="M5.5 3.5 16 10 5.5 16.5Z"/>
+					</svg>
+				</button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import {animateHero} from '../lib/heroMotion';
+
+	const hero = document.querySelector<HTMLElement>('.hero')!;
+	const controls = hero.querySelector<HTMLElement>('.controls')!;
+	const counter = controls.querySelector('strong')!;
+	const groups = ['.art', '.roles p', '.hero-lead p', '.track i'].map(selector => hero.querySelectorAll(selector));
+	const count = groups[0].length;
+	let scene = 0;
+	function turn(step: number) {
+		scene = (scene + step + count) % count;
+		hero.dataset.scene = String(scene);
+		changeScene?.(scene);
+		counter.textContent = String(scene + 1).padStart(2, '0');
+		for (const children of groups) {
+			children.forEach((child, i) => {
+				child.classList.toggle('active', i === scene);
+				if (child.tagName === 'P') child.setAttribute('aria-hidden', String(i !== scene));
+			});
+		}
+	}
+	controls.hidden = false;
+	for (const button of controls.querySelectorAll<HTMLButtonElement>('button[value]')) {
+		button.addEventListener('click', () => turn(Number(button.value)));
+	}
+	controls.addEventListener('keydown', event => {
+		if (event.key === 'ArrowLeft') turn(-1);
+		if (event.key === 'ArrowRight') turn(1);
+	});
+	let start: Touch | undefined;
+	hero.addEventListener('touchstart', event => {
+		start = event.touches.length === 1 ? event.touches[0] : undefined;
+	}, {passive: true});
+	hero.addEventListener('touchend', event => {
+		if (!start) return;
+		const end = event.changedTouches[0];
+		const dx = end.clientX - start.clientX;
+		const dy = end.clientY - start.clientY;
+		if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) turn(dx < 0 ? 1 : -1);
+		start = undefined;
+	}, {passive: true});
+	hero.addEventListener('touchcancel', () => { start = undefined; }, {passive: true});
+	const changeScene = animateHero(hero);
+</script>
+
+<style>
+	.hero {
+		position: relative;
+		isolation: isolate;
+		overflow: clip;
+		margin-top: -4.25rem;
+		background: #060607;
+	}
+	.hero[data-scene="1"] { --accent: #62d6ff; }
+	.hero[data-scene="2"] { --accent: #fa8df5; }
+	.landscape, .art, .art::after { position: absolute; inset: 0; }
+	.landscape { z-index: -1; overflow: clip; }
+	/* Anchor each effect to its crop in the 1732 × 908 painting. */
+	.plate canvas { position: absolute; left: calc(196 / 1732 * 100%); top: 0; width: calc(1536 / 1732 * 100%); height: auto; }
+	.plate .cloth { left: calc(768 / 1732 * 100%); top: calc(512 / 908 * 100%); width: calc(256 / 1732 * 100%); }
+	.plate img { display: block; width: 100%; height: auto; }
+	.art {
+		--size: min(111vw, 198svh);
+		--pivot: 73%;
+		opacity: 0;
+		transition: opacity .1s;
+	}
+	.art.active { opacity: 1; }
+	.art .plate {
+		position: absolute;
+		left: var(--pivot);
+		top: 43%;
+		width: var(--size);
+		height: auto;
+		max-width: none;
+		translate: -59% -37.5%;
+		transform-origin: 59% 37.5%;
+		mask-image: linear-gradient(90deg, transparent 11%, #000 42% 91%, transparent),
+			linear-gradient(0deg, transparent, #000 17% 90%, transparent),
+			radial-gradient(ellipse 32% 22% at 20% 90%, transparent 52%, #000 100%);
+		mask-composite: intersect;
+	}
+	.art.structure { --size: min(100vw, 151svh); --pivot: 72%; }
+	.structure .plate { top: 46%; }
+	.art.flock { --size: min(110vw, 178svh); --pivot: 74%; }
+	.flock .plate { top: 44%; }
+	.art::after {
+		content: '';
+		background: linear-gradient(90deg, #060607 0%, #060607db 20%, #06060780 34%, transparent 58%),
+			linear-gradient(0deg, #060607 0%, #06060799 9%, transparent 31% 78%, #06060791 100%);
+	}
+	.hero-frame {
+		position: relative;
+		min-height: 100svh;
+		display: grid;
+		grid-template-rows: 1fr auto;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: center;
+		padding-block: max(6rem, 12.5svh) clamp(2rem, 5svh, 4rem);
+	}
+	.hero-intro { padding-block: clamp(1.25rem, 4svh, 2rem); }
+	.roles, .hero-lead { display: grid; }
+	.roles p, .hero-lead p { grid-area: 1 / 1; visibility: hidden; }
+	.roles p.active, .hero-lead p.active { visibility: visible; }
+	.roles p {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		font-size: clamp(.72rem, .91vw, .96rem);
+		font-weight: 640;
+		line-height: 1.4;
+		letter-spacing: .14em;
+		text-transform: uppercase;
+	}
+	.roles p::before { content: ''; width: 2.8rem; height: 2px; background: var(--accent); }
+	.roles span + span::before { content: '/'; color: var(--accent); margin-right: 1rem; }
+	h1 {
+		position: relative;
+		width: max-content;
+		background: #000;
+		color: #fff;
+		mix-blend-mode: screen;
+		margin: max(1rem, 2svh) 0 0 -.046em;
+		font-size: clamp(5rem, min(11.55vw, 19svh), 15rem);
+		line-height: .96;
+		letter-spacing: -.033em;
+		font-kerning: none;
+		font-weight: 900;
+		text-transform: uppercase;
+		transform: scaleX(.705);
+		transform-origin: left center;
+	}
+	h1 span, .hero-lead span { display: block; }
+	/* Multiply the live material into the native glyphs. Screen removes
+	   the black between them, including the counters inside each letter. */
+	.lettering {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		mix-blend-mode: multiply;
+		mask-image: linear-gradient(transparent 9%, #0003 32%, #000b 64%, #000f 80%, #0009 86%, transparent 92%);
+		mask-size: 100% 50%;
+	}
+	.hero-lead {
+		margin-top: max(1rem, 2.1svh);
+		font-size: clamp(1rem, 1.45vw, 1.5rem);
+		letter-spacing: -.018em;
+		line-height: 1.5;
+		color: #d3d2d3;
+	}
+	.hero-actions { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: clamp(1.75rem, 4.5svh, 3rem); }
+	.hero-foot, .counter, .controls, .explore { display: flex; align-items: center; }
+	.hero-foot { justify-content: space-between; gap: .65rem; }
+	.explore {
+		min-height: 2.75rem;
+		color: #bab8ba;
+		gap: .85rem;
+		font-size: .83rem;
+		text-decoration: none;
+		transition: color .1s;
+	}
+	.explore:hover { color: #fff; }
+	.explore path { stroke: var(--accent); }
+	.controls[hidden] { display: none; }
+	.controls { gap: .75rem; }
+	.counter { gap: 1rem; font-size: .93rem; font-weight: 500; font-variant-numeric: tabular-nums; margin-right: 1.25rem; }
+	.counter strong { font-weight: 650; }
+	.counter span { color: #aba8aa; }
+	.track { display: flex; width: clamp(6rem, 9.5vw, 11rem); }
+	.track i { flex: 1; height: 2px; background: #ffffff47; }
+	.track i.active { background: var(--accent); }
+	.controls button {
+		display: grid; place-items: center;
+		color: inherit;
+		width: 3.25rem;
+		aspect-ratio: 1;
+		padding: 0;
+		border: 1px solid #ffffff66;
+		border-radius: 50%;
+		background: #10101354;
+		cursor: pointer;
+		transition: color .1s, background-color .1s;
+	}
+	.controls button[value="-1"] svg { transform: rotate(180deg); }
+	.controls button[hidden], .hero:not(.paused) .play, .hero.paused .pause { display: none; }
+	@media (hover: hover) {
+		.controls button:hover { color: #060607; background: #fff; }
+	}
+	.landscape, svg { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+	@media (prefers-reduced-motion: no-preference) {
+		.active .plate { animation: approach 2.5s cubic-bezier(.15,.55,.3,1) both; }
+		.paused .active .plate { animation-play-state: paused; }
+		.roles p.active, .hero-lead p.active { animation: scene-in .5s ease-out; }
+	}
+	@keyframes approach { from { transform: scale(1.065); } to { transform: scale(1); } }
+	@keyframes scene-in { from { opacity: 0; transform: translateY(.5rem); } }
+	@media (max-width: 62rem) {
+		.hero-intro { padding-block: 2rem; }
+		.roles p { gap: .65rem; font-size: .66rem; }
+		.roles span + span::before { margin-right: .65rem; }
+		.roles p::before { width: 1.65rem; }
+		.hero-actions { gap: .6rem; }
+		.hero-lead { max-width: 25rem; }
+		.art { --pivot: 76%; }
+	}
+	@media (min-width: 47.01rem) and (max-aspect-ratio: 6/5) {
+		.art.eclipse { --size: 128vw; }
+	}
+	@media (max-width: 47rem), (max-aspect-ratio: 10/11) {
+		.hero-frame { padding-block: clamp(16rem, 48svh, 38rem) 1.6rem; }
+		.hero-intro { padding-block: 0 clamp(1.5rem, 4.5svh, 2.75rem); }
+		.landscape { height: clamp(20rem, 60svh, 48rem); }
+		.art.eclipse, .art.structure, .art.flock { --pivot: 54%; --size: clamp(38rem, 113svh, 94rem); }
+		.art .plate { top: 43%; }
+		.structure .plate, .flock .plate { width: clamp(30rem, 90svh, 72rem); top: 42%; }
+		.art::after { background: linear-gradient(0deg, #060607 2%, #060607aa 16%, transparent 35% 75%, #060607cc 99%); }
+		h1 { font-size: min(22vw, 12svh); margin-top: .7rem; }
+		.hero-lead { font-size: clamp(.94rem, 3.75vw, 1.25rem); max-width: none; margin-top: .95rem; }
+		.hero-actions { margin-top: 1.55rem; }
+		.controls { gap: .5rem; }
+		.controls button { width: 2.75rem; }
+		.counter { gap: .6rem; margin-right: .3rem; font-size: .82rem; }
+		.track { width: 3rem; }
+		.explore { font-size: .75rem; gap: .6rem; }
+	}
+	@media (max-width: 47rem) and (max-height: 51rem) {
+		.hero-frame { padding-block: max(14rem, 44svh) 1rem; }
+		.hero-intro { padding-bottom: 1.3rem; }
+		.hero-actions { margin-top: 1rem; }
+		.landscape { height: max(18rem, 54svh); }
+		.art.eclipse { --size: max(33rem, 99svh); }
+		.structure .plate, .flock .plate { width: max(27rem, 76svh); }
+		.hero-lead { font-size: .91rem; margin-top: .65rem; }
+		h1 { font-size: min(22vw, 11svh); }
+	}
+	@media (max-width: 23rem) and (max-height: 39rem) {
+		.hero-frame { padding-block: 41svh .55rem; }
+		.hero-intro { padding-bottom: .7rem; }
+		.hero-actions { margin-top: .7rem; }
+		.hero-lead { font-size: .865rem; }
+		h1 { margin-top: .35rem; }
+	}
+	@media (max-width: 27rem) {
+		.explore { font-size: 0; gap: 0; width: 2.75rem; }
+	}
+	@media (max-width: 23rem) {
+		.counter { gap: .4rem; margin-right: 0; }
+		.track { width: 2rem; }
+		.roles p { gap: .45rem; font-size: .61rem; letter-spacing: .09em; }
+		.roles span + span::before { margin-right: .45rem; }
+	}
+	@media (forced-colors: active), print {
+		.landscape, .hero-foot, .lettering { display: none; }
+		h1 { background: none; color: inherit; mix-blend-mode: normal; }
+		.hero-frame { min-height: auto; padding-block: 7rem 3rem; }
+	}
+</style>

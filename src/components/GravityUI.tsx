@@ -1,8 +1,7 @@
 import React from 'react';
-import {Button, Icon} from '@gravity-ui/uikit';
+import {Icon} from '@gravity-ui/uikit';
 import {
     ArrowUpRight,
-    ArrowUpRightFromSquare,
     Briefcase,
     Cpu,
     Database,
@@ -116,21 +115,6 @@ const customBrandMap: Record<string, {src: string}> = {
 
 export function GravityIcon({name, size = 24, className}: {name: IconName; size?: number; className?: string}) {
     return <Icon data={iconMap[name]} size={size} className={className} />;
-}
-
-export function HeaderActions({language, languageHref, contactLabel, contactHref}: {language: string; languageHref: string; contactLabel: string; contactHref: string}) {
-    return (
-        <div className="gravity-header-actions">
-            <Button href={contactHref} view="normal" size="m">
-                {contactLabel}
-            </Button>
-            <Button href={languageHref} view="flat-secondary" size="m">{language}</Button>
-        </div>
-    );
-}
-
-export function GravityLinkButton({href, children}: {href: string; children: React.ReactNode}) {
-    return <Button href={href} target="_blank" rel="noreferrer" view="action" size="xl">{children}<Icon data={ArrowUpRightFromSquare} size={16} /></Button>;
 }
 
 export function LinkArrow() {

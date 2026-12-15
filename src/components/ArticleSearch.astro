@@ -79,17 +79,17 @@
 </script>
 
 <style>
-	.article-search { max-width: 68rem; margin: 2.5rem auto 0; scroll-margin-top: 6rem; }
+	.article-search { margin: 2.5rem 0 0; scroll-margin-top: 6rem; }
 	.article-search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 	.article-search-field { position: relative; display: flex; align-items: center; }
 	.article-search-field > svg { position: absolute; left: 1.1rem; color: var(--muted); pointer-events: none; }
-	input { width: 100%; height: 56px; padding: 0 3.5rem 0 3rem; border: 1px solid #b8bcc4; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 1rem; appearance: none; transition: border-color .1s; }
+	input { width: 100%; height: 56px; padding: 0 3.5rem 0 3rem; border: 1px solid #5b5b60; border-radius: 10px; background: var(--soft); color: var(--ink); font: inherit; font-size: 1rem; appearance: none; transition: border-color .1s, box-shadow .1s; }
 	input::placeholder { color: var(--muted); opacity: 1; }
-	input:focus-visible { border-color: var(--blue); outline: 2px solid var(--blue); outline-offset: 2px; }
+	input:focus { border-color: var(--accent); outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
 	input::-webkit-search-cancel-button { appearance: none; }
 	button { position: absolute; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; transition: color .1s, background-color .1s; }
 	button:hover { background: var(--soft); color: var(--ink); }
-	button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+	button:focus-visible { outline-offset: -3px; }
 	.article-search-status, noscript { margin: .85rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.6; }
 	[hidden] { display: none; }
 	@media print { .article-search { display: none; } }

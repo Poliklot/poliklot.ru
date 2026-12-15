@@ -1,0 +1,63 @@
+out vec4 color;
+
+vec3 fire(float heat) {
+	return vec3(
+		smoothstep(-.05, .69, heat),
+		smoothstep(.37, 1.18, heat) * .92,
+		smoothstep(.91, 1.51, heat)
+	);
+}
+
+void main() {
+	vec2 pixel = origin + vec2(gl_FragCoord.x, -gl_FragCoord.y);
+	vec2 lid = pixel - vec2(1011., 351.);
+	float edge = length(vec2(lid.x / 467., (lid.y + lid.x * .08) / 354.));
+	if (edge >= 1.) discard;
+	float mask = 1. - smoothstep(.78, 1., edge);
+	float ledge = 600. + (988. - pixel.x) * .16;
+	mask *= max(smoothstep(0., 20., ledge - pixel.y), smoothstep(989., 1012., pixel.x));
+
+	float focus = sin(time * 1.27) * 4.7 + sin(time * 2.73) * 1.9;
+	vec2 gaze = vec2(19., 9.) * look + vec2(7. * sin(time * .78), 3. * sin(time * 1.31));
+	vec2 ray = pixel - vec2(1022., 335.) - gaze;
+	float radius = length(ray);
+	float altitude = radius - (132. + focus - 4. * length(look));
+	vec2 dir = ray / max(radius, .1);
+	vec2 tangent = vec2(-dir.y, dir.x);
+
+	// Follow outward convection in expanding cylindrical shells. A slower,
+	// deeper current splits the hot ridges into branches at successively
+	// smaller scales. No painted flame or fixed filament under this field.
+	float h = log(1. + max(altitude, 0.) * .013);
+	const mat3 turn = mat3(.00, .80, .60, -.80, .36, -.48, -.60, -.48, .64);
+	vec3 gas = vec3(dir * 6.7, h * 2.45 - time * .53);
+	vec2 roll = noise3(turn * gas * .52 + vec3(0., time * .13, time * .15));
+	gas.xy += tangent * (roll.x * .78 + h * .29);
+	gas.z += roll.y * .27;
+	gas = turn * turn * gas;
+	vec2 plume = noise3(gas);
+	vec3 p = turn * gas * 2.1 + vec3(plume * .54, time * .38);
+	vec2 curl = noise3(p);
+	p = turn * p * 2.13 + vec3(curl * .51, .4);
+	vec2 spray = noise3(p);
+	p = turn * p * 2.08 + vec3(spray * .46, time * .47);
+	vec2 spark = noise3(p);
+	vec2 grain = noise3(p * 2.17 + vec3(spark, 1.));
+	vec2 branches = plume + .48 * curl + .21 * spray + .11 * spark + .042 * grain;
+	float trunk = exp(-14. * abs(branches.x));
+	float vein = exp(-10. * abs(branches.y));
+	float fibers = exp(-11. * abs(curl.x + .46 * spray.y + .2 * spark.y + .07 * grain.y));
+	float filaments = .40 * trunk + .22 * vein + .20 * fibers + .068 * spark.x + .062 * grain.y;
+
+	float rim = abs(altitude);
+	float rays = .5 + .5 * noise3(vec3(dir * 129., time)).x;
+	float below = max(dir.y, 0.);
+	float heat = .44 + below * .47 - h * .205 + roll.x * .11 + plume.y * .092;
+	heat += filaments + .09 * exp(-rim * .026);
+	heat += (.46 + rays * .44) * exp(-rim / (.89 + 3. * rays * rays));
+	vec3 outside = fire(heat) + vec3(.016,.006,.008);
+	vec3 inside = vec3(.008,.002,.003) + fire(.31 * exp(-rim * .048) + .67 * exp(-rim * .74));
+	vec3 flame = mix(inside, outside, smoothstep(-1.3, .4, altitude));
+	flame += vec3(.45,.61,.8) * exp(-rim * .78);
+	color = vec4(flame * mask, mask);
+}

@@ -23,13 +23,12 @@ const description = 'Статьи и практические инструкци
 		</nav>
 
 		<header class="articles-hero">
-			<p>Материалы</p>
-			<h1>Статьи и практические инструкции</h1>
-			<p>Рабочие процессы, тестирование и выпуск цифровых продуктов — без лишней теории.</p>
+			<h1>Материалы</h1>
+			<p>Пишу о том, как разрабатывать, тестировать и выпускать продукты. Делюсь кодом и пошаговыми инструкциями.</p>
 		</header>
 
 		<ArticleSearch />
-		<p class="articles-subscribe"><a href="/rss.xml">Подписаться через RSS</a> — новые статьи в вашей читалке, без регистрации и рассылок.</p>
+		<p class="articles-subscribe"><a href="/rss.xml">Подписаться через RSS</a></p>
 
 		<div class="articles-list" id="articles-list" aria-label="Статьи">
 			{publishedArticles.map((article) => (

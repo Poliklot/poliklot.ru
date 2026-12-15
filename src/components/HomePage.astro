@@ -1,170 +1,127 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ScopeLayers from './ScopeLayers.astro';
-import {GravityIcon, GravityLinkButton, LinkArrow, ToolCloud} from './GravityUI';
+import EclipseHero from './EclipseHero.astro';
+import WorkStory from './WorkStory.astro';
+import Projects from './Projects.astro';
+import {GravityIcon, LinkArrow, ToolCloud} from './GravityUI';
 import {homepageArticles} from '../data/articles';
-import {projects} from '../data/projects';
 import {copy, GITHUB_URL, HH_URL, TELEGRAM_URL, profileUpdatedAt, type Locale} from '../data/site';
+import '../styles/portfolio.css';
 
 interface Props { locale: Locale; }
 const {locale} = Astro.props;
 const t = copy[locale];
+const ru = locale === 'ru';
 ---
 
-<BaseLayout title={t.pageTitle} description={t.lead} locale={locale} path={locale === 'ru' ? '/' : '/en/'} alternatePath={locale === 'ru' ? '/en/' : '/'} dateModified={profileUpdatedAt}>
-	<div class="landing">
-		<section class="launch-hero page-width">
-			<p class="hero-overline">{t.name}<span>{t.heroOverline}</span></p>
-			<h1><span>{t.heroTitle[0]}</span><span>{t.heroTitle[1]}</span></h1>
-			<p class="hero-copy">{t.heroLead}</p>
-			<div class="hero-actions">
-				<a class="primary-link" href="#scope">{t.heroPrimary}</a>
-				<a class="quiet-link" href="#projects">{t.heroSecondary}</a>
-			</div>
-			<ul class="hero-facts" aria-label={locale === 'ru' ? 'Ключевые факты' : 'Key facts'}>
-				{t.heroFacts.map((fact) => <li><strong>{fact.value}</strong><span>{fact.label}</span></li>)}
-			</ul>
-		</section>
+<BaseLayout title={t.pageTitle} description={t.lead} locale={locale} path={ru ? '/' : '/en/'} alternatePath={ru ? '/en/' : '/'} dateModified={profileUpdatedAt}>
+	<EclipseHero locale={locale} />
 
-		<section class="scope-stage" id="scope">
-			<div class="page-width scope-inner">
-				<div class="scope-copy">
-					<h2>{t.scopeTitle}</h2>
-					<p>{t.scopeLead}</p>
-				</div>
-				<ScopeLayers locale={locale} />
-			</div>
-		</section>
-
-		<section class="velocity-stage" id="ai-team" aria-labelledby="team-title">
-			<div class="page-width" id="velocity">
-				<p class="velocity-eyebrow">{t.velocityEyebrow}</p>
-				<h2 id="team-title">{t.velocityTitle}</h2>
-				<p class="velocity-lead">{t.velocityLead}</p>
-				<div class="responsibility-split">
-					<article>
-						<div class="responsibility-title"><GravityIcon name="ai" size={28} /><h3>{t.agentTitle}</h3></div>
-						<ul>{t.agentItems.map((item) => <li>{item}</li>)}</ul>
-					</article>
-					<article>
-						<div class="responsibility-title"><GravityIcon name="delivery" size={28} /><h3>{t.humanTitle}</h3></div>
-						<ul>{t.humanItems.map((item) => <li>{item}</li>)}</ul>
-					</article>
-				</div>
-			</div>
-		</section>
-
-		<section class="use-stage page-width" id="use-cases">
-			<div class="section-heading">
-				<h2>{t.useTitle}</h2>
-				<p>{t.useIntro}</p>
-			</div>
+	<section class="scope-stage page-width" id="scope">
+		<div class="scope-intro" id="use-cases">
+			<h2>{t.useTitle}</h2>
 			<div class="use-grid">
-				{t.useCases.map((item, index) => (
+				{t.useCases.map((item) => (
 					<article>
-						<span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+						<GravityIcon name={item.icon} size={26} />
 						<h3>{item.title}</h3>
 						<p>{item.text}</p>
 					</article>
 				))}
 			</div>
-		</section>
+		</div>
+		<WorkStory locale={locale} />
+	</section>
 
-		<section class="stack-stage" id="stack">
-			<div class="page-width stack-intro">
-				<h2>{t.stackTitle}</h2>
-				<p>{t.stackLead}</p>
+	<section class="velocity-stage page-width" id="ai-team" aria-labelledby="team-title">
+		<div id="velocity">
+			<h2 id="team-title">{t.velocityTitle}</h2>
+			<p class="velocity-lead">{t.velocityLead}</p>
+			<div class="responsibility-split">
+				<article>
+					<h3>{t.humanTitle}</h3>
+					<ul>{t.humanItems.map((item) => <li>{item}</li>)}</ul>
+				</article>
+				<article>
+					<h3>{t.agentTitle}</h3>
+					<ul>{t.agentItems.map((item) => <li>{item}</li>)}</ul>
+				</article>
 			</div>
-			<div class="stack-list">
-				{t.stackDomains.map((domain) => (
-					<article id={`stack-${domain.key}`} class:list={['stack-domain', `stack-domain_${domain.key}`]}>
-						<div class="page-width stack-domain-inner">
-							<div class="stack-domain-copy">
-								<GravityIcon name={domain.key} size={32} />
-								<h3>{domain.title}</h3>
-								<p>{domain.text}</p>
-							</div>
-							<ToolCloud items={domain.tools} />
-						</div>
-					</article>
-				))}
-			</div>
-		</section>
+		</div>
+	</section>
 
-		<section class="proof-stage" id="proof">
-			<div class="page-width proof-heading">
-				<h2>{t.proofTitle}</h2>
-				<p>{t.proofLead}</p>
-			</div>
-			<div class="page-width proof-grid">
-				{t.stats.map((item) => (
-					<article><p>{item.note}</p><strong>{item.value}</strong><span>{item.label}</span></article>
-				))}
-			</div>
-		</section>
+	<section class="stack-stage page-width" id="stack">
+		<div class="stack-intro">
+			<h2>{t.stackTitle}</h2>
+			<p>{t.stackLead}</p>
+		</div>
+		<div class="stack-list">
+			{t.stackDomains.map((domain, index) => (
+				<details id={`stack-${domain.key}`} class="stack-domain" open={index === 0}>
+					<summary>
+						<GravityIcon name={domain.key} size={24} />
+						<h3>{domain.title}</h3>
+						<span class="expand" aria-hidden="true"></span>
+					</summary>
+					<p>{domain.text}</p>
+					<ToolCloud items={domain.tools} />
+				</details>
+			))}
+		</div>
+	</section>
 
-		<section class="experience-stage page-width" id="experience">
+	<section class="experience-stage page-width" id="experience">
+		<div class="section-heading">
 			<h2>{t.experienceTitle}</h2>
-			<p class="profile-summary" id="about"><strong class="about-full-name">{t.aboutFullName}.</strong> {t.aboutText} <a href={HH_URL} target="_blank" rel="noopener noreferrer">{t.aboutResume}</a></p>
-			<div class="experience-list">
-				{t.experience.map((item) => (
-					<article>
-						<p class="experience-period">{item.period}</p>
-						<div><h3>{item.company}</h3><strong>{item.role}</strong></div>
-						<p class="experience-copy">{item.text}</p>
-					</article>
+			<a href={HH_URL} target="_blank" rel="noopener noreferrer">{t.aboutResume} <LinkArrow /></a>
+		</div>
+		<p class="profile-summary" id="about"><strong>{t.aboutFullName}.</strong> {t.aboutText}</p>
+		<ul class="proof-grid" id="proof" aria-label={t.proofTitle}>
+			{t.stats.map((item) => (
+				<li><strong>{item.value}</strong><span>{item.label}</span><small>{item.note}</small></li>
+			))}
+		</ul>
+		<div class="experience-list">
+			{t.experience.map((item) => (
+				<article>
+					<p class="experience-period">{item.period}</p>
+					<div><h3>{item.company}</h3><span>{item.role}</span></div>
+					<p>{item.text}</p>
+				</article>
+			))}
+		</div>
+	</section>
+
+	<Projects locale={locale} />
+
+	{ru && (
+		<section class="materials-stage page-width" id="materials">
+			<div class="section-heading">
+				<h2>Материалы</h2>
+				<a href="/articles/">Все материалы <LinkArrow /></a>
+			</div>
+			<div class="materials-list">
+				{homepageArticles.map((article) => (
+					<a href={`/articles/${article.slug}/`}>
+						<time datetime={article.publishedAt}>{article.publishedLabel}</time>
+						<h3>{article.title}</h3>
+						<LinkArrow />
+					</a>
 				))}
 			</div>
 		</section>
+	)}
 
-		<section class="projects-stage page-width" id="projects" aria-labelledby="projects-title">
-			<div class="projects-heading">
-				<h2 id="projects-title">{t.projectsTitle}</h2>
-				<a href={`${GITHUB_URL}?tab=repositories`} target="_blank" rel="noopener noreferrer">{t.projectsMore} <LinkArrow /></a>
+	<section class="contact-stage" id="contact">
+		<div class="page-width">
+			<h2>{t.contactTitle}</h2>
+			<p>{t.contactText}</p>
+			<div class="contact-actions">
+				<a class="action action-primary" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+					{t.contactPrimary} <LinkArrow />
+				</a>
+				<a class="action action-secondary" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">{t.contactSecondary}</a>
 			</div>
-			<p class="projects-lead">{t.projectsLead}</p>
-			<ul class="project-list">
-				{projects.map((project) => (
-					<li class="project-entry">
-						<a href={project.url} target="_blank" rel="noopener noreferrer">
-							<h3 id={`project-${project.id}`}>{project.name}</h3>
-							<p>{project.description[locale]}</p>
-							<LinkArrow />
-						</a>
-					</li>
-				))}
-			</ul>
-		</section>
-
-		{locale === 'ru' && (
-			<section class="materials-stage" id="materials">
-				<div class="page-width materials-inner">
-					<div class="materials-heading">
-						<h2>Материалы</h2>
-						<a href="/articles/">Все материалы <LinkArrow /></a>
-					</div>
-					<div class="materials-list">
-						{homepageArticles.map((article) => (
-							<a class="material-feature" href={`/articles/${article.slug}/`}>
-								<time datetime={article.publishedAt}>{article.publishedLabel}</time>
-								<div><h3>{article.title}</h3><span>{article.description}</span></div>
-								<b>Читать <LinkArrow /></b>
-							</a>
-						))}
-					</div>
-				</div>
-			</section>
-		)}
-
-		<section class="contact-stage" id="contact">
-			<div class="page-width contact-inner">
-				<h2>{t.contactTitle}</h2>
-				<p>{t.contactText}</p>
-				<div class="contact-actions">
-					<GravityLinkButton href={TELEGRAM_URL}>{t.contactPrimary}</GravityLinkButton>
-					<a href={GITHUB_URL} target="_blank" rel="noreferrer">{t.contactSecondary}</a>
-				</div>
-			</div>
-		</section>
-	</div>
+		</div>
+	</section>
 </BaseLayout>

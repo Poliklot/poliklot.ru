@@ -2,7 +2,8 @@
 import '@gravity-ui/uikit/styles/styles.css';
 import '../styles/global.css';
 import { getRootClassName } from '@gravity-ui/uikit/server';
-import { HeaderActions, LinkArrow } from '../components/GravityUI';
+import SiteHeader from '../components/SiteHeader.astro';
+import { LinkArrow } from '../components/GravityUI';
 import type { Locale } from '../data/site';
 import { publishedArticles } from '../data/articles';
 import { copy, GITHUB_URL, HH_URL, TELEGRAM_URL, person } from '../data/site';
@@ -48,7 +49,9 @@ const ogImageAlt = article?.shareImage.alt ?? defaultOgImageAlt ?? (locale === '
 	? 'Poliklot — человек на краю скалы перед огненным глазом орла, похожим на солнечное затмение.'
 	: 'Poliklot — a figure on a cliff faces a fiery eagle’s eye that looks like a solar eclipse.');
 const personId = new URL('/#igor-poliklot', siteUrl);
-const rootClassName = getRootClassName({ theme: 'light' });
+const portfolio = path === home || pageType === 'collection';
+const theme = portfolio ? 'dark' : 'light';
+const rootClassName = getRootClassName({ theme });
 const languageHref = alternatePath ?? (locale === 'ru' ? '/en/' : '/');
 const pageStructuredData = pageType === 'article'
 	? {
@@ -112,7 +115,6 @@ const structuredData = [
 		additionalName: person.additionalName,
 		alternateName: [person.alias, person.name, 'Игорь Майоров Олегович', 'Igor / Poliklot'],
 		url: siteUrl.href,
-		jobTitle: t.role,
 		description: t.lead,
 		knowsAbout: ['Product design', 'Product engineering', 'Full-stack development', 'Frontend architecture', 'DevSecOps', 'AI agents', 'LLM integrations', 'Mobile development', 'Technical leadership'],
 		sameAs: [GITHUB_URL, TELEGRAM_URL, HH_URL],
@@ -130,11 +132,11 @@ const structuredData = [
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="theme-color" content="#ffffff" />
+		<meta name="theme-color" content={portfolio ? '#060607' : '#ffffff'} />
 		<meta name="description" content={description} />
 		<meta name="author" content={`${person.fullName} / ${person.alias}`} />
 		<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-		<meta name="color-scheme" content="light" />
+		<meta name="color-scheme" content={theme} />
 		<meta property="og:type" content={pageType === 'article' ? 'article' : 'website'} />
 		<meta property="og:site_name" content="Poliklot" />
 		<meta property="og:title" content={title} />
@@ -169,20 +171,9 @@ const structuredData = [
 		{import.meta.env.PROD && <script is:inline data-goatcounter="/analytics/count" async src="/analytics/count.js"></script>}
 		<title>{title}</title>
 	</head>
-	<body class={rootClassName}>
+	<body class:list={[rootClassName, {portfolio}]}>
 		<a class="skip-link" href="#content">{locale === 'ru' ? 'К содержанию' : 'Skip to content'}</a>
-		<header class="document-bar">
-			<div class="page-width document-bar-inner">
-				<a class="brand-mark" href={home} aria-label={locale === 'ru' ? 'Главная страница' : 'Home'}><img src="/logo-eagle.png" width="48" height="48" alt="" /></a>
-				<nav class="site-nav" aria-label={locale === 'ru' ? 'Навигация' : 'Navigation'}>
-					<a href={`${home}#scope`}>{t.nav.scope}</a>
-					<a href={`${home}#stack`}>{t.nav.stack}</a>
-					<a href={`${home}#experience`}>{t.nav.experience}</a>
-					{locale === 'ru' && <a href="/articles/">Материалы</a>}
-				</nav>
-				<HeaderActions language={t.alternateLabel} languageHref={languageHref} contactLabel={t.headerContact} contactHref={`${home}#contact`} />
-			</div>
-		</header>
+		<SiteHeader locale={locale} languageHref={languageHref} home={home} />
 		<main id="content" data-search-body={pageType === 'article' ? true : undefined}>
 			<slot />
 			{pageType === 'article' && <p class="article-author page-width"><a href="/#about">{person.name} / {person.alias}</a></p>}
@@ -191,7 +182,6 @@ const structuredData = [
 			<div class="page-width footer-inner">
 				<div class="footer-identity">
 					<p>© {new Date().getFullYear()} {person.name} / {person.alias}</p>
-					<p>{t.footer}</p>
 				</div>
 				<nav class="footer-links" aria-label={locale === 'ru' ? 'Материалы и подписка' : 'Articles and subscription'}><a href="/articles/#search">{locale === 'ru' ? 'Поиск по статьям' : 'Search articles (RU)'}</a><a href="/rss.xml">RSS</a></nav>
 				<a

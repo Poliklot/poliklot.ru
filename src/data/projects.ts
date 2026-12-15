@@ -9,13 +9,13 @@ export const projects = [
 	{
 		id: 'dfc-bridge',
 		name: 'DFC Bridge',
-		description: {ru: 'Дизайн-контракт и Figma-помощник.', en: 'A design-handoff contract and Figma companion.'},
+		description: {ru: 'Передача дизайна в разработку. Методология и плагин Figma.', en: 'Design handoff methodology and a Figma plugin.'},
 		url: 'https://poliklot.github.io/dfc-bridge/',
 	},
 	{
 		id: 'bitrix-agent-skill',
 		name: 'Bitrix Agent Skill',
-		description: {ru: 'База знаний для ИИ-агентов в проектах Битрикс.', en: 'Engineering knowledge for AI agents in Bitrix projects.'},
+		description: {ru: 'Правила работы ИИ-агентов с 1С-Битрикс.', en: 'Guidelines for AI agents working with 1C-Bitrix.'},
 		url: 'https://github.com/Poliklot/bitrix-agent-skill',
 	},
 	{

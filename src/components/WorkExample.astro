@@ -1,0 +1,54 @@
+---
+import type {Locale} from '../data/site';
+import {workflow} from '../data/workflow';
+interface Props { locale: Locale }
+const {locale} = Astro.props;
+const ru = locale === 'ru';
+---
+
+<details class="demo">
+	<summary>{ru ? 'Попробовать кабинет' : 'Try the portal'}</summary>
+	<div class="account">
+		<div class="bar">
+			<strong>{ru ? 'Мои заказы' : 'My orders'}</strong>
+			<select aria-label={ru ? 'Месяц' : 'Month'}>
+				<option value="december">{ru ? 'Декабрь' : 'December'}</option>
+				<option value="november">{ru ? 'Ноябрь' : 'November'}</option>
+			</select>
+		</div>
+		{[42,79].map((number,i) => (
+			<div class="result">
+				<span>{workflow[locale].orders[i]}</span>
+				<a href={`/demo/receipt-${number}-${locale}.pdf`} download aria-label={ru ? `Скачать чек № ${number} в PDF` : `Download receipt #${number} as PDF`}>
+					{ru ? 'Скачать чек' : 'Download receipt'} ↓
+				</a>
+			</div>
+		))}
+		<p class="empty">{ru ? 'В ноябре заказов не было. Выберите другой месяц.' : 'No orders in November. Choose a different month.'}</p>
+		<details>
+			<summary>{ru ? 'Где найти чек' : 'Where to find a receipt'}</summary>
+			<p>{ru ? 'Выберите месяц покупки и нажмите «Скачать чек» рядом с номером заказа. Скачается демонстрационный PDF.' : 'Choose the month of the purchase and select “Download receipt” next to the order to get a sample PDF.'}</p>
+		</details>
+	</div>
+</details>
+
+<style>
+	.demo { margin: .75rem auto 0; width: min(100%, 30rem); }
+	.demo > summary { justify-content: center; gap: .75rem; font-weight: 650; }
+	summary { font-size: 1rem; min-height: 2.8rem; }
+	summary::after { content: '+'; font-size: 1.4rem; }
+	details[open] > summary::after { content: '−'; }
+	.account { margin-top: .75rem; background: #141418; border: 1px solid var(--line); padding: clamp(1rem, 3vw, 2rem); border-radius: 1.2rem; }
+	.result, .bar { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+	select { appearance: none; font: inherit; border: 1px solid var(--line); color: inherit; background: #101013; cursor: pointer; min-height: 2.9rem; border-radius: .75rem; padding-inline: 1rem 2.5rem; }
+	.bar { position: relative; }
+	.bar::after { content: ''; position: absolute; right: 1rem; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); pointer-events: none; }
+	.result a { color: #83e2ba; text-decoration: none; font-weight: 600; padding-block: .7rem; }
+	.result a:hover { color: white; }
+	.account details { border-top: 1px solid var(--line); padding-top: .75rem; }
+	.account summary::after { margin-left: auto; }
+	.result, .empty { margin-block: .9rem; }
+	.empty, .account:has([value="november"]:checked) .result { display: none; }
+	.account:has([value="november"]:checked) .empty { display: block; }
+	@media (max-width: 30rem) { .result { font-size: .86rem; } }
+</style>
