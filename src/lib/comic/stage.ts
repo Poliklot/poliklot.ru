@@ -44,15 +44,19 @@ function plate(c: Pen, art: Art, index: number, x: number, y: number, width: num
 const violet = '#d79aff';
 
 function cafe(c: Pen, art: Art, shot: Shot, w: number) {
-	const {step, clock} = shot;
+	const {step, clock, time} = shot;
 	const happy = step === 'delivered';
 	const close = step === 'reply';
 	const offset = happy ? w * 0.32 : 0;
 	if (happy) plate(c, art, 3, -60, -5, 638);
 	panel(c, `M${offset + (happy ? 79 : -20)} -15H${w + 20}V416H${offset - 12}Z`, () => {
 		c.drawImage(art.office, 0, happy ? 630 : 1, 1240, 615, offset - 16, -4, 840, 417);
-		client(c, art.client, clock, w - (close ? 60 : 114), close ? 590 : 446, close ? 660 : 430, happy);
+		client(c, art.client, clock, w - (close || (happy && w < 580) ? 60 : 114), close ? 590 : 446, close ? 660 : 430, happy);
 	});
+	if (happy) {
+		const lift = ease((time - .5) / .55);
+		hand(c, art.hands, 'carry', clock, w * .27, 375 + 165 * (1 - lift), w < 580 ? 211 : 301, -.12);
+	}
 }
 
 function leadIn(c: Pen, art: Art, shot: Shot, w: number) {

@@ -1,3 +1,4 @@
+uniform vec3 attention;
 out vec4 color;
 
 vec3 fire(float heat) {
@@ -14,14 +15,16 @@ void main() {
 	float edge = length(vec2(lid.x / 467., (lid.y + lid.x * .08) / 354.));
 	if (edge >= 1.) discard;
 	float mask = 1. - smoothstep(.78, 1., edge);
-	float ledge = 600. + (988. - pixel.x) * .16;
-	mask *= max(smoothstep(0., 20., ledge - pixel.y), smoothstep(989., 1012., pixel.x));
+	mask *= 1. - smoothstep(654., 702., pixel.y);
 
+	float lock = attention.z;
 	float focus = sin(time * 1.27) * 4.7 + sin(time * 2.73) * 1.9;
-	vec2 gaze = vec2(19., 9.) * look + vec2(7. * sin(time * .78), 3. * sin(time * 1.31));
+	vec2 gaze = attention.xy * vec2(127.,84.) + (1. - lock) * vec2(7. * sin(time * .78), 3. * sin(time * 1.31));
 	vec2 ray = pixel - vec2(1022., 335.) - gaze;
+	// The pupil contracts radially, keeping the same proportions throughout.
+	float pupil = (132. + focus) * mix(1., .32, lock);
 	float radius = length(ray);
-	float altitude = radius - (132. + focus - 4. * length(look));
+	float altitude = radius - pupil;
 	vec2 dir = ray / max(radius, .1);
 	vec2 tangent = vec2(-dir.y, dir.x);
 
@@ -59,5 +62,10 @@ void main() {
 	vec3 inside = vec3(.008,.002,.003) + fire(.31 * exp(-rim * .048) + .67 * exp(-rim * .74));
 	vec3 flame = mix(inside, outside, smoothstep(-1.3, .4, altitude));
 	flame += vec3(.45,.61,.8) * exp(-rim * .78);
+	flame += lock * vec3(1.,.26,.035) * exp(-rim * .065) * (.44 + .55 * rays);
+	// A tiny pair of reflections moves across the cornea more slowly than the pupil.
+	vec2 catchlight = ray + vec2(.16,.39) * pupil + gaze * .08;
+	flame += lock * vec3(1.,.65,.43) * (exp(-length(catchlight * vec2(.63,1.)) * .2)
+		+ .68 * exp(-length(catchlight - vec2(10.,7.)) * .55));
 	color = vec4(flame * mask, mask);
 }

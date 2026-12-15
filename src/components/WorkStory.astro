@@ -1,6 +1,7 @@
 ---
 import {copy, type Locale} from '../data/site';
 import {route, stepId, workflow} from '../data/workflow';
+import CoffeeCup from './CoffeeCup.astro';
 import WorkExample from './WorkExample.astro';
 
 interface Props { locale: Locale }
@@ -40,7 +41,9 @@ const story = workflow[locale];
 								data-verified={step === 'accept' ? story.verified : undefined}>{line}</span>
 						</h3>
 						{brief && <details class="brief">
-							<summary aria-label={`${speaker}. ${ru ? 'Задание от Игоря' : 'Assignment from Igor'}`}></summary>
+							<summary aria-label={`${speaker}. ${ru ? 'Задание от Игоря' : 'Assignment from Igor'}`}>
+								<span class="expand" aria-hidden="true"></span>
+							</summary>
 							<p><span class="speaker">{story.scene.build[0]}</span>{brief}</p>
 						</details>}
 						{step === 'accept' && <div class="orders" role="group" aria-label={ru ? 'Проверить чеки покупателя' : 'Check the customer’s receipts'}>
@@ -53,6 +56,28 @@ const story = workflow[locale];
 							))}
 						</div>}
 					</div>
+					{step === 'delivered' && (
+						<div class="finale">
+							<div class="spotlight">
+								<a class="handoff" href="#cabinet" aria-haspopup="dialog" aria-controls="cabinet">
+									<span class="screen">
+										<span class="handoff-brand"><CoffeeCup cup="logo"/>{ru ? 'Комета' : 'Kometa'}</span>
+										<span class="ready">{ru ? 'Готово!' : 'Live!'}</span>
+										<span class="enter">
+											{ru ? 'Открыть кабинет' : 'Try the portal'}
+											<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+										</span>
+									</span>
+									<span class="your-turn" aria-hidden="true">
+										{ru ? 'Твой ход!' : 'Your turn!'}
+										<svg viewBox="0 0 140 70">
+											<path d="M124 9C108 52 41 59 13 29L44 25 12 29 25 56"/>
+										</svg>
+									</span>
+								</a>
+							</div>
+						</div>
+					)}
 				</article>
 			);
 		})}
@@ -86,6 +111,46 @@ const story = workflow[locale];
 	.orders, .time, .brief { display: none; }
 	.comic:not([data-painted]) .panel { padding: .9rem 0; }
 	.comic:not([data-painted]) .speaker { margin-right: .65rem; vertical-align: middle; }
+	.handoff {
+		display: block; position: relative; width: min(94%, 20rem); padding: .36em;
+		background: linear-gradient(160deg, #adc9e8, #3a374d 30%, #171325 76%, #8d5f52);
+		font-weight: 900; color: #201934; text-decoration: none; line-height: 1;
+		border: .15em solid #090810; border-radius: .98em;
+		box-shadow: 0 .24em 0 #090810, inset 0 0 0 1px #fff5, .15em .42em .4em #160b1669;
+	}
+	.comic:not([data-painted]) .handoff { margin-top: 1rem; }
+	.your-turn { display: none; }
+	.handoff::before {
+		content: ''; position: absolute; inset: -.17em; border-radius: inherit; pointer-events: none;
+		box-shadow: 0 0 0 .11em #fffad1, 0 0 .36em .15em #ffdf57, 0 0 1.15em .38em #ff9a19, 0 0 2.4em .65em #ff5605c4;
+		opacity: .88;
+	}
+	.handoff[data-visited]::before { opacity: .28; }
+	.handoff:is(:hover, :focus-visible)::before { opacity: 1; }
+	.handoff .screen {
+		display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .38em;
+		color: #211435; background: #fff3d4; border: .12em solid #130f1f;
+		padding: .46em .58em .54em; border-radius: .57em;
+	}
+	.handoff-brand { display: flex; align-items: center; color: #d33b10; letter-spacing: -.075em; text-transform: uppercase; transform: skew(-9deg); font-size: .99em; }
+	.ready { font-size: .66em; color: #12684c; border: .15em solid; border-radius: .27em; padding: .25em .48em; text-transform: uppercase; transform: rotate(5deg); }
+	.screen::before, .screen::after {
+		content: ''; position: absolute; pointer-events: none; width: 1.86em; aspect-ratio: 1;
+		background: #fffde3; clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+	}
+	.screen::before { left: 4%; top: -18%; }
+	.screen::after { right: 7%; bottom: -15%; width: 1.37em; }
+	.handoff[data-visited] .screen::before, .handoff[data-visited] .screen::after { display: none; }
+	.enter {
+		display: flex; align-items: center; justify-content: center; gap: .65em; grid-column: 1 / -1;
+		position: relative; isolation: isolate; overflow: hidden;
+		color: #170f1d; background: linear-gradient(#fff283, #ffae21 72%); padding: .43em .38em; border-radius: .32em;
+		border: .11em solid; box-shadow: 0 .1em #130b16; letter-spacing: -.035em; white-space: nowrap;
+	}
+	.enter svg { width: .96em; height: .96em; stroke-width: 3.2; }
+	.handoff:focus-visible { outline-color: #ffcf52; }
+	.handoff:is(:hover, :focus-visible) .enter { background: linear-gradient(#ffd14e, #ff7437); }
+	.handoff:active .enter { transform: translateY(.1em); box-shadow: none; }
 
 	@media screen {
 		.comic[data-painted] {
@@ -159,8 +224,41 @@ const story = workflow[locale];
 		[data-painted] [data-step="reply"] .speech { left: 5%; width: 60%; top: 10%; font-size: .94em; }
 		[data-painted] [data-step="build"] .speech { left: 28%; width: 44%; font-size: 1.06em; }
 		[data-painted] [data-step="accept"] .speech { left: 28%; width: 44%; }
-		[data-painted] [data-step="delivered"] .speech { left: 28%; width: 40%; font-size: 1.15em; }
+		[data-painted] [data-step="delivered"] .speech { left: 29%; width: 40%; font-size: 1.08em; }
 		[data-painted] [data-step="delivered"] .time { left: 4%; }
+		/* Keep the drawing clipped, but let the final invitation break the panel border. */
+		[data-painted] .example[data-step="delivered"] { clip-path: none; background: none; }
+		[data-painted] [data-step="delivered"]::before { content: ''; position: absolute; inset: 0; background: #120e16; clip-path: var(--shape); }
+		[data-painted] .finale { position: absolute; bottom: 11%; left: 17%; width: 45%; font-size: 1.9cqw; isolation: isolate; }
+		[data-painted] .handoff { width: 100%; transform: rotate(-5deg); }
+		[data-painted] .handoff:not([data-visited]) .your-turn {
+			display: block; position: absolute; left: 112%; top: 57%; color: #ffea65;
+			font-size: 1.32em; font-weight: 900; text-transform: uppercase; letter-spacing: -.06em; white-space: nowrap;
+			transform: rotate(12deg) skew(-8deg); -webkit-text-stroke: .18em #130b16; paint-order: stroke fill;
+			filter: drop-shadow(.06em .1em #130b16);
+		}
+		.your-turn svg { position: absolute; width: 87%; height: auto; right: 12%; top: 103%; stroke-width: 7; }
+		.your-turn svg path { stroke: #fff5bb; filter: drop-shadow(0 3px #130b16); }
+		[data-painted] .example:not([data-shown]):not(:focus-within) .finale { visibility: hidden; }
+		[data-painted] .spotlight { position: relative; isolation: isolate; }
+		[data-painted] .spotlight::before, [data-painted] .spotlight::after {
+			content: ''; position: absolute; pointer-events: none; z-index: -1;
+			inset: -115% -60%; border-radius: 50%; opacity: 0;
+		}
+		[data-painted] .spotlight::before {
+			background: radial-gradient(ellipse closest-side, #ffae21 0 21%, #47140adb 49%, #080511e0 100%);
+			box-shadow: 0 0 0 150vmax #080511e0;
+		}
+		[data-painted] .spotlight::after {
+			background: repeating-conic-gradient(from 6deg, #fff5b1 0 1.2deg, transparent 1.3deg 8deg, #ffb327 8deg 11deg, transparent 11.2deg 18deg),
+				repeating-conic-gradient(#ff6a17 0 1deg, transparent 1.2deg 7.2deg);
+			mask-image: radial-gradient(ellipse closest-side, transparent 21%, #000 37%, transparent 98%);
+		}
+		[data-painted] .handoff::after {
+			content: ''; position: absolute; left: 102%; top: -2%; width: 16%; height: 55%;
+			background: #ffd44e; filter: drop-shadow(1px 2px #191120);
+			clip-path: polygon(0 40%, 53% 0, 73% 10%, 0 40%, 93% 36%, 100% 53%, 0 49%, 83% 75%, 69% 90%, 0 53%);
+		}
 		[data-painted] .speech.caption {
 			left: 11%; width: 78%; top: 7%; border-radius: 0; padding: .66em .55em .45em;
 			background: #fff1cf; transform: rotate(-1.5deg) skew(-5deg);
@@ -174,12 +272,13 @@ const story = workflow[locale];
 			position: absolute; left: 13%; top: 10%; width: 29%; height: 52%;
 			align-items: end; justify-content: end; border-radius: 50%;
 		}
-		.brief summary::after {
-			content: '+'; display: grid; place-items: center; width: 1.65em; aspect-ratio: 1;
+		.brief .expand {
+			width: 1.65em; height: 1.65em;
 			border-radius: 50%; background: #fff6db; border: 2px solid #0a0911; color: #080913;
-			font-weight: 900; line-height: 1; box-shadow: .09em .12em #0a0911;
+			box-shadow: .09em .12em #0a0911;
 		}
-		.brief[open] summary::after { content: '−'; background: #ff922b; }
+		.brief .expand::before, .brief .expand::after { height: max(2px, .14em); border-radius: 1px; }
+		.brief[open] .expand { background: #ff922b; }
 		.brief p {
 			position: absolute; left: 44%; top: 32%; width: 50%; transform: translateY(-50%) rotate(2deg);
 			background: #fff9ec; color: #110e19; font-size: .85em; font-weight: 770; letter-spacing: -.025em;
@@ -196,14 +295,72 @@ const story = workflow[locale];
 		.order-number { display: none; }
 	}
 	@media (hover:hover) {
-		.playback button:hover, .orders button:hover { background: #fff9ec; color: #080708; }
-		.brief summary:hover::after { background: #ff922b; }
+		.playback button:hover, .orders button:hover { background: #fff9ec; color: #080708; box-shadow: .14em .14em #090810, .26em .26em #ff922b; }
+		.brief summary:hover .expand { background: #ff922b; scale: 1.09; }
 	}
 	@media screen and (prefers-reduced-motion: no-preference) {
+		.playback button, .orders button { transition: translate .18s, box-shadow .18s, color .18s, background-color .18s; }
+		.playback svg, .enter svg { transition: transform .36s cubic-bezier(.2,1.55,.42,1); }
+		@media (hover: hover) {
+			.playback button:hover, .orders button:hover { translate: -.07em -.12em; }
+			.replay:hover svg { transform: rotate(-52deg); }
+			.pause:hover svg { transform: scale(1.19); }
+		}
+		.playback button:active, .orders button:active { translate: .07em .12em; box-shadow: none; }
 		[data-painted] .example:not([data-shown]):not(:focus-within) .panel { opacity: 0; }
 		[data-shown=""] .panel { animation: print-panel .42s cubic-bezier(.15,.64,.24,1) both; }
 		[data-shown=""] .speech { animation: ink .28s .19s cubic-bezier(.22,1.55,.45,1) both; }
+		[data-rolling] [data-shown=""] .brief .expand { animation: ink .3s .36s cubic-bezier(.22,1.55,.45,1) backwards; }
+		.brief p {
+			transform-origin: left bottom;
+			transform: translate(-9%, -25%) rotate(-7deg) scale(.63);
+			opacity: 0;
+			transition: opacity .16s ease, transform .2s ease-in;
+		}
+		.brief[open] p {
+			transform: translateY(-50%) rotate(2deg);
+			opacity: 1;
+			transition: opacity .15s ease-out, transform .34s cubic-bezier(.17,.95,.32,1.27);
+		}
 		[data-painted]:not([data-rolling]) :is(.panel,.speech) { animation-duration: 0s; animation-delay: 0s; }
+		[data-rolling] [data-shown=""] .handoff { animation: offer .66s .5s cubic-bezier(.18,.95,.29,1.14) backwards; }
+		[data-rolling] [data-shown] .finale[data-spot] .spotlight::before { animation: lights-down 4.8s 1.35s backwards; }
+		[data-rolling] [data-shown] .finale[data-spot] .spotlight::after { animation: sunburst 4.8s 1.35s backwards; }
+		[data-rolling] [data-shown] .finale[data-spot] .spotlight { animation: close-up 4.8s 1.35s backwards; }
+		[data-rolling] [data-shown] .your-turn { animation: cue .4s 1.55s cubic-bezier(.17,1.6,.41,1) backwards; }
+		[data-rolling] [data-shown] .your-turn svg { animation: point .86s ease-in-out infinite alternate; }
+		@keyframes lights-down { 0%, 100% { opacity: 0; } 14%, 77% { opacity: 1; } }
+		@keyframes sunburst {
+			0%, 100% { opacity: 0; scale: .68; }
+			13% { opacity: .94; scale: 1.05; }
+			74% { opacity: .83; scale: 1.18; }
+		}
+		@keyframes close-up {
+			0%, 100% { scale: 1; translate: 0; }
+			15% { scale: 1.52; translate: -73% var(--rise); }
+			23%, 76% { scale: 1.46; translate: -73% var(--rise); }
+		}
+		@keyframes point { to { translate: -8% -4%; } }
+		@keyframes cue { from { opacity: 0; scale: .4; } }
+		[data-rolling] .handoff { transition: transform .22s ease-out; }
+		[data-rolling] .handoff:is(:hover, :focus-visible) { transform: rotate(-2deg) translateY(-3%) scale(1.05); }
+		[data-rolling] .handoff:is(:hover, :focus-visible)::after { animation: spark .52s ease-in-out infinite alternate; }
+		.handoff:is(:hover, :focus-visible) .enter svg { transform: translate(15%, -8%) scale(1.13); }
+		[data-rolling] [data-shown] .handoff:not([data-visited], :hover, :focus-visible)::before {
+			animation: light-pulse 2.9s ease-in-out infinite;
+		}
+		[data-rolling] [data-shown] .screen::before { animation: twinkle 2.9s ease-in-out infinite; }
+		[data-rolling] [data-shown] .screen::after { animation: twinkle 2.9s .48s ease-in-out infinite; }
+		[data-rolling] [data-shown] .handoff:not([data-visited]) .enter::before {
+			content: ''; position: absolute; inset: 0; z-index: -1;
+			background: linear-gradient(110deg, transparent 34%, #fff8 34% 37%, transparent 37% 40%, #fff9 40% 51%, transparent 51%);
+			animation: gleam 2.9s ease-in-out infinite;
+		}
+		@keyframes light-pulse { 0%, 100% { opacity: .57; } 45% { opacity: 1; } }
+		@keyframes twinkle { 0%, 74%, 100% { transform: scale(.2) rotate(-35deg); } 45% { transform: scale(1.2); } }
+		@keyframes gleam { 0%, 28% { translate: -60%; } 61%, 100% { translate: 75%; } }
+		@keyframes offer { from { opacity: 0; transform: translate(-12%, 40%) rotate(-18deg) scale(.5); } }
+		@keyframes spark { to { translate: 6% -5%; scale: 1.18; } }
 		@keyframes print-panel {
 			from { clip-path: polygon(0 0, 0 0, 0 0, 0 0); }
 			55% { clip-path: polygon(0 0, 100% 0, 54% 100%, 0 100%); }
@@ -225,7 +382,16 @@ const story = workflow[locale];
 		[data-painted] [data-step="build"] .speech { left: 37%; width: 60%; font-size: .95em; }
 		[data-painted] [data-step="fix"] .speech { left: 6%; width: 88%; font-size: .95em; }
 		[data-painted] [data-step="accept"] .speech { left: 34%; width: 62%; font-size: .93em; top: 5%; }
-		[data-painted] [data-step="delivered"] .speech { left: 6%; width: 53%; font-size: 1em; top: 23%; }
+		[data-painted] .example[data-step="delivered"] { height: 78cqw; }
+		[data-painted] [data-step="delivered"] .speech { left: 4%; width: 55%; font-size: .96em; top: 19%; }
+		[data-painted] .finale { left: 6%; width: 58%; font-size: 4.37cqw; bottom: 10%; }
+		[data-painted] .handoff:not([data-visited]) .your-turn { left: 107%; top: 51%; font-size: 1.09em; white-space: normal; width: 3.2em; }
+		[data-painted] .your-turn svg { width: 115%; }
+		@keyframes close-up-mobile {
+			0%, 100% { scale: 1; translate: 0; }
+			18%, 76% { scale: 1.23; translate: 7% var(--rise); }
+		}
+		[data-rolling] [data-shown] .finale[data-spot] .spotlight { animation-name: close-up-mobile; }
 		[data-painted] [data-step="review"] .speech { left: 6%; width: 88%; font-size: 1em; }
 		.brief summary { left: 14%; width: 25%; }
 		.brief p { left: 40%; width: 56%; }

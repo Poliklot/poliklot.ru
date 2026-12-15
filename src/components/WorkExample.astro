@@ -10,120 +10,182 @@ const ru = locale === 'ru';
 const brand = ru ? 'Комета' : 'Kometa';
 const december = ru ? 'Декабрь' : 'December';
 const title = ru ? 'Мои заказы' : 'My orders';
+const portal = ru ? 'Кабинет покупателя' : 'Customer portal';
+const close = ru ? 'Вернуться в комикс' : 'Back to the comic';
 ---
 
-<form class="demo" id="cabinet" aria-label={ru ? 'Демо кабинета покупателя' : 'Customer portal demo'}>
-	<div class="identity">
-		<strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong>
-		<span class="sample">{ru ? 'Демо кабинета' : 'Portal demo'}</span>
+<dialog id="cabinet" open aria-label={portal}>
+	<div class="bezel" tabindex="-1">
+		<strong>{portal}</strong>
+		<div class="compare" role="group" aria-label={ru ? 'Сравнить версии' : 'Compare versions'}>
+			<button class="before" type="button" aria-pressed="false">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+				{ru ? 'Как было' : 'Before'}
+			</button>
+			<button class="after" type="button" aria-pressed="true">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+				{ru ? 'Как стало' : 'After'}
+			</button>
+		</div>
+		<a class="close" href="#scope-delivered" aria-label={close} title={close}>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+		</a>
 	</div>
-	<div class="toolbar">
-		<h3>{title}</h3>
-		<label class="month">
-			<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
-			<select aria-label={ru ? 'Месяц заказа' : 'Order month'}>
-				<option value="december">{december}</option>
-				<option value="november">{ru ? 'Ноябрь' : 'November'}</option>
-			</select>
-			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-		</label>
-	</div>
-	<div class="evening" aria-hidden="true">
-		<CoffeeSky />
-		<div class="device"><span></span></div>
-	</div>
-	{purchases.map(({number, shop, location, day, time, drink, cup, price, file}, index) => {
-		const order = ru ? `Заказ № ${number}` : `Order #${number}`;
-		const cafe = (ru ? 'Кофейня ' : 'Café ') + shop;
-		const date = ru ? `${day} декабря` : `Dec ${day}`;
-		const sum = price + ' ₽';
-		return (
-			<div class="purchase">
-				<label class="choice">
-					<input type="radio" name="purchase" value={file} checked={index === 0}/>
-					<span class="illustration"><CoffeeCup cup={cup}/></span>
-					<span class="description">
-						<span class="date">{date} · {ru ? '№' : '#'}{number}</span>
-						<strong>{drink[locale]}</strong>
-						<span class="shop">{cafe} · {location[locale]}</span>
-					</span>
-					<strong class="price">{sum}</strong>
-					<span class="indicator">
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d="M9 5l7 7-7 7"/><path d="m4 12 5 5L20 6"/>
-						</svg>
-					</span>
+	<div class="surface">
+		<form class="demo" aria-label={ru ? 'Демо кабинета покупателя' : 'Customer portal demo'}>
+			<div class="identity">
+				<strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong>
+				<span class="sample">{ru ? 'Демо кабинета' : 'Portal demo'}</span>
+			</div>
+			<div class="toolbar">
+				<h3>{title}</h3>
+				<label class="month">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+					<select aria-label={ru ? 'Месяц заказа' : 'Order month'}>
+						<option value="december">{december}</option>
+						<option value="november">{ru ? 'Ноябрь' : 'November'}</option>
+					</select>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 				</label>
-				<div class="preview">
-					<div class="feed">
-						<div class="slip">
-							<div class="receipt">
-								<strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong>
-								<span class="address">{cafe} · {location[locale]}</span>
-								<strong class="number">{order}</strong>
-								<time datetime={`2026-12-${day}T${time}:00`}>{day}.12.2026 · {time}</time>
-								<div class="item"><span>{drink[locale]} × 1</span><span>{sum}</span></div>
-								<strong class="total"><span>{ru ? 'Итого' : 'Total'}</span><span>{sum}</span></strong>
-								<span class="stamp">{ru ? 'Оплачено' : 'Paid'}</span>
-								<div class="barcode" aria-hidden="true"></div>
-								<small>{ru ? 'Демонстрационный чек' : 'Sample receipt'}</small>
+			</div>
+			<div class="evening" aria-hidden="true">
+				<CoffeeSky />
+				<div class="device"><span></span></div>
+			</div>
+			{purchases.map(({number, shop, location, day, time, drink, cup, price, file}) => {
+				const missing = number === 42 && shop === '08';
+				const order = ru ? `Заказ № ${number}` : `Order #${number}`;
+				const cafe = (ru ? 'Кофейня ' : 'Café ') + shop;
+				const date = ru ? `${day} декабря` : `Dec ${day}`;
+				const sum = price + ' ₽';
+				return (
+					<div class="purchase" data-missing={missing || undefined}>
+						<label class="choice">
+							<input type="radio" name="purchase" value={file} checked={missing}/>
+							<span class="illustration"><CoffeeCup cup={cup}/></span>
+							<span class="description">
+								<span class="date">{date} · {ru ? '№' : '#'}{number}</span>
+								<strong>{drink[locale]}</strong>
+								<span class="shop">{cafe} · {location[locale]}</span>
+							</span>
+							<strong class="price">{sum}</strong>
+							{missing && <strong class="lost">{ru ? 'Нет чека' : 'Missing'}</strong>}
+							<span class="indicator">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M9 5l7 7-7 7"/><path d="m4 12 5 5L20 6"/>
+								</svg>
+							</span>
+						</label>
+						<div class="preview">
+							<div class="feed">
+								<div class="slip">
+									<div class="receipt">
+										<strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong>
+										<span class="address">{cafe} · {location[locale]}</span>
+										<strong class="number">{order}</strong>
+										<time datetime={`2026-12-${day}T${time}:00`}>{day}.12.2026 · {time}</time>
+										<div class="item"><span>{drink[locale]} × 1</span><span>{sum}</span></div>
+										<strong class="total"><span>{ru ? 'Итого' : 'Total'}</span><span>{sum}</span></strong>
+										<span class="stamp">{ru ? 'Оплачено' : 'Paid'}</span>
+										<div class="barcode" aria-hidden="true"></div>
+										<small>{ru ? 'Демонстрационный чек' : 'Sample receipt'}</small>
+									</div>
+									<a class="download" href={`/demo/${file}-${locale}.pdf`} download draggable="false"
+										data-again={ru ? 'Скачать ещё раз' : 'Download again'} data-release={ru ? 'Отпусти' : 'Release'}
+										aria-label={ru ? `Скачать чек № ${number}, кофейня ${shop}, PDF` : `Download receipt #${number}, café ${shop}, PDF`}>
+										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+										<span>{ru ? 'Скачать чек' : 'Download receipt'}</span>
+										<small>PDF</small>
+									</a>
+								</div>
+								{missing && (
+									<div class="slip error-slip">
+										<div class="receipt">
+											<strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong>
+											<span class="address">{cafe} · {location[locale]}</span>
+											<strong class="number">{order}</strong>
+											<span class="stamp">{ru ? 'Чек не найден' : 'Receipt missing'}</span>
+											<p>{ru ? 'В кофейне 03 тоже был заказ № 42. Один чек затёр другой.' : 'Café 03 also had an order #42. One receipt overwrote the other.'}</p>
+											<button type="button" class="fix">{ru ? 'Показать исправление' : 'Show the fix'} →</button>
+										</div>
+									</div>
+								)}
 							</div>
-							<a class="download" href={`/demo/${file}-${locale}.pdf`} download draggable="false"
-								aria-label={ru ? `Скачать чек № ${number}, кофейня ${shop}, PDF` : `Download receipt #${number}, café ${shop}, PDF`}>
-								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-								<span>{ru ? 'Скачать чек' : 'Download receipt'}</span>
-								<small>PDF</small>
-							</a>
 						</div>
 					</div>
-				</div>
+				);
+			})}
+			<div class="empty" role="status">
+				<span><CoffeeCup cup="logo" /></span>
+				<strong>{ru ? 'В ноябре заказов не было' : 'No orders in November'}</strong>
+				<button type="reset">{ru ? 'К заказам за декабрь' : 'See December orders'}</button>
 			</div>
-		);
-	})}
-	<div class="empty" role="status">
-		<span><CoffeeCup cup="logo" /></span>
-		<strong>{ru ? 'В ноябре заказов не было' : 'No orders in November'}</strong>
-		<button type="reset">{ru ? 'К заказам за декабрь' : 'See December orders'}</button>
+			<details class="help">
+				<summary>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14m0 2.6v.1"/></svg>
+					{ru ? 'Как скачать чек?' : 'How do I get my receipt?'}
+				</summary>
+				<p>{ru ? 'Выбери месяц и заказ. Если номера совпадают, сверь кофейню. Нажми «Скачать чек».' : 'Pick a month and an order. If the numbers match, check the café. Select “Download receipt”.'}
+					<span>{ru ? 'Можно также потянуть за нижний край чека.' : 'You can also pull the bottom edge of the receipt down.'}</span>
+				</p>
+			</details>
+		</form>
 	</div>
-	<details class="help">
-		<summary>
-			<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14m0 2.6v.1"/></svg>
-			{ru ? 'Как скачать чек?' : 'How do I get my receipt?'}
-		</summary>
-		<p>{ru ? 'Выбери месяц и заказ. Если номера совпадают, сверь кофейню. Нажми «Скачать чек».' : 'Pick a month and an order. If the numbers match, check the café. Select “Download receipt”.'}
-			<span>{ru ? 'Можно также потянуть за нижний край чека.' : 'You can also pull the bottom edge of the receipt down.'}</span>
-		</p>
-	</details>
-</form>
+	<div class="launch" aria-hidden="true"><strong class="brand"><CoffeeCup cup="logo"/>{brand}</strong></div>
+</dialog>
 
 <script>
-	const cabinet = document.querySelector<HTMLFormElement>('#cabinet')!;
-	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-	cabinet.classList.add('waiting');
-	const inView = new IntersectionObserver(([entry], observer) => {
-		if (!entry.isIntersecting) return;
-		cabinet.classList.replace('waiting', 'arrived');
-		observer.disconnect();
-	}, {threshold: .33});
-	inView.observe(cabinet.querySelector('.evening')!);
+	import {connectCabinet} from '../lib/cabinet';
 
-	// Keep the receipt the visitor just tested selected when they reach the portal.
+	const dialog = document.querySelector<HTMLDialogElement>('#cabinet')!;
+	const cabinet = dialog.querySelector('form')!;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const before = dialog.querySelector<HTMLButtonElement>('.before')!;
+	const after = dialog.querySelector<HTMLButtonElement>('.after')!;
+	const fix = cabinet.querySelector<HTMLButtonElement>('.fix')!;
+	const month = cabinet.querySelector('select')!;
+	const choices = cabinet.elements.namedItem('purchase') as RadioNodeList;
+	connectCabinet(dialog, reduced);
+
+	function revealTicket() {
+		const feed = cabinet.querySelector<HTMLElement>('.purchase:has(:checked) .feed')!;
+		feed.scrollIntoView({block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth'});
+	}
+
+	function showVersion(original: boolean, receipt?: string) {
+		// Both versions start on the same #42 unless the reader tested another receipt.
+		cabinet.reset();
+		if (receipt) choices.value = receipt;
+		cabinet.toggleAttribute('data-before', original);
+		before.setAttribute('aria-pressed', String(original));
+		after.setAttribute('aria-pressed', String(!original));
+		if (dialog.open) revealTicket();
+	}
+	before.addEventListener('click', () => showVersion(true));
+	after.addEventListener('click', () => showVersion(false));
+	fix.addEventListener('click', () => {
+		showVersion(false);
+		after.focus({preventScroll: true});
+	});
+
 	for (const test of document.querySelectorAll<HTMLButtonElement>('.orders [data-receipt]')) {
-		test.addEventListener('click', () => {
-			cabinet.reset();
-			const choices = cabinet.elements.namedItem('purchase') as RadioNodeList;
-			choices.value = test.dataset.receipt!;
-		});
+		test.addEventListener('click', () => showVersion(false, test.dataset.receipt));
 	}
 
 	let tear: Animation | undefined;
 	const cancelTear = () => tear?.cancel();
-	cabinet.addEventListener('change', cancelTear);
+	cabinet.addEventListener('change', event => {
+		cancelTear();
+		if (event.target !== month) revealTicket();
+	});
 	cabinet.addEventListener('reset', cancelTear);
+	dialog.addEventListener('close', cancelTear);
 	reduced.addEventListener('change', cancelTear);
 
 	for (const link of cabinet.querySelectorAll<HTMLAnchorElement>('.download')) {
 		const slip = link.closest<HTMLElement>('.slip')!;
+		const label = link.querySelector('span')!;
+		let caption = label.textContent;
 		let origin: number | undefined;
 		let dragged = false;
 
@@ -139,6 +201,7 @@ const title = ru ? 'Мои заказы' : 'My orders';
 			dragged ||= Math.abs(dy) > 8;
 			if (!dragged) return;
 			const distance = Math.min(80, Math.max(0, dy));
+			label.textContent = distance >= 44 ? link.dataset.release! : caption;
 			slip.style.transform = `translateY(${distance}px) rotate(${distance * -.055}deg)`;
 		});
 		link.addEventListener('pointerup', event => {
@@ -146,6 +209,7 @@ const title = ru ? 'Мои заказы' : 'My orders';
 		});
 		link.addEventListener('lostpointercapture', () => {
 			origin = undefined;
+			label.textContent = caption;
 			slip.style.removeProperty('transform');
 		});
 		link.addEventListener('click', event => {
@@ -154,7 +218,9 @@ const title = ru ? 'Мои заказы' : 'My orders';
 				event.preventDefault();
 				return;
 			}
-			if (reduced.matches || event.ctrlKey || event.metaKey) return;
+			if (event.ctrlKey || event.metaKey) return;
+			caption = label.textContent = link.dataset.again!;
+			if (reduced.matches) return;
 			cancelTear();
 			tear = slip.animate([
 				{transform: slip.style.transform || 'none'},
@@ -169,6 +235,78 @@ const title = ru ? 'Мои заказы' : 'My orders';
 </script>
 
 <style>
+	:global(html:has(#cabinet:modal)) { overflow: hidden; scrollbar-gutter: stable; }
+	dialog {
+		--accent: #ffce63;
+		--rim: clamp(6px, 1vmin, 12px);
+		background: linear-gradient(150deg, #423852, #201933 42%, #141121);
+		color: #fff7e4; border: 2px solid #0d0a17;
+		border-radius: calc(20px + var(--rim));
+		box-shadow: 0 16px 36px #07021ac4, inset 0 0 0 1px #fff3, 0 4px #0b0813;
+		padding: 0 var(--rim) var(--rim); margin: auto;
+	}
+	dialog::backdrop { background: #0c081de3; }
+	dialog:modal {
+		display: flex; flex-direction: column; overflow: hidden;
+		width: min(1150px, calc(100vw - 28px), max(810px, 144dvh));
+		max-width: none; max-height: calc(100dvh - clamp(16px, 4vmin, 48px));
+	}
+	dialog:not(:modal) { display: none; }
+	dialog[open]:not(:modal):target { display: block; position: relative; width: 100%; scroll-margin-top: 5rem; }
+	.surface { container: portal / inline-size; border-radius: 18px; overflow: auto; overscroll-behavior: contain; }
+	.bezel { display: flex; align-items: center; flex: none; gap: 20px; padding: 10px 6px 10px 22px; }
+	.bezel:focus { outline: none; }
+	.bezel strong { font-size: clamp(1.05rem, 1.55vw, 1.3rem); font-weight: 720; letter-spacing: -.025em; }
+	.bezel :is(button,a) {
+		display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+		border: none; font: inherit; color: inherit; min-height: 44px; border-radius: 50px;
+	}
+	.bezel svg { width: 1.3em; height: 1.3em; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.7; }
+	.close { width: 44px; background: #fff1; flex: none; margin-left: auto; }
+	.close:is(:hover, :focus-visible) { background: #ff927d; color: #191127; }
+	dialog:modal .close { margin: 0; }
+	.compare { display: none; margin-left: auto; background: #100d1f; border-radius: 50px; padding: 3px; }
+	dialog:modal .compare { display: flex; }
+	.compare button { background: transparent; padding: 0 18px; gap: 5px; font-size: .96rem; font-weight: 690; }
+	.compare button:is(:hover, :focus-visible) { background: #fffcf126; }
+	.compare .before svg { color: #ff927d; }
+	.compare .after svg { color: #90e9bb; }
+	.compare [aria-pressed="true"] { color: #191127; }
+	.compare [aria-pressed="true"] svg { color: inherit; }
+	.compare .before[aria-pressed="true"] { background: #ff927d; }
+	.compare .after[aria-pressed="true"] { background: #90e9bb; }
+	.launch { display: none; }
+	@media (max-width: 680px) {
+		dialog:modal { width: calc(100vw - 10px); }
+		.bezel { justify-content: space-between; gap: 5px; padding: 6px 0; }
+		dialog:modal .bezel strong { display: none; }
+		.compare { margin-left: 0; }
+		.compare button { padding: 0 clamp(8px, 3.2vw, 19px); gap: 3px; font-size: .9rem; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog:modal::backdrop { animation: dim .4s ease-out; }
+		dialog[data-closing]::backdrop { animation: undim .32s ease-in both; }
+		@keyframes dim { from { opacity: 0; } }
+		@keyframes undim { to { opacity: 0; } }
+		[data-opening] .launch, [data-closing] .launch {
+			display: grid; place-items: center; position: absolute; inset: var(--rim); border-radius: 18px;
+			pointer-events: none; overflow: hidden; color: #d33b10;
+		}
+		.launch .brand {
+			position: absolute; inset: 0 -25%; justify-content: center;
+			font-size: min(11vw, 12vh, 132px); background-color: #fff3d4;
+			background-image: radial-gradient(circle, #fe9b472a 1.6px, transparent 1.8px),
+				linear-gradient(-16deg, #ffae26 25%, #231435 25.1% 25.8%, transparent 26%);
+			background-size: 7px 7px, cover;
+			animation: sweep .51s cubic-bezier(.71,0,.35,1) both;
+		}
+		[data-closing] .launch .brand { animation-direction: reverse; animation-duration: .32s; }
+		@keyframes sweep {
+			from { transform: translateX(-3%) skewX(-10deg); }
+			34% { transform: translateX(0) skewX(-10deg); }
+			to { transform: translateX(100%) skewX(-10deg); }
+		}
+	}
 	.demo {
 		--night: #201934;
 		--pad: clamp(24px, 3.9cqw, 60px);
@@ -181,11 +319,8 @@ const title = ru ? 'Мои заказы' : 'My orders';
 		isolation: isolate;
 		position: relative;
 		overflow: clip;
-		scroll-margin-top: 5rem;
 		background: #fff7e4;
 		color: var(--night);
-		margin-top: clamp(14px, 2cqw, 32px);
-		border-radius: clamp(18px, 2cqw, 34px);
 		color-scheme: light;
 	}
 	.demo ::selection { background: #fee08e; }
@@ -207,7 +342,7 @@ const title = ru ? 'Мои заказы' : 'My orders';
 		font: inherit; font-size: 1rem; font-weight: 650; border-radius: .85rem;
 		padding: 0 2.05rem 0 2.3rem; min-height: 44px; cursor: pointer;
 	}
-	.month select:hover { border-color: var(--night); }
+	.month select:is(:hover, :focus-visible) { border-color: var(--night); box-shadow: 0 2px var(--night); }
 	.purchase { display: contents; }
 	.choice {
 		position: relative; display: flex; align-items: center; cursor: pointer;
@@ -260,7 +395,7 @@ const title = ru ? 'Мои заказы' : 'My orders';
 	.device span { position: absolute; top: 19px; left: 9px; width: 6px; height: 10px; background: repeating-linear-gradient(#110f24 0 1.6px,#585071 1.6px 3px); }
 	.preview { display: none; pointer-events: none; padding-top: var(--slot); overflow: clip; }
 	.purchase:has(:checked) .preview { display: flex; justify-content: center; align-items: start; }
-	.feed { width: var(--width); container-type: inline-size; perspective: 700px; clip-path: inset(0 -35% -60%); }
+	.feed { width: var(--width); container-type: inline-size; perspective: 700px; clip-path: inset(0 -35% -60%); scroll-margin-bottom: 22px; }
 	.feed::after { content: ''; background: linear-gradient(#150a286e, transparent); position: absolute; inset: 0 0 auto; height: 22px; }
 	.slip {
 		pointer-events: auto;
@@ -301,14 +436,45 @@ const title = ru ? 'Мои заказы' : 'My orders';
 	.download::before { content: ''; position: absolute; inset: 3.3cqw 5cqw 6cqw; z-index: -1; background: var(--night); border-radius: 3cqw; }
 	.download small { font-size: .67em; letter-spacing: .02em; padding: .07em .36em; border: 1px solid currentColor; border-radius: .3em; }
 	.download:focus-visible { outline-offset: -10px; }
-	.download:hover::before { background: #c5370a; }
+	.download:is(:hover, :focus-visible)::before { background: #c5370a; box-shadow: 0 3px var(--night); }
+	.lost, .error-slip, [data-before] [data-missing] :is(.price, .slip:not(.error-slip)) { display: none; }
+	[data-before] .lost { display: block; margin-left: auto; font-size: .88em; font-weight: 800; color: #962515; white-space: nowrap; }
+	[data-before] [data-missing] .choice:has(:checked) { background: #ffcab6; }
+	[data-before]:has([data-missing] :checked) .device::after { background: #ffa38c; box-shadow: 0 0 7px #ff3922; }
+	[data-before] .error-slip { display: block; }
+	.error-slip .receipt {
+		padding-bottom: 12cqw;
+		mask: linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat,
+			conic-gradient(from 135deg at top, transparent 90deg, #000 0) bottom / 10px 5px repeat-x;
+	}
+	.error-slip .stamp { font-size: 6.4cqw; color: #b92b17; margin-block: 10cqw; }
+	.error-slip p { font: 560 5.7cqw/1.35 var(--font); text-align: center; }
+	.fix {
+		width: 100%; margin-top: 9cqw; padding: 4cqw 2cqw; cursor: pointer;
+		background: #ffb32f; border: 2px solid; border-radius: 3cqw; box-shadow: 0 3px var(--night);
+		font: 800 5.35cqw/1.3 var(--font); color: var(--night); letter-spacing: -.025em;
+	}
+	.fix:is(:hover, :focus-visible) { background: #ff8752; }
+	.empty button:is(:hover, :focus-visible) { background: #bc3209; }
 	@media (prefers-reduced-motion: no-preference) {
-		.waiting .slip:not(:focus-within) { opacity: 0; }
-		.arrived .help p span { display: inline; }
+		.bezel :is(button,a), .month select, .choice, .fix, .empty button, .download::before {
+			transition: color .18s, background-color .18s, box-shadow .18s, border-color .18s, translate .18s, scale .18s;
+		}
+		.bezel svg, .month svg, .indicator, .download svg, .help svg { transition: transform .32s cubic-bezier(.22,1.52,.38,1); }
+		.close:is(:hover, :focus-visible) svg { transform: rotate(90deg); }
+		.compare button:is(:hover, :focus-visible) svg { transform: scale(1.19); }
+		.month:is(:hover, :focus-within) svg:last-child { transform: translateY(3px); }
+		.choice:is(:hover, :focus-within) .indicator { transform: scale(1.13); }
+		.help summary:is(:hover, :focus-visible) svg { transform: scale(1.13) rotate(-13deg); }
+		.download:is(:hover, :focus-visible) svg { transform: translateY(13%); }
+		.fix:is(:hover, :focus-visible), .empty button:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 5px var(--night); }
+		.bezel :is(button,a):active, .fix:active, .empty button:active, .download:active::before { scale: .96; box-shadow: none; }
+		dialog:modal .help p span { display: inline; }
 		.illustration { transition: transform .24s cubic-bezier(.15, .95, .38, 1.5); }
-		.arrived .slip { animation: print-ticket .75s cubic-bezier(.13,.5,.24,1); }
-		.arrived .stamp { animation: seal .26s .58s cubic-bezier(.16,.88,.25,1.5) both; }
-		.arrived .download { touch-action: pan-x pinch-zoom; user-select: none; }
+		[data-opening] .slip { visibility: hidden; }
+		dialog:not([data-opening]) .slip { animation: print-ticket .75s cubic-bezier(.13,.5,.24,1); }
+		dialog:not([data-opening]) .stamp { animation: seal .26s .58s cubic-bezier(.16,.88,.25,1.5) both; }
+		dialog:modal .download { touch-action: pan-x pinch-zoom; user-select: none; }
 		@keyframes print-ticket {
 			0% { transform: translateY(-99%); }
 			43% { transform: translateY(-33%); }
@@ -329,29 +495,34 @@ const title = ru ? 'Мои заказы' : 'My orders';
 		.month select { padding-inline: 1.85rem; }
 		.month svg { margin-inline: 8px; }
 	}
-	@container (max-width: 750px) {
+	@container portal (max-width: 750px) {
 		.demo {
 			--pad: clamp(12px, 4.3cqw, 26px);
 			--width: clamp(222px, 68%, 288px);
-			--slot: clamp(40px, 10cqw, 55px);
+			--slot: clamp(34px, 9.5cqw, 55px);
 			grid-template-columns: 100%;
 			grid-template-rows: auto auto repeat(3, 1fr) auto auto;
 		}
-		.identity { margin-top: 20px; }
+		.identity { margin-top: 14px; }
 		.brand { font-size: clamp(1.16rem, 5.75cqw, 1.6rem); }
 		.sample { font-size: .79rem; }
-		.toolbar { margin-block: 12px 6px; }
+		.toolbar { margin-block: 6px 3px; }
 		.toolbar h3 { font-size: clamp(23px, 7.7cqw, 36px); }
-		.choice { min-height: 0; padding-block: 7px; margin-block: 2px; border-radius: 12px; }
+		.choice { min-height: 0; padding-block: 5px; margin-block: 2px; border-radius: 12px; }
 		.choice:has(:checked) { box-shadow: 0 2px var(--night); }
 		.illustration { width: clamp(44px, 15cqw, 69px); }
 		.description { font-size: 12px; gap: .11em; }
 		.description strong { font-size: clamp(18px, 5cqw, 22px); }
-		.help { margin-block: 3px 4px; }
+		.help { margin-block: 1px 2px; }
 		.help summary { font-size: .84rem; }
-		.help p { margin-bottom: 12px; }
+		.help[open] p { margin-bottom: 12px; }
 		.evening, .preview { grid-column: 1; grid-row: 7; }
-		.evening { min-height: clamp(430px, 130cqw, 538px); }
+		.evening { min-height: clamp(377px, 114cqw, 490px); }
+		.receipt { padding-top: 8cqw; padding-bottom: 3cqw; }
+		.address { margin-block: 2.5cqw 4cqw; }
+		.item { margin-block: 4cqw 2.4cqw; padding-block: 3.4cqw; }
+		.stamp { margin-block: 5cqw; }
+		.lost { font-size: .79em; }
 		.device { height: 42px; width: calc(var(--width) + 58px); }
 		.device::before { inset: 11px 16px; }
 		.device::after { top: 15px; right: 6px; }

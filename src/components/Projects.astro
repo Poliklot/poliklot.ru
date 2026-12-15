@@ -86,7 +86,7 @@ const ru = locale === 'ru';
 	.featured h3 { font-size: clamp(1.7rem, 2.4vw, 2.75rem); }
 	.project-entry > a p { font-size: 1rem; color: var(--muted); }
 	.project-entry :global(.link-arrow) { grid-column: -2; grid-row: 1; font-size: 1.7rem; }
-	.project-entry a:hover { color: var(--accent); }
+	.project-entry a:is(:hover, :focus-visible) { color: var(--accent); }
 	.sample {
 		display: flex;
 		align-items: center;
@@ -114,8 +114,12 @@ const ru = locale === 'ru';
 	.paper strong { font-weight: inherit; }
 	.spelling:not(.fixed):has(button:not([hidden])) strong { text-decoration: underline wavy #ef3814 2px; text-underline-offset: .15em; }
 	.spelling.fixed strong { color: #157040; text-decoration: none; }
-	.paper button { background: #161414; color: #fff; padding: .6rem 1rem; border: 0; font: inherit; font-size: .9rem; min-height: 2.75rem; border-radius: .45rem; cursor: pointer; transition: background-color .1s; }
-	.paper button:hover { background: #43261c; }
+	.paper button { background: #161414; color: #fff; padding: .6rem 1rem; border: 0; font: inherit; font-size: .9rem; min-height: 2.75rem; border-radius: .45rem; cursor: pointer; transition: background-color .2s, box-shadow .2s, transform .2s; }
+	.paper button:is(:hover, :focus-visible) { background: #43261c; box-shadow: 0 4px #ff6a38; }
+	@media (prefers-reduced-motion: no-preference) {
+		.paper button:is(:hover, :focus-visible) { transform: translateY(-3px) rotate(-2deg); }
+		.paper button:active { transform: translateY(1px); box-shadow: none; }
+	}
 	.spelling:not(.fixed) button span:last-child, .spelling.fixed button span:first-child { display: none; }
 	.bridge {
 		background: linear-gradient(90deg, #ffffff10 1px, transparent 1px) 50% 50% / 28px 28px,

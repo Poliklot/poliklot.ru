@@ -15,7 +15,7 @@ const images = ['eclipse', 'structure', 'flock'];
 			<div class:list={['art', image, {active: !index}]}>
 				<div class="plate">
 					<img src={`/scenes/${image}.webp`} width="1732" height="908" alt="" aria-hidden="true" draggable="false" fetchpriority={index ? 'low' : 'high'} />
-					{!index && <canvas class="stage" width="1536" height="736" aria-hidden="true"></canvas>}
+					{!index && <canvas class="stage" width="1536" height="908" aria-hidden="true"></canvas>}
 					{!index && <canvas class="cloth" width="256" height="192" aria-hidden="true"></canvas>}
 				</div>
 			</div>
@@ -113,7 +113,7 @@ const images = ['eclipse', 'structure', 'flock'];
 	});
 	let start: Touch | undefined;
 	hero.addEventListener('touchstart', event => {
-		start = event.touches.length === 1 ? event.touches[0] : undefined;
+		start = event.touches.length === 1 && hero.dataset.grab !== 'held' ? event.touches[0] : undefined;
 	}, {passive: true});
 	hero.addEventListener('touchend', event => {
 		if (!start) return;
@@ -137,6 +137,9 @@ const images = ['eclipse', 'structure', 'flock'];
 	}
 	.hero[data-scene="1"] { --accent: #62d6ff; }
 	.hero[data-scene="2"] { --accent: #fa8df5; }
+	.hero[data-scene="1"] { touch-action: pan-y pinch-zoom; }
+	.hero[data-grab] { cursor: grab; }
+	.hero[data-grab="held"] { cursor: grabbing; user-select: none; }
 	.landscape, .art, .art::after { position: absolute; inset: 0; }
 	.landscape { z-index: -1; overflow: clip; }
 	/* Anchor each effect to its crop in the 1732 × 908 painting. */
@@ -265,12 +268,22 @@ const images = ['eclipse', 'structure', 'flock'];
 		border-radius: 50%;
 		background: #10101354;
 		cursor: pointer;
-		transition: color .1s, background-color .1s;
+		transition: color .2s, background-color .22s, box-shadow .28s, scale .2s;
 	}
 	.controls button[value="-1"] svg { transform: rotate(180deg); }
 	.controls button[hidden], .hero:not(.paused) .play, .hero.paused .pause { display: none; }
-	@media (hover: hover) {
-		.controls button:hover { color: #060607; background: #fff; }
+	.controls button:is(:hover, :focus-visible) {
+		color: #060607; background: var(--accent); border-color: transparent;
+		box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 #fffa;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.controls svg { transition: translate .3s cubic-bezier(.21,1.8,.34,1), scale .3s; }
+		.controls button[value="-1"]:is(:hover, :focus-visible) svg { translate: -3px; }
+		.controls button[value="1"]:is(:hover, :focus-visible) svg { translate: 3px; }
+		.controls .playback:is(:hover, :focus-visible) svg { scale: 1.18; }
+		.controls button:active { scale: .9; transition-duration: .08s; }
+		.explore:is(:hover, :focus-visible) path { animation: scroll-wheel .95s ease-in-out infinite; }
+		@keyframes scroll-wheel { 70% { translate: 0 8px; opacity: 0; } 71% { translate: 0 -3px; opacity: 0; } }
 	}
 	.landscape, svg { pointer-events: none; user-select: none; -webkit-user-drag: none; }
 	@media (prefers-reduced-motion: no-preference) {

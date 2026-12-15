@@ -97,7 +97,7 @@ const ru = locale === 'ru';
 	:global(.portfolio) .document-bar:not(.scrolled) .document-bar-inner {
 		translate: 0 clamp(.5rem, 2svh, 1.5rem);
 	}
-	a { display: inline-flex; align-items: center; text-decoration: none; transition: color .1s, background-color .1s; }
+	a { display: inline-flex; align-items: center; text-decoration: none; transition: color .2s, background-color .22s, box-shadow .22s, scale .2s; }
 	a:hover { color: var(--accent); }
 	.brand-mark {
 		width: fit-content;
@@ -111,10 +111,12 @@ const ru = locale === 'ru';
 	.brand-mark svg { width: 2.85rem; height: auto; }
 	svg { pointer-events: none; user-select: none; -webkit-user-drag: none; }
 	.site-nav, .header-actions { display: flex; align-items: center; gap: clamp(1.25rem, 2.55vw, 3rem); font-size: .94rem; font-weight: 500; }
-	.site-nav a, .language { min-height: 2.75rem; }
+	.site-nav a, .language { min-height: 2.75rem; position: relative; }
 	.header-actions { justify-self: end; gap: clamp(1rem, 2.1vw, 2.5rem); }
 	.language { gap: .45rem; font-size: .87rem; }
 	.header-contact {
+		position: relative;
+		isolation: isolate;
 		height: 2.75rem;
 		padding-inline: 1.24rem;
 		border: 1px solid #838388ad;
@@ -126,7 +128,22 @@ const ru = locale === 'ru';
 	}
 	:global(.portfolio) .header-contact { border-color: #ffffff80; background: #08080830; }
 	.header-contact :global(svg) { font-size: 1.2em; }
-	.document-bar .header-contact:hover { color: var(--cut); background-color: var(--ink); }
+	.document-bar .header-contact:is(:hover, :focus-visible) { color: var(--cut); background-color: var(--ink); }
+	:global(.portfolio) .document-bar .header-contact:is(:hover, :focus-visible) {
+		background-color: var(--accent); border-color: transparent; box-shadow: 0 0 20px #ff5b264f;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.site-nav a::after, .language::after {
+			content: ''; position: absolute; inset: auto 0 .35em; height: 2px; background: var(--accent);
+			transform: scaleX(0); transform-origin: right; transition: transform .28s cubic-bezier(.15,.8,.25,1);
+		}
+		.site-nav a:is(:hover, :focus-visible)::after, .language:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: left; }
+		svg { transition: transform .38s cubic-bezier(.26,1.35,.35,1); }
+		.brand-mark:is(:hover, :focus-visible) svg { transform: translate(2px, -3px) rotate(-8deg) scale(1.08); }
+		.language:is(:hover, :focus-visible) svg { transform: rotate(45deg); }
+		.nav-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+		.header-contact:active, .nav-toggle:active svg { scale: .93; }
+	}
 	.nav-toggle { display: none; }
 	@media (max-width: 62rem) {
 		.document-bar-inner { grid-template-columns: 1fr auto auto; gap: 1rem; }

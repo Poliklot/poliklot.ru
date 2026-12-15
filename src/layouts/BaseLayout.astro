@@ -192,10 +192,20 @@ const structuredData = [
 					title={locale === 'ru' ? 'Сертификат никнейма Poliklot на MyNickname' : 'Poliklot nickname certificate on MyNickname'}
 					aria-label={locale === 'ru' ? 'Poliklot — сертификат на MyNickname (новая вкладка)' : 'Poliklot — certificate on MyNickname (new tab)'}
 				>
-					<svg class="footer-nickname-icon" width="28" height="32" viewBox="0 0 28 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M15 27H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13l7 7v7M18 3v7h7M8 10h5M8 15h10M8 20h4" />
-						<circle cx="21" cy="23" r="4" />
-						<path d="m18.5 26-1 5 3.5-2 3.5 2-1-5" />
+					<img src="/scenes/basalt.webp" width="1000" height="333" alt="" draggable="false" loading="lazy" />
+					<svg class="footer-nickname-icon" width="44" height="52" viewBox="0 0 44 52" aria-hidden="true">
+						<defs>
+							<linearGradient id="bronze" x2=".35" y2="1">
+								<stop stop-color="#fff5c3"/><stop offset=".35" stop-color="#ffbb65"/>
+								<stop offset=".66" stop-color="#9f440e"/><stop offset="1" stop-color="#ffbc5d"/>
+							</linearGradient>
+						</defs>
+						<path fill="url(#bronze)" d="m9 31-5 18 9-5 5 7 4-16 4 16 5-7 9 5-5-18Z"/>
+						<circle cx="22" cy="21" r="20" fill="#30170a" stroke="url(#bronze)"/>
+						<circle cx="22" cy="21" r="17" fill="none" stroke="url(#bronze)" stroke-width="4" stroke-dasharray="1.7 1.1"/>
+						<circle cx="22" cy="21" r="14" fill="#180e0b" stroke="url(#bronze)"/>
+						<path fill="url(#bronze)" d="m22 9 3.4 7.8 8.6.7-6.5 5.7 1.9 8.3-7.4-4.4-7.4 4.4 1.9-8.3-6.5-5.7 8.6-.7Z"/>
+						<path fill="#fff5c3" d="M22 9v12l-3.4-4.2Zm0 12 12-3.5-6.5 5.7Zm0 0-5.5 2.2-1.9 8.3Z"/>
 					</svg>
 					<span class="footer-nickname-copy"><strong>poliklot</strong><span>{locale === 'ru' ? 'Сертификат MyNickname' : 'MyNickname certificate'}</span></span>
 					<span class="footer-nickname-arrow" aria-hidden="true"><LinkArrow /></span>

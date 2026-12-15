@@ -19,6 +19,11 @@ for (const path of ['index.html', 'en/index.html']) {
 	const panels = html.match(/<article\b[^>]*\bdata-step=[^>]+>/g) ?? [];
 	assert.ok(panels.length > 1, 'Expected a server-rendered comic');
 	for (const panel of panels) assert.doesNotMatch(panel, /\shidden\b/, 'Comic panel hidden before JavaScript');
+	const finalPanel = html.slice(html.lastIndexOf(panels.at(-1))).split('</article>')[0];
+	assert.match(finalPanel, /<a\b[^>]*href="#cabinet"/, 'The last panel must lead to the customer portal');
+	const [portal] = html.match(/<dialog\b[^>]*id="cabinet"[^>]*>[\s\S]*?<\/dialog>/) ?? [];
+	assert.ok(portal, 'Missing customer portal dialog');
+	assert.equal(portal.match(/href="\/demo\/[^"]+\.pdf"/g)?.length, 3, 'Expected all three receipts inside the portal');
 }
 
 console.log(`Production CSS checked: ${files.length} assets, animation shorthand and workflow visibility.`);

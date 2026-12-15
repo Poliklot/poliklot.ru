@@ -9,8 +9,8 @@ uniform vec2 look;
 
 // All geometry shares the coordinates of the original 1732 × 908 painting.
 const vec2 size = vec2(1732., 908.);
-const vec2 origin = vec2(196., 736.);
-const vec2 extent = vec2(1536., -736.);
+const vec2 origin = vec2(196., 908.);
+const vec2 extent = vec2(1536., -908.);
 vec4 project(vec2 p) {
 	return vec4(2. * (p - origin) / extent - 1., 0., 1.);
 }
@@ -25,3 +25,5 @@ mat2 rotation(float angle) {
 	float c = cos(angle), s = sin(angle);
 	return mat2(c, s, -s, c);
 }
+
+uniform vec3 swarm;

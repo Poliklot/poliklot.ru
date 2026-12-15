@@ -13,6 +13,15 @@ export const projects = [
 		url: 'https://poliklot.github.io/dfc-bridge/',
 	},
 	{
+		id: 'poli3dklot',
+		name: 'Poli3Dklot',
+		description: {
+			ru: 'Мастерская свечей. Формы для 3D-печати и пошаговые инструкции по отливке.',
+			en: 'Candle workshop with 3D-printable molds and step-by-step casting guides.',
+		},
+		url: 'https://3d.poliklot.ru/',
+	},
+	{
 		id: 'bitrix-agent-skill',
 		name: 'Bitrix Agent Skill',
 		description: {ru: 'Правила работы ИИ-агентов с 1С-Битрикс.', en: 'Guidelines for AI agents working with 1C-Bitrix.'},

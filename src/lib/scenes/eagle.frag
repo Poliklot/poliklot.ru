@@ -16,5 +16,5 @@ void main() {
 	float shimmer = noise3(vec3(uv * .013, time * .83)).y;
 	vec3 lit = feathers * (.95 + light * .19 + .18 * shimmer);
 	lit += .065 * aura * (1. - head);
-	color = vec4(lit, 1.) * (mask * volume);
+	color = vec4(lit, 1.) * (mask * volume * (1. - .76 * swarm.z));
 }

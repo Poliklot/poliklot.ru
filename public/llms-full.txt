@@ -14,6 +14,7 @@ Poliklot is the personal alias of Игорь Майоров, not a separate agen
 
 - [ОрфоПроверка](https://orfoproverka.ru/) — a Chrome extension with its own product website. The public spell-checker-landing-page repository contains the website, not the full extension source.
 - [DFC Bridge](https://poliklot.github.io/dfc-bridge/) — an open design-handoff methodology with an optional Figma companion.
+- [Poli3Dklot](https://3d.poliklot.ru/) — 3D-printable candle molds and step-by-step casting guides.
 - [Bitrix Agent Skill](https://github.com/Poliklot/bitrix-agent-skill) — engineering knowledge and workflows for AI agents.
 - [HBS Master](https://github.com/Poliklot/hbs-master) — editor tooling for Handlebars.
 - [macOS Actions Runner Kit](https://github.com/Poliklot/macos-actions-runner-kit) — runner tooling for trusted GitHub Actions workloads on a Mac.

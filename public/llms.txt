@@ -18,6 +18,7 @@
 
 - [ОрфоПроверка](https://orfoproverka.ru/) — Chrome extension for checking Russian text on websites.
 - [DFC Bridge](https://poliklot.github.io/dfc-bridge/) — Design Frontend Contract methodology with an optional Figma companion.
+- [Poli3Dklot](https://3d.poliklot.ru/) — 3D-printable candle molds and step-by-step casting guides.
 - [Bitrix Agent Skill](https://github.com/Poliklot/bitrix-agent-skill) — Core-first engineering knowledge for AI agents working with 1C-Bitrix and Bitrix24.
 - [HBS Master](https://github.com/Poliklot/hbs-master) — VS Code tooling for Handlebars templates.
 - [macOS Actions Runner Kit](https://github.com/Poliklot/macos-actions-runner-kit) — On-demand GitHub Actions runners on a Mac for trusted workloads.

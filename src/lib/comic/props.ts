@@ -163,17 +163,28 @@ export function agent(c: Pen, x: number, y: number, size: number, color: string,
 	disc(76, color);
 	disc(72, steel);
 	disc(64, ink);
+	// Nine shutter blades close over the lens. The pupil and its reflection
+	// keep their shape behind the shrinking aperture.
+	const phase = ((t + 0.5) % 4.1) - 0.5;
+	const shut = ease((phase + 0.16) / 0.16) - ease((phase - 0.03) / 0.24);
 	c.save();
-	c.rotate(t * 0.17);
+	c.rotate(t * 0.17 + shut * 0.48);
 	for (let i = 0; i < 9; i++) {
 		c.rotate((2 * Math.PI) / 9);
-		polygon(c, '#404259', 60, -12, 57, 20, 7, 39, 43, 12);
-		polygon(c, '#8897ae', 60, -12, 57, 20, 53, 21);
+		polygon(c, '#404259', 60, -12, 57, 20, 7 - 14 * shut, 39 - 34 * shut, 43 - 39 * shut, 12);
+		polygon(c, '#8897ae', 60, -12, 57, 20, 53 - 49 * shut, 21 - 15 * shut);
 	}
 	c.restore();
+	if (shut > 0) {
+		c.beginPath();
+		const radius = 72 - 67 * shut;
+		for (let i = 0; i < 9; i++) {
+			const angle = t * 0.17 + shut * 0.48 + (i * Math.PI * 2) / 9;
+			c.lineTo(radius * Math.cos(angle), radius * Math.sin(angle));
+		}
+		c.clip();
+	}
 	c.translate(10 + Math.sin(t * 1.9) * 4, aim * 12 + Math.cos(t * 2.7) * 5);
-	const f = 1 - 0.91 * Math.pow(Math.max(Math.cos(t * 1.62), 0), 190);
-	c.scale(1, f);
 	disc(48, ink);
 	disc(41, color);
 	disc(35, ink);

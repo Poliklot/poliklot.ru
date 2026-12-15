@@ -9,7 +9,26 @@ import eagleVertex from './eagle.vert?raw';
 import eagle from './eagle.frag?raw';
 import birdsVertex from './birds.vert?raw';
 import birds from './birds.frag?raw';
+import orbit from './orbit.glsl?raw';
+import sparksVertex from './sparks.vert?raw';
+import sparks from './sparks.frag?raw';
 import figure from './foreground.frag?raw';
+import type {Tower} from './interaction';
+
+export interface Motion {
+	time: number;
+	x: number;
+	y: number;
+	nearX: number;
+	nearY: number;
+	eyeX: number;
+	eyeY: number;
+	lock: number;
+	birdX: number;
+	birdY: number;
+	flock: number;
+	tower: Tower;
+}
 
 const screen = `
 void main() {
@@ -34,7 +53,7 @@ export function createStage(canvas: HTMLCanvasElement) {
 	gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 
-	const layer = (fragment: string, vertex = screen, count = 3, instances = 1) => {
+	const layer = (fragment: string, vertex = screen, count = 3, instances = 1, mode: number = gl.TRIANGLES) => {
 		const program = gl.createProgram();
 		for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
 			const shader = gl.createShader(type);
@@ -47,30 +66,44 @@ export function createStage(canvas: HTMLCanvasElement) {
 		gl.linkProgram(program);
 		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
 			const message = gl.getAttachedShaders(program)?.map(shader => gl.getShaderInfoLog(shader)).join(' ');
+			const reason = message?.trim() || gl.getProgramInfoLog(program);
 			gl.deleteProgram(program);
-			throw new Error(message || 'Could not link scene');
+			throw new Error(reason || 'Could not link scene');
 		}
 		gl.useProgram(program);
 		gl.uniform1i(gl.getUniformLocation(program, 'field'), 1);
 		const clock = gl.getUniformLocation(program, 'time');
 		const gaze = gl.getUniformLocation(program, 'look');
 		const belt = gl.getUniformLocation(program, 'belt');
-		return (time: number, x: number, y: number, pin: number[]) => {
+		const offset = gl.getUniformLocation(program, 'offset');
+		const repair = gl.getUniformLocation(program, 'repair');
+		const attention = gl.getUniformLocation(program, 'attention');
+		const spin = gl.getUniformLocation(program, 'spin');
+		const swarm = gl.getUniformLocation(program, 'swarm');
+		return (m: Motion, pin: number[], fill = false) => {
 			gl.useProgram(program);
-			gl.uniform1f(clock, time);
-			gl.uniform2f(gaze, x, y);
-			gl.uniform2fv(belt, pin);
-			gl.drawArraysInstanced(gl.TRIANGLES, 0, count, instances);
+			gl.uniform1f(clock, m.time);
+			if (gaze) gl.uniform2f(gaze, m.x, m.y);
+			if (belt) {
+				gl.uniform2fv(belt, pin);
+				gl.uniform2f(offset, m.nearX, m.nearY);
+				gl.uniform1i(repair, Number(fill));
+			}
+			if (attention) gl.uniform3f(attention, m.eyeX, m.eyeY, m.lock);
+			if (spin) gl.uniform4f(spin, m.tower.angle, m.tower.pull, m.tower.lift, m.tower.tier);
+			if (swarm) gl.uniform3f(swarm, m.birdX, m.birdY, m.flock);
+			gl.drawArraysInstanced(mode, 0, count, instances);
 		};
 	};
 
 	const foreground = layer(figure);
 	const passes = [
 		() => [layer(iris)],
-		() => [layer(sky), layer(city, cityVertex, 18, 5)],
+		() => [layer(sky), layer(city, cityVertex, 30, 5)],
 		() => [
 			layer(night), layer(flight + eagle, flight + eagleVertex, 70 * 36 * 6),
-			layer(birds, flight + birdsVertex, 2400 * 12),
+			layer(birds, flight + orbit + birdsVertex, 72 * 30 + (2400 - 72) * 12),
+			layer(sparks, orbit + sparksVertex, 72 * 8, 1, gl.POINTS),
 		],
 	];
 	const programs: ReturnType<typeof layer>[][] = [];
@@ -82,14 +115,16 @@ export function createStage(canvas: HTMLCanvasElement) {
 			current = scene;
 		}
 		const layers = programs[scene] ??= passes[scene]();
-		return (time: number, x: number, y: number) => {
+		return (m: Motion) => {
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.enable(gl.SCISSOR_TEST);
-			if (scene !== 2) gl.scissor(320, 0, 1024, 736);
-			else gl.scissor(0, 0, 1536, 736);
-			for (const draw of layers) draw(time, x, y, pin);
-			gl.scissor(pin[0] - 196 - 24, 736 - pin[1] - 99, 48, 151);
-			foreground(time, x, y, pin);
+			gl.scissor(0, 0, 944, 484);
+			foreground(m, pin, true);
+			if (scene !== 2) gl.scissor(320, 140, 1024, 768);
+			else gl.scissor(0, 140, 1536, 768);
+			for (const draw of layers) draw(m, pin);
+			gl.scissor(0, 0, 944, 608);
+			foreground(m, pin);
 			gl.disable(gl.SCISSOR_TEST);
 		};
 	};

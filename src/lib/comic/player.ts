@@ -10,6 +10,7 @@ async function load(file: string) {
 
 export function startComic(root: HTMLElement) {
 	const strip = root.querySelector<HTMLElement>('.comic')!;
+	const cabinet = root.querySelector<HTMLDialogElement>('#cabinet')!;
 	const orders = Array.from(strip.querySelectorAll<HTMLButtonElement>('.orders button'));
 	const controls = root.querySelector<HTMLElement>('.playback')!;
 	const pause = controls.querySelector<HTMLButtonElement>('.pause')!;
@@ -37,7 +38,10 @@ export function startComic(root: HTMLElement) {
 	// Each panel is printed once. Scrolling back resumes its actors in place.
 	function draw(now: number) {
 		if (!art || document.hidden) return;
-		const moving = !paused && !still;
+		// A direct link to the portal still needs a finished panel behind the tablet.
+		const covered = cabinet.matches(':modal');
+		if (covered && last) return;
+		const moving = !paused && !still && !covered;
 		const dt = last ? Math.max(0, Math.min(80, now - last)) / 1000 : 0;
 		last = now;
 		nextPanel -= dt;
@@ -50,7 +54,7 @@ export function startComic(root: HTMLElement) {
 				if (moving && nextPanel > 0 && !el.matches(':focus-within, :target')) continue;
 				nextPanel = 0.43;
 				if (!moving) shot.time = 3.2;
-				el.setAttribute('data-shown', '');
+				el.setAttribute('data-shown', covered ? 'instant' : '');
 			}
 			if (moving) {
 				shot.clock += dt;
@@ -152,6 +156,14 @@ export function startComic(root: HTMLElement) {
 			motion();
 			reduced.addEventListener('change', motion);
 			document.addEventListener('visibilitychange', sync);
+			// The panel is already painted. Resume on the next frame instead of
+			// repainting the same pose during the dialog's final layout.
+			cabinet.addEventListener('close', () => {
+				if (paused || still) return;
+				last = 0;
+				cancelAnimationFrame(frame);
+				frame = requestAnimationFrame(draw);
+			});
 		},
 		{rootMargin: '700px'},
 	);

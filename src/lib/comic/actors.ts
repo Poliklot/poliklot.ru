@@ -18,7 +18,6 @@ function piece(c: Pen, cut: string, draw: Draw, x = 0, y = 0, angle = 0) {
 	c.restore();
 }
 
-const cell = 'M0 0H512V508H0Z';
 function drawing(c: Pen, sheet: HTMLImageElement, index: number) {
 	const inset = index < 3 ? 0 : 3;
 	return () => c.drawImage(sheet, (index % 3) * 512, index < 3 ? 0 : 515, 512, 508 - inset, 0, inset, 512, 508 - inset);
@@ -38,32 +37,77 @@ function breath(t: number) {
 }
 function blink(t: number) {
 	const u = t % 9.7;
-	return Math.max(0, 1 - Math.abs(u - 2.84) / 0.105, 1 - Math.abs(u - 6.57) / 0.122, 0.85 - Math.abs(u - 6.88) / 0.092);
+	// A quick downstroke, a short contact and a slower recovery.
+	function beat(peak: number, duration: number) {
+		const delta = (u - peak) / duration;
+		const f = Math.max(0, Math.min(1, delta < 0 ? 1 + delta / 0.1 : 1 - (delta - 0.024) / 0.162));
+		return f * f * (3 - 2 * f);
+	}
+	return Math.max(beat(2.84, 1), beat(6.57, 1.04), 0.79 * beat(6.9, 0.8));
 }
-function lid(c: Pen, x: number, y: number, w: number, angle: number, amount: number, tone: string) {
+
+// Each pair of lid curves shares the two corners of the painted eye. The
+// controls give the upper and lower height at each of the two handles.
+type Eye = [number, number, number, number, number, number, number, number, number, number];
+function lid(c: Pen, draw: Draw, eye: Eye, amount: number, tone: string, lashes = true) {
 	if (amount <= 0) return;
+	const [x, y, a, topA, lowerA, b, topB, lowerB, endX, endY] = eye;
+	const upper = amount * 0.87;
+	const lower = 1 - amount * 0.13;
+	const ay = topA + (lowerA - topA) * upper;
+	const by = topB + (lowerB - topB) * upper;
+	const weight = Math.abs(endX - x) * 0.074;
 	c.save();
-	c.translate(x, y);
-	c.rotate(angle);
-	c.scale(w / 2, w / 2);
-	const d = amount * 1.52 - 1.08;
-	const shade = c.createLinearGradient(0, -0.8, 0, 0.39);
-	shade.addColorStop(0, '#301018');
-	shade.addColorStop(0.7, tone);
-	shade.addColorStop(1, tone);
+	const shade = c.createLinearGradient(0, Math.min(topA, topB), 0, Math.max(lowerA, lowerB));
+	shade.addColorStop(0, '#260f16');
+	shade.addColorStop(0.64, tone);
+	shade.addColorStop(1, '#59292c');
+	c.globalAlpha = Math.min(1, amount * 4);
 	c.fillStyle = shade;
 	c.beginPath();
-	c.moveTo(-1, -0.03);
-	c.quadraticCurveTo(0, -1.34, 1, -0.16);
-	c.quadraticCurveTo(0, d, -1, -0.03);
-	c.globalAlpha = Math.min(1, amount * 5);
+	c.moveTo(x, y);
+	c.bezierCurveTo(a, topA - weight, b, topB - weight, endX, endY);
+	c.bezierCurveTo(b, by, a, ay, x, y);
+	c.moveTo(x, y);
+	c.bezierCurveTo(a, lowerA, b, lowerB, endX, endY);
+	c.bezierCurveTo(b, topB + (lowerB - topB) * lower, a, topA + (lowerA - topA) * lower, x, y);
 	c.fill();
+	// Carry the local halftone and skin colour up from just below the eye.
+	c.save();
+	c.clip();
+	c.globalAlpha *= 0.4;
+	c.translate(lashes && endX < x ? -57 : 0, -23);
+	draw();
+	c.restore();
+	// Taper the ink at the tear duct, leaving the lash line full at the outer corner.
+	c.fillStyle = '#180e15';
 	c.beginPath();
-	c.moveTo(-0.93, -0.03);
-	c.quadraticCurveTo(0.12, d, 1, -0.13);
-	c.lineWidth = 0.165;
-	c.strokeStyle = '#26121b';
-	c.stroke();
+	c.moveTo(x, y);
+	c.bezierCurveTo(a, ay - weight * 0.28, b, by - weight * 0.77, endX, endY);
+	c.bezierCurveTo(b, by + weight, a, ay + weight * 0.48, x, y);
+	c.fill();
+	if (lashes) {
+		const direction = Math.sign(endX - x);
+		c.lineCap = 'round';
+		c.strokeStyle = '#1e0e14';
+		for (let i = 0; i < 6; i++) {
+			const u = 0.48 + 0.08 * i,
+				v = 1 - u;
+			const lx = v ** 3 * x + 3 * v * v * u * a + 3 * v * u * u * b + u ** 3 * endX;
+			const ly = v ** 3 * y + 3 * v * v * u * ay + 3 * v * u * u * by + u ** 3 * endY;
+			const length = weight * (0.88 + 0.11 * i);
+			c.lineWidth = 0.4 * weight;
+			c.beginPath();
+			c.moveTo(lx, ly);
+			c.quadraticCurveTo(
+				lx + direction * length * 0.4,
+				ly + length * (amount - 0.3),
+				lx + direction * length,
+				ly + length * (1.9 * amount - 1),
+			);
+			c.stroke();
+		}
+	}
 	c.restore();
 }
 
@@ -80,76 +124,86 @@ function curl(c: Pen, x: number, y: number, angle: number, length: number, t: nu
 		c.bezierCurveTo(length * 0.26, -length * 0.22, length * 0.44, drift, length * 0.64, drift + i * 1.8);
 		c.quadraticCurveTo(length, drift + 2 * i, length * 0.92, tip + length * 0.22 + i * 3);
 		c.strokeStyle = i === 0 ? color : '#1c1019';
-		c.lineWidth = i === 0 ? 1.4 : i === 1 ? 2.3 : 0.85;
+		c.lineWidth = i === 0 ? 1.25 : i === 1 ? 1.5 : 0.65;
 		c.stroke();
 	}
 	c.restore();
 }
 
-const collar = 'M0 185L120 180 Q199 187 268 245 L282 276 L512 282 V512H0Z';
-const fringe = 'M343 47 Q390 81 382 123L403 205H512V0H394Z';
+// The neck always continues underneath the foreground collar. Only the
+// outer locks of hair pivot separately, with the roots inside the dark hair.
+const collar = 'M0 173H110Q193 182 272 248L259 270L277 287L285 277L428 365H512V508H0Z';
+const smileCollar = 'M0 182H115Q195 190 272 254L259 274L274 288L281 279L428 365H512V508H0Z';
+
 export function lead(c: Pen, sheet: HTMLImageElement, t: number, x: number, y: number, size: number, nod: number, smile = false) {
 	const b = breath(t);
 	place(c, x, y + b * 3, size, b * 0.009);
 	const draw = drawing(c, sheet, smile ? 5 : 2);
 	const tip = nod + 0.032 * sin(1.48 * t) + 0.014 * cos(3.21 * t);
-	// The dark fold of the standing collar sits behind the jaw.
-	piece(c, 'M162 148L232 126 283 222 273 274 163 219Z', draw);
+	piece(c, 'M173 138L234 153L290 235L280 301L150 207Z', draw);
 	c.save();
 	pivot(c, 231, 184, tip);
-	const tail = smile ? 'M379 39Q415 96 400 155L428 224H512V0H410Z' : fringe;
-	piece(
-		c,
-		smile ? 'M348 35Q388 107 392 155L413 203H512V0H390Z' : 'M321 38Q365 97 374 123L392 188H512V0H376Z',
-		draw,
-		355,
-		69,
-		0.078 * sin(2.84 * t - 0.8) + 0.052 * sin(4.5 * t) - tip * 0.19,
-	);
-	piece(c, cell + 'M0 151L116 159 137 179Q203 183 261 238L282 276H512V512H0Z' + tail, draw);
-	if (!smile) lid(c, 347, 138, 28, 0.21, blink(t), '#b77650');
+	const flick = 0.064 * sin(2.84 * t - 0.8) + 0.04 * sin(4.5 * t) - tip * 0.16;
+	if (smile) {
+		piece(c, 'M365 23Q397 86 395 158L426 217H512V0H365Z', draw, 390, 85, flick);
+		piece(c, 'M0 0H392Q428 113 411 184L423 230V279H289L263 241Q200 203 161 188L155 174L149 184L144 171L130 178H0Z', draw);
+	} else {
+		piece(c, 'M338 33Q384 78 381 138L394 192H512V0H338Z', draw, 365, 73, flick);
+		piece(c, 'M0 0H364Q410 82 398 138L392 180V268H286L263 232Q205 198 159 181L156 166L151 177L147 164L134 170H0Z', draw);
+		lid(c, draw, [353, 146, 354, 122, 151, 342, 125, 144, 335, 136], blink(t), '#b77650', false);
+	}
 	curl(c, 311, 40, 0.34, 124, t, -tip * 41, '#da8847');
 	curl(c, 328, smile ? 92 : 68, 1.57, 89, t + 0.72, -tip * 32, '#bc6d42');
 	curl(c, 210, 47, 2.96, 103, t + 1.6, tip * 36, '#915133');
 	c.restore();
-	piece(c, collar, draw);
+	piece(c, smile ? smileCollar : collar, draw);
 	c.restore();
 }
 
-// Both versions of Lena have the same camera and different lighting, separated
-// in the story by a full day. Her curls and eyelids move within each shot.
 export function client(c: Pen, sheet: HTMLImageElement, t: number, x: number, y: number, size: number, happy: boolean) {
 	const b = breath(t + 0.8);
 	place(c, x, y + 4 * b, size, 0.009 * b);
 	const draw = () => c.drawImage(sheet, happy ? 891 : 0, 0, 882, 887, 0, 0, 509, 512);
-	const body = happy ? 'M0 294L205 279 267 249 327 264 512 294V512H0Z' : 'M0 306L202 289 312 226 339 255 512 293V512H0Z';
-	const waves = 'M327 113Q370 187 338 241L453 272H512V0H371Z';
-	piece(c, body, draw);
-	piece(c, 'M211 223L296 198 317 259 273 289 244 275Z', draw);
+	// The neckline is below the chin in both poses. The moving head carries
+	// the entire jaw and the earring, including the loose hair behind them.
+	const blouse = happy
+		? 'M0 299L171 285L218 270Q241 319 275 349L296 366L329 327L337 269L512 290V512H0Z'
+		: 'M0 296L201 282L241 299L280 368H302L329 321L339 256L512 288V512H0Z';
+	piece(c, happy ? 'M196 239L307 230L351 229V375H235L210 278Z' : 'M226 267L303 230L351 228V375H222Z', draw);
 	c.save();
-	pivot(c, 280, 239, 0.049 * sin(t * 1.79) + 0.021 * cos(t * 3.4) + (happy ? 0.06 : -0.074) * Math.exp(-1.7 * t));
-	piece(c, waves, draw, 341, 132, 0.065 * sin(t * 2.35) + 0.052 * sin(t * 4.03));
-	piece(c, cell + body + 'M343 104Q391 187 350 241L453 272H512V0H396Z', draw);
+	pivot(c, 282, 293, 0.045 * sin(t * 1.79) + 0.018 * cos(t * 3.4) + (happy ? 0.06 : -0.074) * Math.exp(-1.7 * t));
+	piece(c, 'M310 65Q386 149 337 228L416 281H512V0H310Z', draw, 354, 136, 0.046 * sin(t * 2.35) + 0.029 * sin(t * 4.03));
+	piece(
+		c,
+		happy
+			? 'M0 0H327Q401 141 361 233L385 265L325 270L321 332L249 335L215 268L191 284L155 296H0Z'
+			: 'M0 0H327Q401 141 361 233L382 253L337 256L326 322L256 348L219 296L191 281L120 294H0Z',
+		draw,
+	);
 	const close = blink(t + 0.77);
-	lid(c, happy ? 216 : 217, happy ? 120 : 174, 37, -0.21, close, happy ? '#d48855' : '#a85846');
-	lid(c, happy ? 162 : 163, happy ? 142 : 192, 24, -0.19, close, happy ? '#bc6c43' : '#744352');
-	curl(c, 299, 68, 0.57, 160, t + 3, 4, '#ed813b');
-	curl(c, 120, 110, 1.99, 152, t + 1, 4, happy ? '#ffcd68' : '#774b52');
+	if (happy) {
+		lid(c, draw, [202, 130, 205, 107, 124, 220, 106, 119, 241, 117], close, '#d58a58');
+		lid(c, draw, [172, 142, 166, 134, 145, 156, 132, 150, 150, 150], close, '#ac5e40');
+	} else {
+		lid(c, draw, [202, 181, 200, 166, 183, 223, 169, 180, 240, 163], close, '#9e5143');
+		lid(c, draw, [176, 190, 170, 184, 195, 159, 184, 202, 154, 194], close, '#744352');
+	}
+	curl(c, 299, 68, 0.57, 147, t + 3, 4, '#ed813b');
+	curl(c, 121, 104, 1.83, 109, t + 1, 4, happy ? '#ffcd68' : '#774b52');
 	c.restore();
+	piece(c, blouse, draw);
 	c.restore();
 }
 
-// The wrist turns relative to the cuff. On the open palm all five digits
-// have their own hinge, so the fingers can curl independently as the hand gestures.
-const palm = 'M160 234L206 178Q223 208 310 170L331 197Q365 248 379 289L356 335L205 380 152 351 122 285Z';
+// Finger roots overlap the palm. The two touching fingers share one
+// silhouette, so their outlines stay joined as the hand opens.
+const palm = 'M146 239L200 238L267 171L339 181L351 226L376 256L373 318L217 374L185 383L146 299Z';
 const digits: [string, number, number, number][] = [
-	['M144 209L221 241 282 191 358 67 156 14Z', 233, 199, 0.175],
-	['M299 198L332 230 496 162 481 88 330 117Z', 342, 211, -0.157],
-	['M324 237L339 265 405 263 512 215V161L428 199 361 235Z', 360, 249, -0.117],
-	['M340 258L357 291 444 266 461 277 511 262V218L416 261Z', 371, 271, -0.074],
-	['M342 279L341 329 467 319 455 272 444 265 405 278Z', 365, 292, -0.043],
+	['M158 263L239 245L266 167L317 77L239 37Z', 196, 227, 0.121],
+	['M307 177L322 237L361 230L415 204L479 147L447 108Z', 339, 212, -0.136],
+	['M333 241L363 228L415 204L468 167L511 186V219L472 230L431 250L412 259L400 260L344 267Z', 360, 249, -0.103],
+	['M341 267L400 260L412 259L431 250L472 230L511 219V349H331Z', 365, 291, -0.051],
 ];
-const fingertip = 'M337 117L351 183 502 196 512 88Z';
 const anchors = {open: [355, 246], point: [486, 155], carry: [340, 192]};
 type Gesture = keyof typeof anchors;
 const frames = {open: 1, point: 3, carry: 5};
@@ -176,17 +230,13 @@ export function hand(
 	c.translate(-px, -py);
 	// The fingertips stay pinned to the prop while the forearm follows.
 	if (gesture === 'open') {
-		piece(c, 'M0 199L147 216Q210 277 245 408V508H0Z', draw, 180, 313, wrist);
+		piece(c, 'M0 218L175 251L250 382V508H0Z', draw, 180, 313, wrist);
 		for (const [cut, fx, fy, limit] of digits) {
 			piece(c, cut, draw, fx, fy, limit * (grip + 0.255 * sin(2.7 * t + fy * 0.04)));
 		}
 		piece(c, palm, draw);
-	} else if (gesture === 'point') {
-		const bend = wrist * (1 - grip);
-		piece(c, cell + fingertip, draw, 349, 165, bend);
-		piece(c, 'M329 117L341 179 502 196 512 88Z', draw);
 	} else {
-		pivot(c, px, py, wrist);
+		pivot(c, px, py, wrist * (1 - grip));
 		draw();
 	}
 	c.restore();
@@ -195,17 +245,17 @@ export function hand(
 // A close-up of the keyboard. The curled fingertips land a fraction of a beat apart.
 export function typing(c: Pen, sheet: HTMLImageElement, clock: number, t: number, x: number, y: number, size: number) {
 	const draw = drawing(c, sheet, 0);
-	const index = 'M236 184L314 118 474 82 465 157 343 160 296 202Z';
-	const middle = 'M329 186L385 162 457 182 482 238 428 223 392 205 347 226Z';
+	const index = 'M239 182L305 211L341 176L359 162L378 156L464 158V85H316Z';
+	const middle = 'M312 196L341 176L359 162L378 156L477 177V232L435 231L420 218L381 210L343 222L310 225Z';
 	const speed = (0.38 + 0.62 * Math.exp(-t)) * (0.62 + 0.38 * cos(clock * 2.7));
 	c.save();
 	c.translate(x + 12 * sin(clock * 1.82), y + 5 * sin(clock * 2.8));
 	c.scale(size / 512, size / 512);
 	c.rotate(0.92 + 0.045 * sin(clock * 3));
 	c.translate(-428, -132);
-	piece(c, cell + index + middle, draw);
+	piece(c, 'M0 137L294 168L323 189L350 222L391 216L421 219L478 284V508H0Z', draw);
 	piece(c, index, draw, 292, 175, 0.115 * sin(clock * 13) * speed);
 	piece(c, middle, draw, 343, 195, 0.105 * sin(clock * 13 - 1.6) * speed);
-	piece(c, 'M228 183L287 161 331 159 343 221 274 249Z', draw);
+	piece(c, 'M220 246L258 190L313 175L341 233L380 225L434 218L432 256L288 292Z', draw);
 	c.restore();
 }
