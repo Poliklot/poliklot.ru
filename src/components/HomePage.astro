@@ -4,7 +4,8 @@ import EclipseHero from './EclipseHero.astro';
 import TeamFlow from './TeamFlow.astro';
 import WorkStory from './WorkStory.astro';
 import Projects from './Projects.astro';
-import {GravityIcon, LinkArrow, ToolCloud} from './GravityUI';
+import StackField from './StackField.astro';
+import {GravityIcon, LinkArrow} from './GravityUI';
 import {homepageArticles} from '../data/articles';
 import {copy, GITHUB_URL, HH_URL, TELEGRAM_URL, profileUpdatedAt, type Locale} from '../data/site';
 import '../styles/portfolio.css';
@@ -52,27 +53,7 @@ const ru = locale === 'ru';
 		</div>
 	</section>
 
-	<section class="stack-stage page-width" id="stack">
-		<div class="stack-intro">
-			<h2>{t.stackTitle}</h2>
-			<p>{t.stackLead}</p>
-		</div>
-		<div class="stack-list">
-			{t.stackDomains.map((domain, index) => (
-				<details id={`stack-${domain.key}`} class="stack-domain" open={index === 0}>
-					<summary>
-						<GravityIcon name={domain.key} size={24} />
-						<h3>{domain.title}</h3>
-						<span class="expand" aria-hidden="true"></span>
-					</summary>
-					<div>
-						<p>{domain.text}</p>
-						<ToolCloud items={domain.tools} />
-					</div>
-				</details>
-			))}
-		</div>
-	</section>
+	<StackField locale={locale} />
 
 	<section class="experience-stage page-width" id="experience">
 		<div class="section-heading">

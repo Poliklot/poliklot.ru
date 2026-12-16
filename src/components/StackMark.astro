@@ -1,0 +1,86 @@
+---
+import {marks} from '../data/marks';
+import type {Tool} from '../data/stack';
+interface Props {name: Tool; id: string}
+const {name, id} = Astro.props;
+const {path, stroke} = marks[name];
+const snippet = {
+	TypeScript: 'type ID = string', JavaScript: '() => true', Codex: 'await build()',
+	'Prompt engineering': '> run task',
+};
+---
+<svg class="stack-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+	<use class="bevel" href={'#'+id} y=".65" fill="#5b5662" color="#5b5662" />
+	<g id={id}>
+		{path && <path d={path} />}
+		{stroke && <path class="line" d={stroke} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>}
+		{name === 'React' && <>
+			<circle r="2.15" cx="12" cy="12"/>
+			{[0,60,120].map((angle, i) => <g transform={`rotate(${angle} 12 12)`}>
+				<ellipse cx="12" cy="12" rx="11.25" ry="4.3" stroke="currentColor" stroke-width="1.08" fill="none"/>
+				<g transform="translate(12 12) scale(1 .382)">
+					<g class="electron" opacity="0" style={`--part:${i}`}><ellipse cx="11.25" rx="1.1" ry="1.9"/></g>
+				</g>
+			</g>)}
+		</>}
+		{name === 'Docker' && <>
+			<path d="M.2 11.6h15.6q2.2 0 3.1-.7-1.6-2-.1-4.1 2.1 1 2.1 2.9 1.8-.6 3.1.3-.9 2.4-3.5 2.3-3.4 8.6-12.1 8.6-7.9 0-8.2-9.3Z"/>
+			{[5,3,1].flatMap((n,row)=>Array.from({length:n}, (_,i) =>
+				<rect class="cargo" x={1.4+(i+row)*2.92} y={8.8-row*2.85} width="2.5" height="2.3" rx=".15" style={`--part:${i+row*4}`}/>))}
+		</>}
+		{name === 'Redis' && <>
+			{[2,1,0].map(i=><path class="layer" style={`--part:${i}`} transform={`translate(0 ${i*4.4})`} fill-rule="evenodd"
+				d={i ? 'M0 7l12 5 12-5v2.9l-12 5-12-5z' : 'M0 6l12-5 12 5v3L12 14 0 9z M3 6l3-1 3 1-3 1z M10 8l5-1-2 2.4z M15 5l3-1 3 1-3 1z M9 4l2-.5 1-1 1 1 2 .5-2 .5-1 1-1-1z'}/>)}
+		</>}
+		{name === 'Figma' && <>
+			<path class="piece" style="--part:0;--paint:#ff5736" d="M12 0H8a4 4 0 0 0 0 8h4Z"/>
+			<path class="piece" style="--part:1;--paint:#ff907e" d="M12 0h4a4 4 0 0 1 0 8h-4Z"/>
+			<path class="piece" style="--part:2;--paint:#b177ff" d="M12 8H8a4 4 0 0 0 0 8h4Z"/>
+			<circle class="piece" style="--part:3;--paint:#29bcff" cx="16" cy="12" r="4"/>
+			<path class="piece" style="--part:4;--paint:#19de97" d="M12 16H8a4 4 0 1 0 4 4Z"/>
+			<g class="wireframe" opacity="0">
+				<rect x=".5" y="3" width="23" height="18" rx="1.7" fill="#14111b" stroke="#f8f2ff" stroke-width=".65"/>
+				<circle cx="3" cy="5.6" r=".75" fill="#ff5736"/><circle cx="5.25" cy="5.6" r=".75" fill="#ff907e"/>
+				<rect x="2.4" y="8" width="5" height="11" rx=".8" fill="#b177ff"/>
+				<rect x="9" y="8" width="12.5" height="5" rx=".8" fill="#29bcff"/>
+				<rect x="9" y="15" width="8" height="2.7" rx="1.25" fill="#19de97"/>
+			</g>
+		</>}
+		{name === 'Flutter' && <>
+			<path class="piece" style="--part:0;--paint:#64d6ff" d="M14.3 0H22L6 16l-4-4z"/>
+			<path class="piece" style="--part:2;--paint:#3085ed" d="m8 17.5 4-4L22 24h-8z"/>
+			<path class="piece" style="--part:1;--paint:#1cc5ff" d="m8 17.5 6-6h8L12 21.5z"/>
+		</>}
+		{name === 'Vue' && <>
+			<path d="M0 2h5l7 12L19 2h5L12 23Z"/>
+			<path class="piece" style="--paint:#8d9ef4" d="M5 2h5l2 3.5L14 2h5l-7 12Z"/>
+		</>}
+		{name === 'GitLab CI' && <>
+			<path class="ear" d="M0 10 3.5.5 7 9 12 23l-10-8Z"/>
+			<path class="ear" d="M24 10 20.5.5 17 9l-5 14 10-8Z"/>
+			<path class="piece" style="--paint:#ffac35" d="M0 10l7-1h10l7 1-12 13Z"/>
+			<path class="piece" style="--paint:#ec4727" d="M7 9h10l-5 14Z"/>
+		</>}
+		{name === 'PostgreSQL' && <g stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+			<path class="ear" d="M8 3Q-3-1 2.5 13q2 5 4 2l2-3"/>
+			<path class="ear" d="M16 3Q27-1 21 13l-2 2.5L16 11"/>
+			<path d="M11 14Q6 16 6.7 9L7 6q1-5 6-4 5 .4 6 6-5-1-3 5l1 2q2 1 6-.4-1 3-7 3M10.8 13.5Q11 16 7 16q2 2 4.5.3"/>
+			<path class="trunk" d="M11 14l.5 6q.4 4 3.4 1 1-1 1-7"/>
+			<path stroke-width="1.6" d="M9 8h.4m7.6 1.4h.3"/>
+		</g>}
+		{name === 'OpenAI API' && Array.from({length:6},(_,i)=>
+			<path d="M8.2 9.8V5.9a4.85 4.85 0 0 1 9.12-2.27L18 5 8.2 10.6v3.6" transform={`rotate(${60*i} 12 12)`} fill="none" stroke="currentColor" stroke-width="1.57" stroke-linejoin="round"/>)}
+		{name === 'Codex' && <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+			<path d="M6 20q-9-3-3-10 .7-7 7-6 7-5 10 4 7 8-2 12H6Z"/>
+			<path d="m7 9 3.5 3.5L7 16m6.5 0H17"/>
+		</g>}
+		{name === 'GitHub Actions' && [[5.4,5.4],[11.3,12.5],[20.7,12.5],[20.7,20.7]].map(([x,y], i) =>
+			<circle class="build-step" opacity="0" cx={x} cy={y} r="2" style={`--part:${i}`}/>)}
+		{name === 'Playwright' && <>
+			<path fill-rule="evenodd" d="M2 3q5 3 10 2L9 16Q0 15 2 3ZM4 7l2 1-2 1Zm0 6 4-2v2Z"/>
+			<path class="piece" style="--paint:#eb5044" fill-rule="evenodd" d="M10 8q9 0 12-5 3 13-4 18-8-1-8-13Zm2 3 4-1-1 2Zm6-1 2-2v2Zm-4 5 7-2q-3 7-7 2Z"/>
+		</>}
+	</g>
+	<use class="polish" href={'#'+id} fill="url(#stack-steel)" pointer-events="none"/>
+	{name in snippet && <text x="12" y="28" class="keystrokes" text-anchor="middle">{snippet[name as keyof typeof snippet]}</text>}
+</svg>

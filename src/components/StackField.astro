@@ -1,0 +1,128 @@
+---
+import {copy, type Locale} from '../data/site';
+import {directions, partners} from '../data/stack';
+import {stackExamples} from '../data/stackExamples';
+import {stackPlans} from '../data/stackPlans';
+import {marks} from '../data/marks';
+import StackMark from './StackMark.astro';
+import '../styles/stack.css';
+import '../styles/stackPlan.css';
+
+interface Props {locale: Locale}
+const {locale} = Astro.props;
+const t = copy[locale];
+const ru = locale === 'ru';
+const tools = t.stackDomains.flatMap(domain => [...domain.tools]);
+const plans = stackPlans(locale);
+const examples = stackExamples(locale);
+const symbols = [
+	'M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2ZM9 9h6m-6 5h4',
+	'M10 3c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8Zm9-1v6m-3-3h6m-3 11v5m-2.5-2.5h5',
+	'M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
+];
+---
+<section id="stack" class="stack-stage" aria-labelledby="stack-title" aria-description={t.stackLead}>
+	<svg class="stack-paint" width="0" height="0" aria-hidden="true" focusable="false">
+		<defs>
+			<linearGradient id="stack-steel" x1="25%" x2="65%" y1="0%" y2="100%">
+				<stop stop-color="#fff"/>
+				<stop offset=".32" stop-color="#adb5c2"/>
+				<stop offset=".49" stop-color="#fffaf5"/>
+				<stop offset=".54" stop-color="#787786"/>
+				<stop offset=".82" stop-color="#ffcdb7"/>
+				<stop offset="1" stop-color="#fff"/>
+			</linearGradient>
+		</defs>
+	</svg>
+	<div class="field">
+		<canvas aria-hidden="true"></canvas>
+		<div class="stack-core">
+			<h2 id="stack-title">
+				<button type="button" class="stack-burst" disabled aria-label={t.stackTitle} aria-description={ru ? 'Разбросать инструменты' : 'Scatter tools'}>{t.stackTitle}</button>
+			</h2>
+			<div class="stack-reading" aria-live="polite" aria-atomic="true"
+				data-action={ru ? 'Как применяю ↗' : 'How I use it ↗'}>
+				<p class="stack-tip">{ru ? 'Выбери проект. Покажу, как я его соберу' : 'Pick a project to see how I’d build it'}</p>
+			</div>
+			<div class="plan-choices" role="group" aria-label={ru ? 'Примеры проектов' : 'Project examples'}>
+				{plans.map(({name}, i) => (
+					<button type="button" aria-pressed="false" aria-controls="stack-plan">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={symbols[i]}/></svg>
+						{name}
+					</button>
+				))}
+			</div>
+		</div>
+		<div id="stack-plan" class="plan" data-plans={JSON.stringify(plans)} hidden>
+			<button class="plan-back" type="button">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+				{t.stackTitle}
+			</button>
+			<div class="plan-heading">
+				<h3></h3>
+				<div class="plan-scale" role="group" aria-label={ru ? 'Масштаб проекта' : 'Project scale'}>
+					{plans[0].scopes.map(() => <button type="button"></button>)}
+				</div>
+				<div class="plan-count" aria-live="polite"></div>
+			</div>
+			<div class="plan-map" role="group" aria-label={ru ? 'Этапы работы' : 'Build stages'}>
+				<div class="plan-world" aria-hidden="true"></div>
+				<svg class="plan-wires" aria-hidden="true"></svg>
+				<div class="plan-nodes"></div>
+			</div>
+		</div>
+		{t.stackDomains.map(domain => (
+			<div class="tool-group" data-group={domain.key} data-title={directions[domain.key]}>
+				<h3>{domain.title}</h3>
+				{domain.tools.map(name => (
+					<button type="button" class="tool" data-name={name} data-effect={marks[name].motion}
+						data-peers={partners(name).join('|')} style={'--brand:' + marks[name].color}
+						aria-label={name} aria-haspopup="dialog" aria-controls="stack-info" data-example={examples[name]} disabled>
+						<StackMark name={name} id={'mark-' + tools.indexOf(name)}/>
+						<span>{name}</span>
+					</button>
+				))}
+			</div>
+		))}
+		<div id="stack-detail" class="plan-detail" hidden>
+			<button type="button" aria-label={ru ? 'Закрыть' : 'Close'}>×</button>
+			<strong></strong>
+			<p></p>
+		</div>
+	</div>
+	<div class="directions" role="group" aria-label={ru ? 'Направления' : 'Disciplines'} hidden>
+		<button type="button" data-filter="" aria-pressed="true">{ru ? 'Все' : 'All'} <small>{tools.length}</small></button>
+		{t.stackDomains.map(domain => (
+			<button type="button" id={'stack-' + domain.key} data-filter={domain.key} data-summary={domain.text}
+				aria-pressed="false">{directions[domain.key]}</button>
+		))}
+	</div>
+	<dialog id="stack-info" class="stack-info" aria-labelledby="info-title" aria-describedby="info-example">
+		<div class="info-body">
+			<button class="info-close" type="button" aria-label={ru ? 'Закрыть' : 'Close'}>×</button>
+			<div class="info-main" aria-live="polite" aria-atomic="true">
+				<div class="info-heading">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
+					<div>
+						<small></small>
+						<h3 id="info-title"></h3>
+					</div>
+				</div>
+				<p id="info-example"></p>
+			</div>
+			<h4>{ru ? 'Использую вместе с' : 'I use it with'}</h4>
+			<div class="info-peers">
+				{Array.from({length: 4}, () => (
+					<button type="button">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
+						<span></span>
+					</button>
+				))}
+			</div>
+		</div>
+	</dialog>
+</section>
+<script>
+	import {startStack} from '../lib/stack';
+	startStack(document.getElementById('stack')!);
+</script>
