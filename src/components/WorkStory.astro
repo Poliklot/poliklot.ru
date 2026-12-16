@@ -133,6 +133,7 @@ const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 	.work-actions .action-primary:is(:hover, :focus-visible) svg { transform: rotate(-10deg) scale(1.14); }
 
 	.cover { position: relative; aspect-ratio: 1.74; transform: rotate(-3deg); user-select: none; pointer-events: none; }
+	.duo { overflow: clip; }
 	.duo, .duo::before, .duo::after { position: absolute; inset: 0; clip-path: polygon(8% 7%, 100% 0, 94% 95%, 0 100%); background: #ffedcd; }
 	.duo::before, .duo::after {
 		content: ''; inset: 1.5% .85%;
@@ -169,6 +170,14 @@ const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 	}
 	.reader { --bar: 4rem; }
 	.reader[open] { margin-top: 2rem; }
+	@media screen and (width > 62rem) {
+		/* Fit two complete rows below the navigation and playback bar. */
+		.reader {
+			container-type: inline-size;
+			max-width: max(58rem, (100svh - var(--anchor-offset) - var(--bar) - 1rem) * 1.87);
+			margin-inline: auto;
+		}
+	}
 	.reader > summary { min-height: var(--bar); width: fit-content; font-weight: 650; }
 	.reader[open] > summary, .playback { position: sticky; top: 4.25rem; z-index: 2; background: var(--paper); }
 	.reader[open] > summary { width: 100%; }

@@ -1,17 +1,22 @@
 .articles-index {
 	position: relative;
 	isolation: isolate;
-	padding: 3rem 0 7rem;
+	padding: clamp(1.5rem, 4svh, 3rem) 0 7rem;
 }
 
+.articles-hero {
+	--hero-gap: clamp(3rem, min(7vw, 18svh - 5rem), 9rem);
+	position: relative;
+	margin-block: var(--hero-gap);
+}
 .articles-hero::before {
 	content: '';
 	position: absolute;
 	z-index: -1;
-	top: 0;
+	top: calc(-2rem - var(--hero-gap));
+	bottom: calc(1.25rem - var(--hero-gap));
 	right: -5%;
 	width: 52%;
-	height: clamp(24rem, 38vw, 42rem);
 	background: var(--paper) url('/scenes/archive.webp') center / contain no-repeat;
 	mask-image: radial-gradient(ellipse closest-side, #000 66%, transparent);
 	background-blend-mode: screen;
@@ -29,9 +34,8 @@
 
 .articles-breadcrumbs a { color: var(--ink); text-decoration: none; }
 .articles-breadcrumbs a:hover { color: var(--accent); }
-.articles-hero { margin-block: clamp(4rem, 7vw, 9rem); }
 .articles-hero h1 {
-	font-size: clamp(3rem, 8.5vw, 10rem);
+	font-size: clamp(3rem, min(8.5vw, 14svh), 10rem);
 	line-height: 1;
 	letter-spacing: -.04em;
 	font-weight: 850;
@@ -43,7 +47,7 @@
 	font-size: clamp(1rem, 1.4vw, 1.3rem);
 	line-height: 1.55;
 }
-.articles-list { margin-top: 3rem; border-top: 1px solid var(--line); }
+.articles-list { margin-top: clamp(1.5rem, 7svh - 1.75rem, 3rem); border-top: 1px solid var(--line); }
 
 .articles-item {
 	padding: 1.8rem 0 2rem;
@@ -64,7 +68,7 @@
 
 .articles-item h2 {
 	max-width: 27ch;
-	font-size: clamp(1.65rem, 2.8vw, 2.4rem);
+	font-size: clamp(1.65rem, min(2.8vw, 4.4svh), 2.4rem);
 	line-height: 1.08;
 	letter-spacing: -0.04em;
 	font-weight: 590;

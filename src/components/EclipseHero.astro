@@ -181,7 +181,7 @@ const images = ['eclipse', 'structure', 'flock'];
 	.art::after {
 		content: '';
 		background: linear-gradient(90deg, #060607 0%, #060607db 20%, #06060780 34%, transparent 58%),
-			linear-gradient(0deg, #060607 0%, #06060799 9%, transparent 31% 78%, #06060791 100%);
+			linear-gradient(0deg, #060607, #060607b3 10%, transparent 30% 78%, #060607d9);
 	}
 	.hero-frame {
 		position: relative;
@@ -190,9 +190,9 @@ const images = ['eclipse', 'structure', 'flock'];
 		grid-template-rows: 1fr auto;
 		grid-template-columns: minmax(0, 1fr);
 		align-items: center;
-		padding-block: max(6rem, 12.5svh) clamp(2rem, 5svh, 4rem);
+		padding-block: max(5.25rem, 12.5svh) clamp(1.25rem, 8svh - 1.5rem, 3.5rem);
 	}
-	.hero-intro { padding-block: clamp(1.25rem, 4svh, 2rem); }
+	.hero-intro { padding-block: clamp(.625rem, 6svh - 1.75rem, 2rem); }
 	.roles, .hero-lead { display: grid; }
 	.roles p, .hero-lead p { grid-area: 1 / 1; visibility: hidden; }
 	.roles p.active, .hero-lead p.active { visibility: visible; }
@@ -215,7 +215,7 @@ const images = ['eclipse', 'structure', 'flock'];
 		color: #fff;
 		mix-blend-mode: screen;
 		margin: max(1rem, 2svh) 0 0 -.046em;
-		font-size: clamp(5rem, min(11.55vw, 19svh), 15rem);
+		font-size: clamp(5rem, min(11vw, 14svh + 3.375rem, 21svh), 15rem);
 		line-height: .96;
 		letter-spacing: -.033em;
 		font-kerning: none;
@@ -242,7 +242,7 @@ const images = ['eclipse', 'structure', 'flock'];
 	}
 	.hero-lead {
 		margin-top: max(1rem, 2.1svh);
-		font-size: clamp(1rem, 1.45vw, 1.5rem);
+		font-size: clamp(1rem, min(1.45vw, 2.9svh), 1.5rem);
 		letter-spacing: -.018em;
 		line-height: 1.5;
 		color: #d3d2d3;

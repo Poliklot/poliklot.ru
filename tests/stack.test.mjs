@@ -115,6 +115,7 @@ test('all stack tools have unique names, marks and four visible companions in bo
 
 for (const [width, height, titleWidth, titleHeight] of [
 	[320, 480, 295, 148], [375, 582, 322, 158], [1320, 646, 577, 208],
+	[1512, 588, 583, 257], [1920, 886, 802, 312],
 ]) {
 	test(`stack at ${width}px leaves the heading, edges and adjacent tools clear`, () => {
 		const space = {width, height, titleWidth, titleHeight};
@@ -124,8 +125,11 @@ for (const [width, height, titleWidth, titleHeight] of [
 		for (const group of [field, ...domains.map(d => halo(d.tools.length, space))]) {
 			for (const [index, {x, y, size}] of group.entries()) {
 				assert.ok(size > 0 && Math.min(x, y, width - x, height - y) >= size / 2);
+				const caption = group !== field && width > 672 ? 36 : 0;
+				assert.ok(y + size / 2 + caption <= height);
 				assert.ok(Math.abs(x - width / 2) >= (titleWidth + size) / 2 ||
-					Math.abs(y - height / 2) >= (titleHeight + size) / 2);
+					y + size / 2 + caption <= (height - titleHeight) / 2 ||
+					y - size / 2 >= (height + titleHeight) / 2);
 				for (const other of group.slice(0, index)) {
 					assert.ok(Math.hypot(x - other.x, y - other.y) >= (size + other.size) / 2);
 				}

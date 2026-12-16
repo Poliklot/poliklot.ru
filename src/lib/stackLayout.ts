@@ -54,7 +54,7 @@ export function distribute(names: string[], {width: w, height: h, titleWidth, ti
 }
 
 // Sample by arc length, so filtered tools have room even on a tall phone.
-export function halo(count: number, {width, height, titleHeight}: Space): Spot[] {
+export function halo(count: number, {width, height, titleWidth, titleHeight}: Space): Spot[] {
 	if (!count) return [];
 	const rx = width * (width <= 672 ? .43 : .37), ry = height * .35;
 	// On phones the project buttons span almost the whole field. Split the
@@ -77,8 +77,17 @@ export function halo(count: number, {width, height, titleHeight}: Space): Spot[]
 	}
 	const gap = points.at(-1)!.length / count;
 	const size = Math.min(gap * .48, width * .105, height * .13, 88);
+	// Desktop marks have a caption below them. Centre the pair and leave
+	// room for its drift around the title and the project buttons.
+	const caption = 36;
+	const clearance = (titleHeight + size) / 2 + 8;
 	return Array.from({length: count}, (_, i) => {
-		const {x, y} = points.find(p => p.length >= i * gap)!;
+		const point = points.find(p => p.length >= i * gap)!;
+		const x = point.x;
+		let y = point.y - caption / 2;
+		if (Math.abs(x - width / 2) < titleWidth / 2 + size) {
+			y = y < height / 2 ? Math.min(y, height / 2 - clearance - caption) : Math.max(y, height / 2 + clearance);
+		}
 		return {x, y, size};
 	});
 }

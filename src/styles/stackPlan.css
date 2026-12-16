@@ -37,14 +37,13 @@
 .stack-stage[data-plan] { --signal: #ff803f; --light: #ffddb3; }
 .stack-stage[data-plan="editor"] { --signal: #b388ff; --light: #ede3ff; }
 .stack-stage[data-plan="delivery"] { --signal: #39efbd; --light: #a7fff5; }
-.stack-stage[data-plan] .field { height: clamp(38rem, 82svh, 60rem); }
 .stack-stage[data-plan] .field::before { display: none; }
 .stack-stage[data-plan] .tool:disabled:not([data-slot-tool]) { opacity: .032; }
 .stack-stage[data-plan] .directions button[aria-pressed=true]:not(:hover) { background: none; box-shadow: none; color: var(--muted); }
 .plan:not([hidden]) {
 	position: absolute; inset: 0; z-index: 2;
 	display: grid; grid-template-rows: auto minmax(0, 1fr);
-	padding: 4.8rem 3% 0; text-align: center;
+	padding: clamp(4.4rem, 8.5svh, 4.8rem) 3% 0; text-align: center;
 	background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--signal) 9%, transparent), transparent 67%);
 }
 .stack-stage .plan-back {
@@ -55,8 +54,13 @@
 	display: flex; align-items: center; justify-content: space-between;
 	width: min(96%, 92rem); margin: .4rem auto 0; gap: .7rem;
 }
-.stack-stage .plan-heading h3 { font-size: clamp(1.35rem,2.1vw,2.55rem); font-weight: 680; text-align: left; }
+.stack-stage .plan-heading h3 { font-size: clamp(1.35rem,2.1vw,2.15rem); font-weight: 680; text-align: left; }
 .plan-count { color: var(--light); white-space: pre; font-size: clamp(.85rem,1.05vw,1.13rem); font-variant-numeric: tabular-nums; }
+@media (width > 68rem) {
+	.plan-heading { display: grid; grid-template-columns: 1fr auto 1fr; }
+	.plan-heading h3 { white-space: nowrap; }
+	.plan-count { justify-self: end; }
+}
 .plan-scale { padding: .2rem; background: #111113; border-radius: 2rem; border: 1px solid #ffffff20; gap: .18rem; }
 .stack-stage .plan-scale button { background: transparent; padding: .55em .92em; color: #bcb7b5; border-color: transparent; font-size: clamp(.76rem,1.04vw,1.05rem); white-space: nowrap; }
 .stack-stage[data-plan] .plan-scale button[aria-pressed=true] {
@@ -137,7 +141,7 @@
 .plan-node small {
 	display: block; font-size: .82em; margin-top: .24rem; color: var(--light); font-weight: 450;
 }
-.plan[data-level="0"] .plan-node b { font-size: clamp(1.05rem, 1.6vw, 1.7rem); padding: .25em .55em; }
+.plan[data-level="0"] .plan-node b { font-size: clamp(1.05rem, min(1.6vw, 5.75cqh), 1.7rem); padding: .25em .55em; }
 .plan:not([data-level="0"]) .plan-node small {
 	position: absolute; left: 50%; translate: -50% 0; background: #100e12;
 	padding: .3em .55em; border-radius: .32rem; opacity: 0; pointer-events: none;

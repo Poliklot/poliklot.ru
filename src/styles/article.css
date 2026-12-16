@@ -4,8 +4,8 @@
 	--guide-line: #d2d2d7;
 	--guide-soft: #f5f5f7;
 	--guide-blue: #06c;
-	--guide-hero-copy-gap: clamp(5.5rem, 9vw, 8rem);
-	--guide-hero-end: clamp(5.75rem, 9vw, 8rem);
+	--guide-hero-copy-gap: clamp(3.25rem, min(9vw, 22svh - 6rem), 8rem);
+	--guide-hero-end: clamp(3.5rem, min(9vw, 22svh - 6rem), 8rem);
 	--guide-tab-space: clamp(4.75rem, 7vw, 6.5rem);
 	--guide-section-gap: clamp(5rem, 7vw, 6.75rem);
 	--guide-copy-gap: clamp(2.4rem, 4vw, 3.5rem);
@@ -46,7 +46,7 @@
 .guide-hero h1 {
 	max-width: 14ch;
 	margin: 1.25rem auto 0;
-	font-size: clamp(3.4rem, 5.5vw, 5.4rem);
+	font-size: clamp(3.4rem, min(5.5vw, 9.3svh), 5.4rem);
 	line-height: 0.98;
 	letter-spacing: -0.058em;
 	font-weight: 640;

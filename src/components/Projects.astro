@@ -76,10 +76,10 @@ const ru = locale === 'ru';
 </script>
 
 <style>
-	.project-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 3vw, 3.5rem); margin-top: 3rem; }
+	.project-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 3vw, 3.5rem); margin-top: var(--heading-gap, 3rem); }
 	.project-entry { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
 	.featured { grid-column: auto; margin-bottom: 1.5rem; border: 0; }
-	.project-entry > a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto; gap: .55rem 2rem; align-items: center; padding: 1.9rem 0; text-decoration: none; }
+	.project-entry > a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto; gap: .55rem 2rem; align-items: center; padding: clamp(1.2rem, 3svh, 1.9rem) 0; text-decoration: none; }
 	.featured > a { grid-template-columns: 1fr auto; padding-top: 1.45rem; }
 	.featured + .project-entry:not(.featured) { border-top: 1px solid var(--line); }
 	.featured > a p { grid-column: 1; }
@@ -93,7 +93,7 @@ const ru = locale === 'ru';
 		justify-content: center;
 		gap: clamp(1rem, 3vw, 3rem);
 		width: 100%;
-		height: clamp(16rem, 23vw, 28rem);
+		height: clamp(16rem, min(23vw, 40svh), 28rem);
 		border-radius: 1.2rem;
 		overflow: hidden;
 	}

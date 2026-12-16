@@ -487,6 +487,15 @@ const close = ru ? 'Закрыть кабинет' : 'Close the portal';
 		.choice:has(:checked), .download { border: 2px solid Highlight; }
 		.choice:has(:focus-visible) { outline-color: Highlight; }
 	}
+	@media (max-height: 46rem) {
+		@container portal (width > 750px) {
+			.identity { margin-top: 1rem; }
+			.toolbar { margin-block: 1rem .75rem; }
+			.choice { min-height: 90px; padding-block: .4rem; margin-block: 3px; }
+			.help { margin-block: .45rem .75rem; }
+			.evening { min-height: 31rem; }
+		}
+	}
 	@container (max-width: 955px) {
 		.demo { --pad: 22px; }
 		.toolbar h3 { font-size: 3.8cqw; }

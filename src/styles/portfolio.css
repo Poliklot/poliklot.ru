@@ -1,4 +1,5 @@
-.portfolio :where(section, p, div, article, h3, details)[id] { scroll-margin-top: 5rem; }
+.portfolio { --anchor-offset: 5rem; }
+.portfolio :where(section, p, div, article, h3, details)[id] { scroll-margin-top: var(--anchor-offset); }
 .action {
 	position: relative;
 	isolation: isolate;
@@ -49,7 +50,7 @@
 	.action { font-size: .82rem; gap: .45rem; padding-inline: .85rem; }
 }
 
-.portfolio main > section:not(.hero) { padding-block: var(--section); }
+.portfolio main > :where(section:not(.hero)) { padding-block: var(--section); }
 .portfolio :where(h2, h3) { line-height: 1.08; letter-spacing: -.04em; font-weight: 620; }
 .portfolio h2 { font-size: clamp(2.5rem, 5.2vw, 5.8rem); letter-spacing: -.043em; font-weight: 700; }
 .portfolio h3 { font-size: clamp(1.25rem, 1.75vw, 2rem); }
@@ -154,6 +155,33 @@ details[open] > summary .expand { color: var(--accent); border-color: currentCol
 .contact-stage p { margin-top: 1.5rem; font-size: clamp(1rem, 1.35vw, 1.35rem); }
 .contact-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
 .contact-stage .page-width { padding-block: 3rem; }
+
+@media screen and (width > 62rem) {
+	/* A short desktop window keeps its reading width. Space the rows by the
+	   available height so navigation lands on a complete group of content. */
+	.portfolio { --heading-gap: clamp(1.5rem, 8svh - 2rem, 3rem); }
+	.portfolio h2 { font-size: clamp(2.5rem, min(5.2vw, 9.5svh), 5.8rem); }
+	.portfolio h3 { font-size: clamp(1.25rem, min(1.75vw, 3.45svh), 2rem); }
+	.portfolio main > .scope-stage { padding-top: min(var(--section), 13svh); }
+	.use-grid { margin-top: clamp(2rem, 6svh, 4rem); gap: clamp(2rem, 5svh, 3rem); }
+	.responsibility-split { margin-top: clamp(2rem, 6svh, 3.5rem); }
+	.portfolio main > :is(.experience-stage, .projects-stage, .materials-stage) {
+		padding-block: clamp(1rem, 28svh - 11.5rem, var(--section)) min(var(--section), 11svh);
+	}
+	.proof-grid { margin-block: clamp(1.125rem, 10svh - 3rem, 4rem); }
+	.proof-grid strong { font-size: clamp(4rem, min(7.5vw, 13svh), 8rem); }
+	.experience-list article { padding-block: clamp(.65rem, 5svh - 1.5rem, 2rem); }
+	.materials-list { margin-top: var(--heading-gap); }
+	.materials-list a { padding-block: clamp(1rem, 3svh, 2rem); }
+	.portfolio main > .contact-stage {
+		display: grid;
+		align-items: center;
+		min-height: min(100svh - var(--anchor-offset) - 10rem, 54rem);
+		padding-block: clamp(2rem, 19svh - 4.5rem, var(--section));
+	}
+	.contact-stage .page-width { padding-block: clamp(1rem, 9svh - 3rem, 3rem); }
+	.contact-stage h2 { font-size: clamp(3rem, min(8.5vw, 17svh), 9.5rem); }
+}
 
 @media (max-width: 62rem) {
 	.use-grid { width: 60%; gap: 2rem; }

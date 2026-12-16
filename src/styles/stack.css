@@ -17,7 +17,7 @@
 .portfolio main > .stack-stage[data-live]:not(.hero) { padding: .75rem 0 2.3rem; }
 .stack-stage[data-live] .field {
 	position: relative;
-	height: clamp(32rem, min(76svh, 52vw), 54rem);
+	height: clamp(38rem, min(82svh, 64vw), 60rem);
 	overflow: clip;
 	isolation: isolate;
 	user-select: none;
@@ -38,7 +38,7 @@
 	position: absolute; left: 50%; top: 50%; translate: -50% -50%;
 	z-index: 3; pointer-events: none; width: max-content;
 }
-.stack-stage[data-live] h2 { font-size: clamp(4.4rem, 9.6vw, 11rem); line-height: 1.07; letter-spacing: -.041em; }
+.stack-stage[data-live] h2 { font-size: clamp(4.4rem, min(9.6vw, 16.8svh), 11rem); line-height: 1.07; letter-spacing: -.041em; }
 .stack-stage .stack-burst { font-weight: 760; letter-spacing: inherit; }
 .stack-stage[data-live] .stack-burst {
 	position: relative;
@@ -141,9 +141,22 @@
 .stack-stage .directions button[aria-pressed=true] {
 	background: var(--accent); color: var(--paper); box-shadow: inset 0 1px 0 #ffffff82, 0 3px 26px -9px var(--accent);
 }
+@media (width > 48rem) {
+	/* Keep the filters in place when the tool field becomes a project diagram. */
+	.portfolio main > .stack-stage[data-live]:not(.hero) {
+		display: flex;
+		flex-direction: column;
+		max-height: max(35rem, 100svh - var(--anchor-offset));
+		padding-bottom: clamp(1rem, 2.4svh, 2.3rem);
+	}
+	.stack-stage[data-live] .field { min-height: 0; }
+	.directions:not([hidden]) { flex: none; margin-top: clamp(.5rem, 5svh - 1.65rem, 1.5rem); }
+}
 @media (max-width: 62rem) {
 	.stack-stage .directions button { font-size: .82rem; padding: .72em .85em; }
 	.directions:not([hidden]) { gap: .3rem; }
+}
+@media (max-width: 48rem) {
 	.stack-stage[data-live] .field { height: clamp(33rem, 68svh, 40rem); }
 }
 @media (max-width: 42rem) {
