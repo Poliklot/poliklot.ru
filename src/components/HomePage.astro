@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EclipseHero from './EclipseHero.astro';
+import TeamFlow from './TeamFlow.astro';
 import WorkStory from './WorkStory.astro';
 import Projects from './Projects.astro';
 import {GravityIcon, LinkArrow, ToolCloud} from './GravityUI';
@@ -34,6 +35,7 @@ const ru = locale === 'ru';
 	</section>
 
 	<section class="velocity-stage page-width" id="ai-team" aria-labelledby="team-title">
+		<TeamFlow locale={locale} />
 		<div id="velocity">
 			<h2 id="team-title">{t.velocityTitle}</h2>
 			<p class="velocity-lead">{t.velocityLead}</p>

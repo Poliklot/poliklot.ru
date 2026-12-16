@@ -1,0 +1,173 @@
+---
+import {teamJobs} from '../data/team';
+import type {Locale} from '../data/site';
+interface Props {locale: Locale}
+const {locale} = Astro.props;
+const jobs = teamJobs(locale);
+const owner = locale === 'ru' ? 'Игорь' : 'Igor';
+---
+<div class="team-art" aria-hidden="true">
+	<span class="face upper"></span>
+	<span class="face lower"></span>
+	<span class="face lead"></span>
+</div>
+<div class="flow" hidden role="group" aria-label={locale === 'ru' ? 'Путь задач' : 'Task paths'}>
+	{jobs.map(({title, stages, replies}, index) => (
+		<div class="job" style={`--tint:${['#cda2ff', '#81dfff', '#ff9ae6', '#acb4ff'][index % 4]}`}>
+			<svg class="track" aria-hidden="true" focusable="false">
+				<path class="thread"/>
+				<path class="trail" pathLength="1000"/>
+			</svg>
+			<span class="signal" aria-hidden="true"></span>
+			<button type="button" class="task" tabindex={index === 0 ? 0 : -1}
+				aria-label={[title, ...stages, owner].join(' → ')} aria-description={replies.join(' → ')} aria-pressed="false">
+				<svg viewBox="0 0 16 18" aria-hidden="true" focusable="false">
+					<path d="M2 1h7l5 5v11H2zM9 1v5h5M5 10h6M5 13h4"/>
+				</svg>
+				<span>{title}</span>
+			</button>
+			{stages.map((step, i) => (
+				<span class="stop" aria-hidden="true">
+					<span class="role"><small>0{i + 1}</small> {step}</span>
+					<span class="reply"><small>{title}</small>{replies[i]}</span>
+				</span>
+			))}
+		</div>
+	))}
+	<span class="arrival" aria-hidden="true"></span>
+</div>
+
+<script>
+	import {startTeam} from '../lib/team';
+	startTeam(document.getElementById('ai-team')!);
+</script>
+
+<style>
+	/* Light the actual surface of each face and the fibres around it. */
+	.face {
+		position: absolute; width: var(--portrait-size); height: var(--portrait-size);
+		left: 50%; top: 50%; translate: -50% -50%;
+		background-image: var(--portrait); background-size: contain;
+		background-color: currentColor; background-blend-mode: luminosity;
+		mask-image: radial-gradient(ellipse var(--radius) at var(--centre), black 32%, transparent);
+		mix-blend-mode: screen; filter: brightness(1.95); opacity: 0; transition: opacity .45s ease-out;
+	}
+	.upper { --centre: 15% 18%; --radius: 22% 21%; }
+	.lower { --centre: 17% 55%; --radius: 23% 26%; }
+	.lead { --centre: 68% 30%; --radius: 32% 30%; }
+	.face[data-lit] { opacity: .68; transition-duration: .12s; animation: ignite 1.9s ease-out; }
+	@keyframes ignite {
+		0% { opacity: .15; }
+		14% { opacity: 1; }
+		100% { opacity: .68; }
+	}
+
+	.flow { position: absolute; inset: 0 -5.5%; z-index: -1; overflow: clip; pointer-events: none; }
+	.job { position: absolute; inset: 0; color: var(--tint); transition: opacity .24s; }
+	.track { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; }
+	.thread { opacity: .095; stroke-width: .85; }
+	.trail { display: none; stroke-linecap: round; stroke-dasharray: 35 1100; stroke-width: 2; }
+	.task, .signal { position: absolute; top: 0; left: 0; offset-path: var(--route); }
+	.signal {
+		width: clamp(16px, 2.1vw, 36px); height: 2px; border-radius: 100%;
+		background: linear-gradient(90deg, transparent, currentColor 78%, white);
+		filter: drop-shadow(0 0 4px currentColor);
+		animation: transmit 8s linear calc(8s * var(--phase)) infinite paused;
+	}
+	.signal::after {
+		content: ''; position: absolute; top: -1px; right: 0; width: 4px; height: 4px;
+		border-radius: 50%; background: white; box-shadow: 0 0 5px 1px currentColor;
+	}
+	.flow[data-running] .signal { animation-play-state: running; }
+	@keyframes transmit {
+		0% { offset-distance: 0%; opacity: 0; }
+		5% { opacity: .63; }
+		29%, 50% { opacity: .95; }
+		57%, 100% { offset-distance: 100%; opacity: 0; }
+	}
+	.task {
+		width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+		display: grid; place-items: center; background: none; color: inherit;
+		offset-rotate: 0deg; z-index: 1; will-change: transform;
+		pointer-events: auto; cursor: pointer; font: inherit; opacity: .7; transition: opacity .25s;
+	}
+	.task svg {
+		width: 13px; height: 15px; fill: #180e2a; stroke: currentColor; stroke-width: 1.45;
+		stroke-linejoin: round; filter: drop-shadow(0 0 4px currentColor);
+		transition: scale .25s;
+	}
+	.task span, .stop {
+		font-weight: 560; font-size: clamp(.74rem, .93vw, .94rem); line-height: 1.15;
+		position: absolute; white-space: nowrap; text-shadow: 0 0 5px #060607, 0 0 12px #060607;
+	}
+	.task span {
+		left: 26px; top: 50%; translate: 0 -50%; padding: 3px 7px 3px 5px;
+		opacity: 0; pointer-events: none;
+		background: linear-gradient(90deg, transparent, #07060bed 6%, #07060bed 93%, transparent);
+	}
+	.job[data-lit] .task[data-caption] span { opacity: 1; }
+	.task[data-caption="left"] span { left: auto; right: 26px; }
+	.stop {
+		left: var(--x); z-index: 2; color: white; font-size: clamp(.87rem, 1.15vw, 1.12rem);
+		--align: max(-50%, 10px - var(--x));
+	}
+	.stop small { color: var(--tint); font-variant-numeric: tabular-nums; }
+	.role, .reply {
+		position: absolute; bottom: 17px; left: 0; padding: 4px 8px; border-radius: 5px;
+		background: #0e071be8; opacity: 0; translate: var(--align) 4px;
+		transition: opacity .22s, translate .3s;
+	}
+	.reply {
+		background: linear-gradient(105deg, #0b0818f5, #0c0819ee 78%, #130b23b8);
+		font-weight: 640; padding: 6px 11px 8px; line-height: 1.2;
+		box-shadow: 0 4px 15px #05010e4d;
+	}
+	.reply small { display: block; font-size: .79em; margin-bottom: 2px; font-weight: 570; }
+	.job[data-lit] .stop[data-speaking] .reply, .job[data-lit] .stop:not([data-speaking]) .role {
+		opacity: 1; translate: var(--align) 0;
+	}
+	.job:not([data-lit]) .stop { visibility: hidden; }
+	.stop::before, .arrival {
+		position: absolute; content: ''; width: 6px; height: 6px; border-radius: 50%;
+		translate: -50% -50%; background: white; box-shadow: 0 0 4px 1px currentColor, 0 0 16px 3px currentColor;
+	}
+	.stop::before { color: var(--tint); opacity: 0; }
+	.job[data-lit] .stop::before { opacity: 1; }
+	.arrival { color: #ff9559; }
+	.stop[data-speaking]::after, .arrival[data-hit]::after {
+		content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 20px; height: 20px;
+		border: 1px solid currentColor; border-radius: 50%; color: var(--tint, #ff9559);
+		box-shadow: 0 0 14px currentColor, inset 0 0 9px currentColor;
+		animation: echo 1.05s ease-out both;
+	}
+	@keyframes echo {
+		from { scale: .35; opacity: 1; }
+		to { scale: 3; opacity: 0; }
+	}
+	.job[data-passing] { z-index: 2; }
+	.job[data-lit] { z-index: 3; }
+	.job[data-lit] .signal { visibility: hidden; }
+	.job:is([data-lit], [data-passing]) .task { color: white; opacity: 1; }
+	.job:is([data-lit], [data-passing]) .task svg { fill: #1a0d2f; filter: drop-shadow(0 0 6px var(--tint)); scale: 1.2; }
+	.job[data-delivered]:not([data-lit]) .task { opacity: 0; pointer-events: none; }
+	.job[data-lit] .thread { opacity: 1; stroke-width: 1.65; filter: drop-shadow(0 0 4px currentColor); }
+	.flow:has(.job[data-lit]) .job:not([data-lit]) { opacity: .34; }
+	.flow:has(.job[data-lit]) .arrival, .arrival[data-hit] { box-shadow: 0 0 7px 3px currentColor, 0 0 24px 6px currentColor; }
+	@media (prefers-reduced-motion: no-preference) {
+		.job:is([data-lit], [data-passing]) .trail { display: block; }
+		.job[data-lit] .trail { stroke: white; stroke-width: 3; }
+	}
+	@media (max-width: 48rem) {
+		.flow { inset-inline: -5%; }
+		.task svg { width: 11px; height: 13px; }
+		.task span { display: none; }
+		.stop { font-size: .73rem; }
+		.reply { font-size: .8rem; padding: 4px 7px; bottom: 12px; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.signal { display: none; }
+	}
+	@media (forced-colors: active), print {
+		.flow, .face { display: none; }
+	}
+</style>
