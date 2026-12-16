@@ -10,11 +10,41 @@ const ru = locale === 'ru';
 const title = copy[locale].scopeTitle;
 const split = title.lastIndexOf(' ');
 const story = workflow[locale];
+const read = ru ? 'Смотреть комикс' : 'Read the comic';
+const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 ---
 
 <section id="how-i-work" aria-labelledby="work-title">
 	<div class="workflow-head">
-		<h2 id="work-title">{title.slice(0, split)} <span>{title.slice(split + 1)}</span></h2>
+		<div class="intro">
+			<h2 id="work-title">{title.slice(0, split)} <span>{title.slice(split + 1)}</span></h2>
+			<p>{ru
+				? 'Разбираю сбой в сети из 12 кофеен, ставлю задачи четырём ИИ‑агентам и сам проверяю результат.'
+				: 'I trace a bug affecting 12 cafés, split the work between four AI agents and check the result myself.'}</p>
+			<div class="work-actions">
+				<button type="button" class="action action-primary" aria-controls="comic-reader" aria-expanded="false" hidden>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+					<span>{read}</span><span>{fold}</span>
+				</button>
+				<a class="action action-secondary" href="#cabinet" aria-controls="cabinet" aria-haspopup="dialog">
+					{ru ? 'Открыть кабинет' : 'Try the portal'}
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M6 5h13v13"/></svg>
+				</a>
+			</div>
+		</div>
+		<div class="cover" aria-hidden="true">
+			<div class="duo">
+				<div class="igor"><img src="/scenes/comic/igor.webp" width="1536" height="1024" loading="lazy" alt="" aria-hidden="true" draggable="false" /></div>
+				<div class="lena"><img src="/scenes/comic/client.webp" width="1774" height="887" loading="lazy" alt="" aria-hidden="true" draggable="false" /></div>
+			</div>
+			<span class="callout">{ru ? 'Игорь, чеки пропали!' : 'Igor, the receipts are gone!'}</span>
+		</div>
+	</div>
+	<details class="reader" id="comic-reader">
+		<summary data-loading={ru ? 'Загрузка…' : 'Loading…'}>
+			<span>{read}</span>
+			<span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"/></svg>{fold}</span>
+		</summary>
 		<div class="playback" hidden>
 			<button class="replay" type="button" aria-label={ru ? 'Повторить комикс' : 'Replay comic'}>
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.25 8.25 0 1 1 1.8 7.6M4 4v6h6" /></svg>
@@ -23,65 +53,65 @@ const story = workflow[locale];
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/><path d="M6 4v16l13-8Z"/></svg>
 			</button>
 		</div>
-	</div>
-	<div class="comic">
-		{route.map(step => {
-			const [speaker, line] = story.scene[step];
-			const brief = story.briefs[step];
-			return (
-				<article class="example" data-step={step} id={stepId(step)} aria-labelledby={`line-${step}`}>
-					<div class="panel">
-						<canvas aria-hidden="true" hidden></canvas>
-						{(step === 'request' || step === 'delivered') && <span class="time">{step === 'request' ? '23:48' : '18:00'}</span>}
-						<h3 id={`line-${step}`} class:list={['speech', {
-							caption: ['assign', 'connector', 'archive', 'tests', 'review', 'fix', 'recheck', 'finish', 'pilot'].includes(step),
-						}]}>
-							<span class="speaker">{speaker}</span>
-							<span class="line" aria-live={step === 'accept' ? 'polite' : undefined}
-								data-verified={step === 'accept' ? story.verified : undefined}>{line}</span>
-						</h3>
-						{brief && <details class="brief">
-							<summary aria-label={`${speaker}. ${ru ? 'Задание от Игоря' : 'Assignment from Igor'}`}>
-								<span class="expand" aria-hidden="true"></span>
-							</summary>
-							<p><span class="speaker">{story.scene.build[0]}</span>{brief}</p>
-						</details>}
-						{step === 'accept' && <div class="orders" role="group" aria-label={ru ? 'Проверить чеки покупателя' : 'Check the customer’s receipts'}>
-							{story.orders.map((name, i) => (
-								<button type="button" aria-label={name} aria-pressed="false" data-result={story.results[i]}
-									data-receipt={i ? 'receipt-79' : 'receipt-42'}>
-									<span class="order-label">{name}</span>
-									<span class="order-number">{name.slice(name.indexOf(ru ? '№' : '#'))}</span>
-								</button>
-							))}
-						</div>}
-					</div>
-					{step === 'delivered' && (
-						<div class="finale">
-							<div class="spotlight">
-								<a class="handoff" href="#cabinet" aria-haspopup="dialog" aria-controls="cabinet">
-									<span class="screen">
-										<span class="handoff-brand"><CoffeeCup cup="logo"/>{ru ? 'Комета' : 'Kometa'}</span>
-										<span class="ready">{ru ? 'Готово!' : 'Live!'}</span>
-										<span class="enter">
-											{ru ? 'Открыть кабинет' : 'Try the portal'}
-											<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-										</span>
-									</span>
-									<span class="your-turn" aria-hidden="true">
-										{ru ? 'Твой ход!' : 'Your turn!'}
-										<svg viewBox="0 0 140 70">
-											<path d="M124 9C108 52 41 59 13 29L44 25 12 29 25 56"/>
-										</svg>
-									</span>
-								</a>
-							</div>
+		<div class="comic">
+			{route.map(step => {
+				const [speaker, line] = story.scene[step];
+				const brief = story.briefs[step];
+				return (
+					<article class="example" data-step={step} id={stepId(step)} aria-labelledby={`line-${step}`}>
+						<div class="panel">
+							<canvas aria-hidden="true" hidden></canvas>
+							{(step === 'request' || step === 'delivered') && <span class="time">{step === 'request' ? '23:48' : '18:00'}</span>}
+							<h3 id={`line-${step}`} class:list={['speech', {
+								caption: ['assign', 'connector', 'archive', 'tests', 'review', 'fix', 'recheck', 'finish', 'pilot'].includes(step),
+							}]}>
+								<span class="speaker">{speaker}</span>
+								<span class="line" aria-live={step === 'accept' ? 'polite' : undefined}
+									data-verified={step === 'accept' ? story.verified : undefined}>{line}</span>
+							</h3>
+							{brief && <details class="brief">
+								<summary aria-label={`${speaker}. ${ru ? 'Задание от Игоря' : 'Assignment from Igor'}`}>
+									<span class="expand" aria-hidden="true"></span>
+								</summary>
+								<p><span class="speaker">{story.scene.build[0]}</span>{brief}</p>
+							</details>}
+							{step === 'accept' && <div class="orders" role="group" aria-label={ru ? 'Проверить чеки покупателя' : 'Check the customer’s receipts'}>
+								{story.orders.map((name, i) => (
+									<button type="button" aria-label={name} aria-pressed="false" data-result={story.results[i]}
+										data-receipt={i ? 'receipt-79' : 'receipt-42'}>
+										<span class="order-label">{name}</span>
+										<span class="order-number">{name.slice(name.indexOf(ru ? '№' : '#'))}</span>
+									</button>
+								))}
+							</div>}
 						</div>
-					)}
-				</article>
-			);
-		})}
-	</div>
+						{step === 'delivered' && (
+							<div class="finale">
+								<div class="spotlight">
+									<a class="handoff" href="#cabinet" aria-haspopup="dialog" aria-controls="cabinet">
+										<span class="screen">
+											<span class="handoff-brand"><CoffeeCup cup="logo"/>{ru ? 'Комета' : 'Kometa'}</span>
+											<span class="ready">{ru ? 'Готово!' : 'Live!'}</span>
+											<span class="enter">
+												{ru ? 'Открыть кабинет' : 'Try the portal'}
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+											</span>
+										</span>
+										<span class="your-turn" aria-hidden="true">
+											{ru ? 'Твой ход!' : 'Your turn!'}
+											<svg viewBox="0 0 140 70">
+												<path d="M124 9C108 52 41 59 13 29L44 25 12 29 25 56"/>
+											</svg>
+										</span>
+									</a>
+								</div>
+							</div>
+						)}
+					</article>
+				);
+			})}
+		</div>
+	</details>
 	<WorkExample locale={locale} />
 </section>
 
@@ -92,13 +122,65 @@ const story = workflow[locale];
 
 <style>
 	#how-i-work { margin: var(--section) auto 0; max-width: 90rem; isolation: isolate; padding-top: .65rem; container-type: inline-size; }
-	.workflow-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: clamp(1.25rem, 2.2vw, 2.5rem); }
-	#work-title { font-weight: 900; font-size: min(6.6vw, 7.5rem, 10.5svh); line-height: 1.04; letter-spacing: -.05em; text-transform: uppercase; transform: scaleX(.79); transform-origin: left center; margin-left: -.04em; white-space: nowrap; }
+	.workflow-head { display: grid; grid-template-columns: 49% 47%; align-items: center; gap: 4%; }
+	#work-title { width: max-content; font-weight: 900; font-size: 7.05cqw; line-height: 1.04; letter-spacing: -.05em; text-transform: uppercase; transform: scaleX(.79); transform-origin: left center; margin-left: -.04em; white-space: nowrap; }
 	#work-title span { background: linear-gradient(172deg, #fffacd 7%, #ffb25d 43%, #ff551d 79%, #982506); background-clip: text; color: transparent; }
-	.playback:not([hidden]) { display: flex; gap: .6rem; }
-	button { cursor: pointer; font: inherit; color: inherit; display: inline-flex; justify-content: center; align-items: center; padding: 0; border: 0; }
+	.intro p { margin-block: 1.3rem 2rem; max-width: 24em; font-size: clamp(1.05rem, 1.85cqw, 1.55rem); line-height: 1.42; color: #d3ced8; text-wrap: pretty; }
+	.work-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+	.work-actions .action { font-family: inherit; gap: .65em; cursor: pointer; }
+	.work-actions [hidden], .work-actions [aria-expanded=false] span:last-child, .work-actions [aria-expanded=true] span:first-of-type { display: none; }
+	.work-actions svg { width: 1.25em; height: 1.25em; }
+	.work-actions .action-primary:is(:hover, :focus-visible) svg { transform: rotate(-10deg) scale(1.14); }
+
+	.cover { position: relative; aspect-ratio: 1.74; transform: rotate(-3deg); user-select: none; pointer-events: none; }
+	.duo, .duo::before, .duo::after { position: absolute; inset: 0; clip-path: polygon(8% 7%, 100% 0, 94% 95%, 0 100%); background: #ffedcd; }
+	.duo::before, .duo::after {
+		content: ''; inset: 1.5% .85%;
+		clip-path: polygon(8% 7%, 53% 3.5%, 42% 97.7%, 0 100%);
+		background:
+			radial-gradient(#1314335c 19%, transparent 22%) 0 0 / .38cqw .38cqw,
+			repeating-conic-gradient(from 25deg at 24% 58%, transparent 0 4deg, #100e3259 5deg 7deg, transparent 7.4deg 12deg),
+			radial-gradient(ellipse at 29% 56%, #59caff, #242553 59%);
+	}
+	.duo::after {
+		clip-path: polygon(54% 3.5%, 100% 0, 94% 95%, 43% 97.7%);
+		background:
+			radial-gradient(#9b230e80 19%, transparent 22%) 0 0 / .38cqw .38cqw,
+			repeating-conic-gradient(from 12deg at 73% 50%, transparent 0 6deg, #fff19e66 6.5deg 8deg, transparent 9deg 13deg),
+			radial-gradient(ellipse at 70% 54%, #ffdc64 13%, #f23a16 58%);
+	}
+	.igor, .lena { position: absolute; z-index: 1; overflow: hidden; aspect-ratio: 1; }
+	.igor { top: 10%; left: -3%; width: 60%; }
+	.lena { top: 5%; right: -3%; width: 56%; }
+	.duo img { display: block; height: auto; max-width: none; }
+	.igor img { width: 300%; translate: -66.6667% 0; }
+	.lena img { width: 200%; }
+	.callout {
+		position: absolute; left: 47%; bottom: -3%; width: 46%; padding: .68em .7em;
+		transform: translateX(-50%) rotate(6deg); background: #fff9ec; color: #0c0b10;
+		border: .15em solid; border-radius: 50%; box-shadow: .11em .16em #090810;
+		font-size: 2.12cqw; font-weight: 900; line-height: 1; letter-spacing: -.04em; text-align: center; text-wrap: balance;
+	}
+	.callout::before { content: ''; position: absolute; top: -25%; right: 12%; width: 20%; height: 38%; background: inherit; clip-path: polygon(0 100%, 100% 0, 62% 100%); }
+	@media (prefers-reduced-motion: no-preference) {
+		.cover, .callout { transition: transform .36s cubic-bezier(.24,1.35,.42,1); }
+		.workflow-head:has(.action-primary:is(:hover, :focus-visible)) .cover { transform: rotate(-1deg) scale(1.025); }
+		.workflow-head:has(.action-primary:is(:hover, :focus-visible)) .callout { transform: translateX(-50%) rotate(2deg) scale(1.1); }
+	}
+	.reader { --bar: 4rem; }
+	.reader[open] { margin-top: 2rem; }
+	.reader > summary { min-height: var(--bar); width: fit-content; font-weight: 650; }
+	.reader[open] > summary, .playback { position: sticky; top: 4.25rem; z-index: 2; background: var(--paper); }
+	.reader[open] > summary { width: 100%; }
+	.reader:has([aria-busy]) > summary::after { content: attr(data-loading); margin-left: auto; font-size: .9rem; color: var(--muted); }
+	.reader > summary span { display: flex; align-items: center; gap: .5em; }
+	.reader[open] > summary span:first-child, .reader:not([open]) > summary span:last-child,
+	#how-i-work:has(.action-primary:not([hidden])) .reader:not([open]) > summary { display: none; }
+	.reader .example { scroll-margin-top: calc(4.5rem + var(--bar)); }
+	.playback:not([hidden]) { display: flex; align-items: center; gap: .6rem; width: fit-content; height: var(--bar); margin: calc(-1 * var(--bar)) 0 0 auto; }
+	button:not(.action) { cursor: pointer; font: inherit; color: inherit; display: inline-flex; justify-content: center; align-items: center; padding: 0; border: 0; }
 	svg { width: 1.38rem; height: 1.38rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-	.playback button { border: 1px solid #fff6; border-radius: 50%; width: clamp(2.8rem, 4.1cqw, 3.8rem); aspect-ratio: 1; background: var(--paper); }
+	.playback button { border: 1px solid #fff6; border-radius: 50%; width: 2.8rem; aspect-ratio: 1; background: var(--paper); }
 	.pause svg { stroke-width: 3; }
 	.pause:not([data-paused]) path:last-child, .pause[data-paused] path:first-child { display: none; }
 
@@ -368,11 +450,20 @@ const story = workflow[locale];
 		}
 		@keyframes ink { from { opacity: 0; scale: .76; } }
 	}
+	@container (max-width: 950px) {
+		.workflow-head { grid-template-columns: 54% 43%; gap: 3%; }
+		.work-actions .action { font-size: .9rem; height: 3rem; padding-inline: 1rem; }
+	}
 	@container (max-width: 750px) {
-		#work-title { font-size: min(8.9cqw, 3.3rem); }
+		.workflow-head { grid-template-columns: 100%; gap: 1.75rem; }
+		.cover { grid-row: 1; width: min(100%, 26rem); justify-self: center; }
+		.callout { font-size: min(4.65cqw, 1.28rem); }
+		#work-title { font-size: min(14cqw, 4.5rem); }
+		.intro p { margin-block: 1rem 1.5rem; }
+		.work-actions { gap: .55rem; }
+		.work-actions .action { padding-inline: .8rem; font-size: clamp(.8rem, 3.8cqw, .97rem); gap: .45em; }
 		.playback:not([hidden]) { gap: .22rem; }
 		.playback button { width: 2.75rem; }
-		.workflow-head { gap: 0; }
 		.comic[data-painted] { --cut: 0px; }
 		[data-painted] .example[data-step] { grid-column: 1 / -1; height: 64cqw; }
 		[data-painted] .example:is([data-step="connector"],[data-step="archive"],[data-step="tests"]) { height: 50cqw; }
@@ -400,6 +491,10 @@ const story = workflow[locale];
 		.orders button { width: 4.6em; padding: 0; font-size: .88em; }
 		.order-number { display: inline; }
 		.order-label { display: none; }
+	}
+	@container (max-width: 332px) {
+		.work-actions svg { display: none; }
+		.work-actions .action { flex: auto; padding-inline: .5rem; }
 	}
 	@media (forced-colors: active), print {
 		#work-title span { color: inherit; background: none; }

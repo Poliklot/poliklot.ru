@@ -1,11 +1,12 @@
-// The tablet in the last panel is both the launch point and the return address.
+// The portal returns to whichever invitation the reader used.
 export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryList) {
+	const shortcut = document.querySelector<HTMLAnchorElement>('.work-actions a[href="#cabinet"]')!;
 	const tablet = document.querySelector<HTMLAnchorElement>('.handoff')!;
 	const close = dialog.querySelector<HTMLAnchorElement>('.close')!;
-	const panel = tablet.closest('article')!;
 	const finale = tablet.closest<HTMLElement>('.finale')!;
 	const surface = dialog.querySelector<HTMLElement>('.surface')!;
 	const restoration = history.scrollRestoration;
+	let launcher = shortcut;
 	let flight: Animation | undefined;
 	let pressedBackdrop = false;
 
@@ -37,7 +38,7 @@ export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryLis
 		flight?.cancel();
 		delete dialog.dataset.opening;
 		dialog.toggleAttribute('data-closing', !entering);
-		const start = tablet.getBoundingClientRect();
+		const start = launcher.getBoundingClientRect();
 		const end = dialog.getBoundingClientRect();
 		function finish() {
 			delete dialog.dataset.opening;
@@ -45,7 +46,7 @@ export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryLis
 				dialog.close();
 				delete dialog.dataset.closing;
 				history.scrollRestoration = restoration;
-				tablet.focus({preventScroll: true});
+				launcher.focus({preventScroll: true});
 			}
 		}
 
@@ -53,7 +54,7 @@ export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryLis
 
 		const x = start.left + start.width / 2 - end.left - end.width / 2;
 		const y = start.top + start.height / 2 - end.top - end.height / 2;
-		const folded = `translate(${x}px, ${y}px) rotate(-5deg) scale(${start.width / end.width}, ${start.height / end.height})`;
+		const folded = `translate(${x}px, ${y}px) rotate(${launcher === tablet ? -5 : 0}deg) scale(${start.width / end.width}, ${start.height / end.height})`;
 		if (entering) dialog.dataset.opening = '';
 		flight = dialog.animate(
 			[{transform: interrupted ?? (entering ? folded : 'none')}, {transform: entering ? 'none' : folded}],
@@ -64,7 +65,8 @@ export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryLis
 		flight.onfinish = finish;
 	}
 
-	function open() {
+	function open(from: HTMLAnchorElement) {
+		launcher = from;
 		if (!dialog.open) {
 			dialog.showModal();
 			surface.scrollTop = 0;
@@ -78,7 +80,7 @@ export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryLis
 	function dismiss() {
 		if (dialog.hasAttribute('data-closing')) return;
 		dialog.dataset.closing = '';
-		if (history.state?.fromComic) {
+		if (history.state?.cabinetSource) {
 			history.back();
 		} else {
 			history.replaceState(history.state, '', close.hash);
@@ -86,14 +88,16 @@ export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryLis
 		}
 	}
 
-	tablet.addEventListener('click', (event) => {
-		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-		event.preventDefault();
-		// WebKit otherwise scrolls to the old fragment during the return flight.
-		history.scrollRestoration = 'manual';
-		history.pushState({fromComic: true}, '', tablet.hash);
-		open();
-	});
+	for (const link of [shortcut, tablet]) {
+		link.addEventListener('click', (event) => {
+			if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
+			// WebKit otherwise scrolls to the old fragment during the return flight.
+			history.scrollRestoration = 'manual';
+			history.pushState({cabinetSource: link === tablet ? 'panel' : 'cover'}, '', link.hash);
+			open(link);
+		});
+	}
 	close.addEventListener('click', (event) => {
 		event.preventDefault();
 		dismiss();
@@ -116,8 +120,9 @@ export function connectCabinet(dialog: HTMLDialogElement, reduced: MediaQueryLis
 
 	function navigate() {
 		if (location.hash === tablet.hash) {
-			panel.scrollIntoView({block: 'center', behavior: 'instant'});
-			open();
+			const link = history.state?.cabinetSource === 'panel' && tablet.getClientRects().length ? tablet : shortcut;
+			link.scrollIntoView({block: 'center', behavior: 'instant'});
+			open(link);
 		} else if (dialog.open) {
 			transition(false);
 		}
