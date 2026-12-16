@@ -25,5 +25,3 @@ mat2 rotation(float angle) {
 	float c = cos(angle), s = sin(angle);
 	return mat2(c, s, -s, c);
 }
-
-uniform vec3 swarm;

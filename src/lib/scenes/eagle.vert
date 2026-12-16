@@ -7,7 +7,7 @@ void main() {
 	int cell = gl_VertexID / 6;
 	vec2 grid = vec2(cell % 70, cell / 70);
 	uv = vec2(196., -196.) + (grid + vec2(corner % 2, corner / 2)) * 24.;
-	vec3 pos = fly(uv, 0.);
+	vec3 pos = fly(uv);
 	gl_Position = project(pos.xy);
 	light = pos.z / 460.;
 }

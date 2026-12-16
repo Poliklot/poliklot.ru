@@ -1,6 +1,11 @@
+// Jaw opening, sustained pressure and the flash on arrival.
+uniform vec3 swarm;
+const vec2 hinge = vec2(742.,302.);
+const vec2 throat = vec2(714.,321.);
+
 // Body, shoulders and two articulated wings share a flight space. Span runs
 // into the screen for the far wing and towards the viewer for the near one.
-vec3 fly(vec2 point, float depth) {
+vec3 fly(vec2 point) {
 	float phase = time * 1.57 + .21 * sin(time * .92);
 	vec2 joint = point.x < 883. ? vec2(825., 246.) : vec2(970., 312.);
 	float side = point.x < 883. ? -1. : 1.;
@@ -8,6 +13,8 @@ vec3 fly(vec2 point, float depth) {
 	float span = local.x * side;
 	float upper = side < 0. ? 222. + span * .32 : 323. + span * .51;
 	float wing = 1. - smoothstep(upper - 67., upper + 70., point.y);
+	// The skull and both halves of the bill move as a single joint.
+	wing *= smoothstep(105., 164., length(point - hinge));
 	float stroke = phase - clamp(local.y * .0014, -.1, .32);
 	float shoulder = (.154 * sin(stroke) - .073) * wing;
 	float wrist = .19 * sin(stroke - 1.26) * wing;
@@ -20,7 +27,7 @@ vec3 fly(vec2 point, float depth) {
 	bone = mix(bone, elbow + rotation(wrist) * (bone - elbow), smoothstep(246., 431., rest.x));
 	bone = rotation(shoulder * smoothstep(0., 155., span)) * bone;
 	vec2 travel = bone - rest;
-	vec3 pos = vec3(point, depth);
+	vec3 pos = vec3(point, 0.);
 	pos += vec3(travel.x * side * .813, travel.y, (bone.x * .58) * side * wing);
 	// The body rides the upstroke. The spread tail steadies the pitch.
 	float tail = smoothstep(385., 670., point.y) * smoothstep(900., 1220., point.x);

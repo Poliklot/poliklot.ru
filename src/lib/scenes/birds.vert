@@ -1,70 +1,45 @@
-out vec4 plume;
+out vec2 local;
+flat out vec4 farWing;
+flat out vec4 nearWing;
+flat out vec3 glow;
+flat out vec3 hue;
 
-// Two hinged triangles per wing: shoulder, wrist, pointed primary, tail.
-const int order[6] = int[](0, 1, 3, 3, 1, 2);
+// Orthographic projection of a hinged wing. Roll exposes the underside
+// of one wing while foreshortening the other as the bird banks.
+vec2 bone(float side, float pitch, float bank) {
+	vec2 span = rotation(bank) * vec2(side * cos(pitch), sin(pitch));
+	return vec2(-.37 * span.y, span.x);
+}
+
+vec4 wing(float side, float beat, float bank, float effort) {
+	float arm = .24 + .86 * sin(beat) * effort;
+	float wrist = .06 + 1.05 * sin(beat - 1.05) * effort;
+	vec2 joint = vec2(.18, 0.) + .52 * bone(side, arm, bank);
+	vec2 tip = joint + vec2(-.62 + .15 * sin(beat - .8) * effort, 0.) + .67 * bone(side, wrist, bank);
+	return vec4(joint, tip);
+}
+
 void main() {
-	bool agent = gl_VertexID < 72 * 30;
-	int vertex = agent ? gl_VertexID % 30 : gl_VertexID % 12;
-	float id = float(agent ? gl_VertexID / 30 : 72 + (gl_VertexID - 72 * 30) / 12);
-	vec3 seed = fract(vec3(id) * vec3(.1031, .1030, .0973));
-	seed += dot(seed, seed.yzx + 33.33);
-	seed = fract((seed.xxy + seed.yxx) * seed.zyx);
-	vec2 uv = vec2(226., -168.) + seed.xy * vec2(1550., 812.);
-	if (agent) uv = vec2(772. + seed.x * 666., 55. + seed.y * 249.);
-	float span = smoothstep(.18, .99, seed.z);
-	float flight = id * 1.37 + time * (.79 + span * .72);
-	vec2 stream = vec2(-cos(flight), sin(flight * 1.36 + seed.x * 17.));
-	uv += stream * (4. + 25. * span);
-	float face = smoothstep(61., 124., length(uv - vec2(716., 291.)));
-	vec3 ink = paint(vec2(1731. - abs(1731. - uv.x), abs(uv.y)), 1.4);
-	float opacity = plumage(uv) * face * smoothstep(.036, .2, ink.r);
-	float recall = agent ? smoothstep(seed.z * .26, .8 + seed.z * .2, swarm.z) : 0.;
-	if (opacity + recall < .01) {
+	float t = progress[gl_InstanceID];
+	vec3 seed = variety();
+	if (t <= 0. || t >= 1.) {
 		gl_Position = vec4(2.,2.,0.,1.);
 		return;
 	}
-	vec3 pos = fly(uv, 38. + 104. * span);
-	vec3 target = vec3(0.);
-	vec2 direction = vec2(cos(.58 + .56 * stream.x), sin(.58 + .56 * stream.x));
-	if (agent) {
-		target = orbit(id, time);
-		pos.xy = mix(pos.xy, target.xy, recall);
-		vec2 trail = target.xy - pos.xy;
-		pos.xy += vec2(-trail.y, trail.x) * (.44 * recall);
-		direction = mix(direction, normalize(orbit(id, time + .025).xy - target.xy), recall);
-	}
-	float side = vertex < (agent ? 15 : 6) ? -1. : 1.;
-	float beat = time * (5.2 + 2.3 * seed.z) + id * 8.19;
-	float elbow = .78 * sin(beat);
-	float outer = elbow + .74 * sin(beat - 1.18);
-	vec2 wing = .51 * vec2(cos(elbow), sin(elbow));
-	vec2 tip = wing + .66 * vec2(cos(outer), sin(outer));
-	int part = vertex % (agent ? 15 : 6);
-	int corner = order[part % 6];
-	vec3 v = vec3(0.);
-	if (corner == 0) v.x = -.13;
-	if (corner == 1) v = vec3(-.25, wing.y, wing.x * side);
-	if (corner == 2) v = vec3(.24, tip.y, tip.x * side);
-	if (corner == 3) v = vec3(.18, .24 * wing.y, .18 * side);
-	if (agent) {
-		// Narrow swept primaries, breast and a forked tail on the near birds.
-		if (corner == 1) v.x = .25;
-		if (corner == 2) v.x = -.49;
-		if (corner == 3) v = vec3(.13, 0., 0.);
-		if (part >= 6) {
-			vec2 profile[9] = vec2[](vec2(.62,0.), vec2(.15,.12), vec2(-.49,0.),
-				vec2(-.18,0.), vec2(-.42,0.), vec2(-.72,.24),
-				vec2(-.25,0.), vec2(.2,.37), vec2(-.36,.62));
-			vec2 node = profile[part - 6];
-			v = vec3(node.x, node.y * wing.y, node.y * side);
-		}
-	}
-	vec2 silhouette = rotation(atan(direction.y,direction.x)) * vec2(v.x + .29 * v.y, .49 * v.y + .95 * v.z);
-	gl_Position = project(pos.xy + silhouette * mix(2.8 + 7.8 * span, 11. + 5. * target.z + 4. * span, recall));
-	float flash = .5 + .5 * sin(flight * 2.3);
-	vec3 tint = mix(ink * .9, vec3(1.,.36,.8) + ink * .92, flash);
-	plume = vec4(tint, 1.) * opacity * (.31 + .57 * flash) * (1. - .82 * swarm.z);
-	vec3 hot = mix(vec3(.88,.16,1.), vec3(1.,.89,.74), flash * .7 + .24 * target.z);
-	if (corner == 2) hot = vec3(1.,.93,.84);
-	plume = mix(plume, vec4(hot,1.), recall);
+	vec2 center = course(seed, t);
+	vec2 direction = course(seed, t + .005) - course(seed, t - .005);
+	float yaw = atan(direction.y, direction.x);
+	float depth = sin(3.141593 * t);
+	float scale = 6. + (15. + seed.z * seed.z * 47.) * pow(depth, .82) * (1. - .56 * smoothstep(.5,.8,t));
+	hue = plumageColor();
+	float beat = time * (6.2 - seed.z * 2.5) + t * 9. + seed.x * 6.28;
+	float effort = 1. - .74 * smoothstep(.44, .98, depth * cos(beat * .39));
+	float bank = (seed.x < .47 ? -1. : 1.) * (.87 + .53 * sin(5.5 * t + seed.x * 2.4));
+	farWing = wing(-1., beat, bank, effort);
+	nearWing = wing(1., beat, bank, effort);
+	glow = vec3(seed.z, smoothstep(0., .028, t) * (1. - smoothstep(.972, 1., t)), scale);
+	const int quad[6] = int[](0, 1, 2, 2, 1, 3);
+	int corner = quad[gl_VertexID];
+	local = vec2(corner % 2, corner / 2) * 3. - 1.5;
+	gl_Position = project(center + rotation(yaw) * (local * scale));
 }

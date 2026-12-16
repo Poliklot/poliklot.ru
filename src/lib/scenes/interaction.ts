@@ -1,12 +1,107 @@
-// Distances are in the 1732 × 908 painting, independent of its CSS crop.
-export function onEagle(x: number, y: number) {
-	const head = ((x - 846) / 202) ** 2 + ((y - 298) / 82) ** 2 < 1;
-	const tail = x > 900 && x < 1450 && Math.abs(y - 315 - .52 * (x - 900)) < 100;
-	const wing = x > 285 && x < 1680 && y > 0 && y < 338 - Math.abs(x - 895) * .27
-		&& y > 225 - Math.abs(x - 902) * .56;
-	return head || tail || wing;
+// Fire advances on a separate clock so a press never speeds up the cloak.
+export class Iris {
+	x = 0;
+	y = 0;
+	lock = 0;
+	fire = 0;
+	pulse = 1;
+	held = false;
+
+	press() {
+		this.held = true;
+		this.pulse = 0;
+	}
+
+	step(dt: number, x: number, y: number) {
+		const follow = 1 - Math.exp(-dt * 11);
+		this.x += (Math.tanh((x - 1022) / 315) - this.x) * follow;
+		this.y += (Math.tanh((y - 335) / 237) - this.y) * follow;
+		this.pulse = Math.min(1, this.pulse + dt / .74);
+		if (this.held && this.pulse === 1) this.pulse = 0;
+		// A quick tap still gives one contraction and one outgoing wave.
+		const tight = this.held || this.pulse < .24;
+		this.lock += (Number(tight) - this.lock) * (1 - Math.exp(-dt * (tight ? 19 : 6)));
+		this.fire += dt * (1 + 5.5 * this.lock);
+	}
+
+	get shake() {
+		return (10 * Math.exp(-this.pulse * 6) + 1.4 * this.lock) * (1 - this.pulse);
+	}
 }
 
+// 24 birds at full strength, plus room for their fading trails.
+export const flockSize = 32;
+export class Flock {
+	readonly progress = new Float32Array(flockSize).fill(-1);
+	readonly origins = new Float32Array(flockSize * 2);
+	held = false;
+	jaw = 0;
+	power = 0;
+	flash = 0;
+	private slot = 0;
+	private next = 0;
+
+	reset() {
+		this.progress.fill(-1);
+		this.held = false;
+		this.slot = this.next = this.jaw = this.power = this.flash = 0;
+	}
+
+	private launch(t: number, x: number, y: number) {
+		this.origins[2 * this.slot] = x;
+		this.origins[2 * this.slot + 1] = y;
+		this.progress[this.slot] = t;
+		this.slot = (this.slot + 1) % flockSize;
+	}
+
+	press(x: number, y: number) {
+		this.held = true;
+		// Stagger the first three departures without starting mid-trajectory.
+		if (!this.progress.some(t => t > -1 && t < 1)) {
+			this.launch(0, x, y);
+			this.launch(-.055, x, y);
+			this.launch(-.11, x, y);
+			this.next = .2;
+		} else if (!this.progress.some(t => t >= 0 && t < .04)) {
+			this.launch(0, x, y);
+			this.next = 1 / (4 + 20 * this.power);
+		}
+	}
+
+	step(dt: number, x: number, y: number) {
+		if (this.held) this.power = Math.min(1, this.power + dt / 4);
+		// Advance everyone by the same distance. Increasing speed never
+		// skips a bird ahead of its neighbours or restarts its trajectory.
+		const travel = dt * (.61 + .83 * this.power);
+		this.flash *= Math.exp(-dt * 12);
+		let open = this.held;
+		for (let i = 0; i < flockSize; i++) {
+			const t = this.progress[i];
+			if (t === -1) continue;
+			// A queued bird still belongs to the pointer until it takes off.
+			if (t < 0 && this.held) {
+				this.origins[2 * i] = x;
+				this.origins[2 * i + 1] = y;
+			}
+			if (t < 1 && t + travel >= 1) this.flash = 1;
+			if (t + travel < 1) open = true;
+			this.progress[i] = t + travel < 1.24 ? t + travel : -1;
+		}
+		if (this.held) {
+			this.next -= travel;
+			while (this.next <= 0) {
+				this.launch(-this.next, x, y);
+				this.next += 1 / (4 + 20 * this.power);
+			}
+		} else if (!open) {
+			this.power = Math.max(0, this.power - dt * 3);
+		}
+		this.jaw += (Number(open) - this.jaw) * (1 - Math.exp(-dt * (open ? 31 : 15)));
+		if (!open && this.jaw < .001) this.jaw = 0;
+	}
+}
+
+// Distances are in the 1732 × 908 painting, independent of its CSS crop.
 export function towerTier(x: number, y: number) {
 	const side = Math.abs(x - 1132) / (x < 1132 ? 468 : 314);
 	if (side > 1.03 || y < 146 * side || y > 600 - 58 * side) return -1;

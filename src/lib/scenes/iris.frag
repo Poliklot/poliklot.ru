@@ -1,4 +1,5 @@
 uniform vec3 attention;
+uniform vec2 ignition;
 out vec4 color;
 
 vec3 fire(float heat) {
@@ -18,11 +19,10 @@ void main() {
 	mask *= 1. - smoothstep(654., 702., pixel.y);
 
 	float lock = attention.z;
-	float focus = sin(time * 1.27) * 4.7 + sin(time * 2.73) * 1.9;
 	vec2 gaze = attention.xy * vec2(127.,84.) + (1. - lock) * vec2(7. * sin(time * .78), 3. * sin(time * 1.31));
 	vec2 ray = pixel - vec2(1022., 335.) - gaze;
 	// The pupil contracts radially, keeping the same proportions throughout.
-	float pupil = (132. + focus) * mix(1., .32, lock);
+	float pupil = 132. * mix(1., .32, lock);
 	float radius = length(ray);
 	float altitude = radius - pupil;
 	vec2 dir = ray / max(radius, .1);
@@ -31,19 +31,23 @@ void main() {
 	// Follow outward convection in expanding cylindrical shells. A slower,
 	// deeper current splits the hot ridges into branches at successively
 	// smaller scales. No painted flame or fixed filament under this field.
-	float h = log(1. + max(altitude, 0.) * .013);
+	// An expanding pressure front pushes the moving filaments outwards.
+	float clock = ignition.x;
+	float distanceToFront = altitude - ignition.y * 620.;
+	float wave = exp(-abs(distanceToFront) * .026) * (1. - ignition.y);
+	float h = log(1. + max(altitude - 46. * wave, 0.) * .013);
 	const mat3 turn = mat3(.00, .80, .60, -.80, .36, -.48, -.60, -.48, .64);
-	vec3 gas = vec3(dir * 6.7, h * 2.45 - time * .53);
-	vec2 roll = noise3(turn * gas * .52 + vec3(0., time * .13, time * .15));
+	vec3 gas = vec3(dir * 6.7, h * 2.45 - clock * .53);
+	vec2 roll = noise3(turn * gas * .52 + vec3(0., clock * .13, clock * .15));
 	gas.xy += tangent * (roll.x * .78 + h * .29);
 	gas.z += roll.y * .27;
 	gas = turn * turn * gas;
 	vec2 plume = noise3(gas);
-	vec3 p = turn * gas * 2.1 + vec3(plume * .54, time * .38);
+	vec3 p = turn * gas * 2.1 + vec3(plume * .54, clock * .38);
 	vec2 curl = noise3(p);
 	p = turn * p * 2.13 + vec3(curl * .51, .4);
 	vec2 spray = noise3(p);
-	p = turn * p * 2.08 + vec3(spray * .46, time * .47);
+	p = turn * p * 2.08 + vec3(spray * .46, clock * .47);
 	vec2 spark = noise3(p);
 	vec2 grain = noise3(p * 2.17 + vec3(spark, 1.));
 	vec2 branches = plume + .48 * curl + .21 * spray + .11 * spark + .042 * grain;
@@ -56,6 +60,7 @@ void main() {
 	float rays = .5 + .5 * noise3(vec3(dir * 129., time)).x;
 	float below = max(dir.y, 0.);
 	float heat = .44 + below * .47 - h * .205 + roll.x * .11 + plume.y * .092;
+	heat += wave * (.19 + .56 * filaments) + lock * .045;
 	heat += filaments + .09 * exp(-rim * .026);
 	heat += (.46 + rays * .44) * exp(-rim / (.89 + 3. * rays * rays));
 	vec3 outside = fire(heat) + vec3(.016,.006,.008);

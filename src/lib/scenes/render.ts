@@ -9,11 +9,11 @@ import eagleVertex from './eagle.vert?raw';
 import eagle from './eagle.frag?raw';
 import birdsVertex from './birds.vert?raw';
 import birds from './birds.frag?raw';
-import orbit from './orbit.glsl?raw';
+import sortie from './sortie.glsl?raw';
 import sparksVertex from './sparks.vert?raw';
 import sparks from './sparks.frag?raw';
 import figure from './foreground.frag?raw';
-import type {Tower} from './interaction';
+import {flockSize, type Flock, type Iris, type Tower} from './interaction';
 
 export interface Motion {
 	time: number;
@@ -21,12 +21,8 @@ export interface Motion {
 	y: number;
 	nearX: number;
 	nearY: number;
-	eyeX: number;
-	eyeY: number;
-	lock: number;
-	birdX: number;
-	birdY: number;
-	flock: number;
+	iris: Iris;
+	flock: Flock;
 	tower: Tower;
 }
 
@@ -78,8 +74,11 @@ export function createStage(canvas: HTMLCanvasElement) {
 		const offset = gl.getUniformLocation(program, 'offset');
 		const repair = gl.getUniformLocation(program, 'repair');
 		const attention = gl.getUniformLocation(program, 'attention');
+		const ignition = gl.getUniformLocation(program, 'ignition');
 		const spin = gl.getUniformLocation(program, 'spin');
 		const swarm = gl.getUniformLocation(program, 'swarm');
+		const progress = gl.getUniformLocation(program, 'progress[0]');
+		const origins = gl.getUniformLocation(program, 'origins[0]');
 		return (m: Motion, pin: number[], fill = false) => {
 			gl.useProgram(program);
 			gl.uniform1f(clock, m.time);
@@ -89,21 +88,28 @@ export function createStage(canvas: HTMLCanvasElement) {
 				gl.uniform2f(offset, m.nearX, m.nearY);
 				gl.uniform1i(repair, Number(fill));
 			}
-			if (attention) gl.uniform3f(attention, m.eyeX, m.eyeY, m.lock);
+			if (attention) gl.uniform3f(attention, m.iris.x, m.iris.y, m.iris.lock);
+			if (ignition) gl.uniform2f(ignition, m.iris.fire, m.iris.pulse);
 			if (spin) gl.uniform4f(spin, m.tower.angle, m.tower.pull, m.tower.lift, m.tower.tier);
-			if (swarm) gl.uniform3f(swarm, m.birdX, m.birdY, m.flock);
+			if (swarm) gl.uniform3f(swarm, m.flock.jaw, m.flock.power, m.flock.flash);
+			if (progress) {
+				if (!m.flock.jaw) return;
+				gl.uniform1fv(progress, m.flock.progress);
+				gl.uniform2fv(origins, m.flock.origins);
+			}
 			gl.drawArraysInstanced(mode, 0, count, instances);
 		};
 	};
 
 	const foreground = layer(figure);
+	const path = flight + `uniform float progress[${flockSize}]; uniform vec2 origins[${flockSize}];\n` + sortie;
 	const passes = [
 		() => [layer(iris)],
 		() => [layer(sky), layer(city, cityVertex, 30, 5)],
 		() => [
 			layer(night), layer(flight + eagle, flight + eagleVertex, 70 * 36 * 6),
-			layer(birds, flight + orbit + birdsVertex, 72 * 30 + (2400 - 72) * 12),
-			layer(sparks, orbit + sparksVertex, 72 * 8, 1, gl.POINTS),
+			layer(sparks, path + sparksVertex, 80, flockSize, gl.POINTS),
+			layer(birds, path + birdsVertex, 6, flockSize),
 		],
 	];
 	const programs: ReturnType<typeof layer>[][] = [];

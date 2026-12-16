@@ -30,7 +30,12 @@ const images = ['eclipse', 'structure', 'flock'];
 					</p>
 				))}
 			</div>
-			<h1>{t.heroTitle[0]} <span>{t.heroTitle[1]}</span><canvas class="lettering" width="720" height="384" aria-hidden="true"></canvas></h1>
+			<h1 aria-label={t.heroTitle.join(' ')}>
+				{t.heroTitle.map(word => (
+					<span class="word" aria-hidden="true">{Array.from(word, letter => <span>{letter}</span>)}</span>
+				))}
+				<canvas class="lettering" width="720" height="384" aria-hidden="true"></canvas>
+			</h1>
 			<div class="hero-lead" aria-live="polite" aria-atomic="true">
 				{t.heroScenes.map(({lines}, index) => (
 					<p class:list={{active: !index}} aria-hidden={!!index}>{lines[0]} <span>{lines[1]}</span></p>
@@ -140,6 +145,8 @@ const images = ['eclipse', 'structure', 'flock'];
 	.hero[data-scene="1"] { touch-action: pan-y pinch-zoom; }
 	.hero[data-grab] { cursor: grab; }
 	.hero[data-grab="held"] { cursor: grabbing; user-select: none; }
+	.hero[data-press] { cursor: pointer; }
+	.hero[data-press="held"] { user-select: none; -webkit-touch-callout: none; }
 	.landscape, .art, .art::after { position: absolute; inset: 0; }
 	.landscape { z-index: -1; overflow: clip; }
 	/* Anchor each effect to its crop in the 1732 × 908 painting. */
@@ -212,12 +219,15 @@ const images = ['eclipse', 'structure', 'flock'];
 		line-height: .96;
 		letter-spacing: -.033em;
 		font-kerning: none;
+		text-rendering: geometricPrecision;
 		font-weight: 900;
 		text-transform: uppercase;
 		transform: scaleX(.705);
 		transform-origin: left center;
 	}
-	h1 span, .hero-lead span { display: block; }
+	.word { display: block; width: max-content; white-space: nowrap; cursor: default; }
+	.word > span { display: inline-block; }
+	.hero-lead span { display: block; }
 	/* Multiply the live material into the native glyphs. Screen removes
 	   the black between them, including the counters inside each letter. */
 	.lettering {

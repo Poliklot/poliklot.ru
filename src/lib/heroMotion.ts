@@ -1,6 +1,7 @@
 import {makeCloak, pins} from './cloak';
+import {elasticTitle} from './heroTitle';
 import {createStage, type Motion} from './scenes/render';
-import {onEagle, Tower, towerTier} from './scenes/interaction';
+import {Flock, Iris, Tower, towerTier} from './scenes/interaction';
 
 // The top of the corona, the glass facades and the wing. Each line uses
 // a different close-up of the live frame, in the coordinates of the painting.
@@ -16,7 +17,9 @@ export function animateHero(hero: HTMLElement) {
 	const fabric = cloth.getContext('2d');
 	const letters = hero.querySelector<HTMLCanvasElement>('.lettering')!.getContext('2d');
 	if (!fabric) return;
+	const title = elasticTitle(hero.querySelector('h1')!);
 	const images = hero.querySelectorAll<HTMLImageElement>('.plate img');
+	const landscape = hero.querySelector<HTMLElement>('.landscape')!;
 	const button = hero.querySelector<HTMLButtonElement>('.playback')!;
 	const pauseLabel = button.ariaLabel;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
@@ -26,12 +29,11 @@ export function animateHero(hero: HTMLElement) {
 	let scene = 0, frame = 0, last = 0;
 	let visible = false, paused = false;
 	const tower = new Tower();
-	const m: Motion = {time: 0, x: 0, y: 0, nearX: 0, nearY: 0, eyeX: 0, eyeY: 0, lock: 0, birdX: 0, birdY: 0, flock: 0, tower};
+	const m: Motion = {time: 0, x: 0, y: 0, nearX: 0, nearY: 0, iris: new Iris(), flock: new Flock(), tower};
 	let mouse: PointerEvent | undefined;
 	let linger = 0;
-	let drag: number | undefined;
+	let heldPointer: number | undefined;
 	let plate = images[0].parentElement!;
-	let hovering = false;
 	fabric.translate(-768, -512);
 
 	function shadeTitle(source: HTMLCanvasElement | HTMLImageElement) {
@@ -59,24 +61,21 @@ export function animateHero(hero: HTMLElement) {
 		m.y += (y - m.y) * ease;
 		// The camera tracks a point between the cliff and the distant scene.
 		// The near layer travels further, the sky lags the page while scrolling.
-		const farX = 16 * m.x, farY = 12 * m.y + 56 * scroll;
+		let farX = 16 * m.x, farY = 12 * m.y + 56 * scroll;
 		m.nearX = -54 * m.x;
 		m.nearY = -36 * m.y - 88 * scroll;
 		const rect = plate.getBoundingClientRect();
-		const u = active ? (active.clientX - rect.left) * 1732 / rect.width : 1022;
-		const v = active ? (active.clientY - rect.top) * 908 / rect.height : 335;
-		const tracking = 1 - Math.exp(-step * 2.45);
-		m.eyeX += (Math.tanh((u - 1022) / 315) - m.eyeX) * tracking;
-		m.eyeY += (Math.tanh((v - 335) / 237) - m.eyeY) * tracking;
-		m.lock += ((active ? 1 : 0) - m.lock) * (1 - Math.exp(-step * 1.65));
-		if (scene === 1) tower.step(step);
-		const gather = scene === 2 && active && hovering && onEagle(u, v);
-		if (gather) {
-			const follow = m.flock < .01 ? 1 : 1 - Math.exp(-step * 18);
-			m.birdX += (u - m.birdX) * follow;
-			m.birdY += (v - m.birdY) * follow;
+		const pointer = heldPointer === undefined ? active : mouse;
+		const u = pointer ? (pointer.clientX - rect.left) * 1732 / rect.width : 1022;
+		const v = pointer ? (pointer.clientY - rect.top) * 908 / rect.height : 335;
+		if (scene === 0) {
+			m.iris.step(step, u, v);
+			const kick = m.iris.shake;
+			farX += kick * (Math.sin(73 * m.time) + .35 * Math.cos(117 * m.time));
+			farY += kick * .77 * Math.sin(92 * m.time);
 		}
-		m.flock += ((gather ? 1 : 0) - m.flock) * (1 - Math.exp(-step * 4.1));
+		if (scene === 1) tower.step(step);
+		if (scene === 2) m.flock.step(step, u, v);
 		plate.style.translate = (farX / 17.32 - 59) + '% ' + (farY / 9.08 - 37.5) + '%';
 		cloth.style.translate = m.nearX / 2.56 + '% ' + m.nearY / 1.92 + '%';
 	}
@@ -85,6 +84,7 @@ export function animateHero(hero: HTMLElement) {
 		const step = last ? Math.min(64, now - last) / 1000 : 0;
 		last = now;
 		m.time += step;
+		title.step(step);
 		if (render) {
 			aim(step);
 			render(m);
@@ -98,13 +98,16 @@ export function animateHero(hero: HTMLElement) {
 	function sync() {
 		cancelAnimationFrame(frame);
 		last = 0;
+		if (document.hidden || !visible) release();
 		button.hidden = cloth.hidden = reduced.matches;
 		canvas.hidden = reduced.matches || !render;
 		if (reduced.matches || !render) {
 			plate.style.translate = cloth.style.translate = '';
 			release();
 			delete hero.dataset.grab;
+			delete hero.dataset.press;
 		}
+		if (reduced.matches || paused || !visible || document.hidden) title.reset();
 		const image = images[scene];
 		if (!image.complete || !image.naturalWidth) {
 			letters?.clearRect(0, 0, letters.canvas.width, letters.canvas.height);
@@ -127,7 +130,9 @@ export function animateHero(hero: HTMLElement) {
 		plate.style.translate = '';
 		plate = images[index].parentElement!;
 		scene = index;
-		m.flock = 0;
+		title.reset();
+		m.iris = new Iris();
+		m.flock.reset();
 		render = undefined;
 		images[index].parentElement!.append(canvas, cloth);
 		fabric.clearRect(768, 512, cloth.width, cloth.height);
@@ -140,58 +145,69 @@ export function animateHero(hero: HTMLElement) {
 		hero.classList.toggle('paused', paused);
 		sync();
 	});
-	function release() {
-		if (drag === undefined) return;
-		if (hero.hasPointerCapture(drag)) hero.releasePointerCapture(drag);
-		drag = undefined;
+	function release(event?: PointerEvent) {
+		if (heldPointer === undefined || (event && event.pointerId !== heldPointer)) return;
+		if (hero.hasPointerCapture(heldPointer)) hero.releasePointerCapture(heldPointer);
+		heldPointer = undefined;
+		m.iris.held = false;
+		m.flock.held = false;
 		tower.release();
 		delete hero.dataset.grab;
+		delete hero.dataset.press;
 	}
 	function point(event: PointerEvent) {
-		if (!event.isPrimary || reduced.matches || paused || !render) return;
+		if (!event.isPrimary || reduced.matches || paused) return;
 		window.clearTimeout(linger);
 		mouse = event;
-		hovering = !(event.target as Element).closest('a,button');
+		const target = event.target as Element;
+		if (heldPointer === undefined) title.aim(target);
+		if (!render) return;
+		const hovering = !target.closest('a,button,.word');
 		if (!hovering && event.pointerType === 'touch') mouse = undefined;
-		if (scene !== 1) return;
+		if (heldPointer !== undefined && scene !== 1) return;
 		const box = plate.getBoundingClientRect();
 		const x = (event.clientX - box.left) * 1732 / box.width;
 		const y = (event.clientY - box.top) * 908 / box.height;
-		if (event.pointerId === drag) {
+		if (event.pointerId === heldPointer) {
 			tower.move(x, y);
 			return;
 		}
-		const tier = hovering ? towerTier(x, y) : -1;
-		if (tier < 0) {
-			delete hero.dataset.grab;
+		const key = scene === 1 ? 'grab' : 'press';
+		const tier = scene === 1 ? towerTier(x, y) : 0;
+		if (!hovering || tier < 0 || event.clientY > landscape.getBoundingClientRect().bottom) {
+			delete hero.dataset[key];
 			return;
 		}
-		hero.dataset.grab = 'ready';
+		hero.dataset[key] = 'ready';
 		if (event.type === 'pointerdown' && event.button === 0) {
-			drag = event.pointerId;
-			hero.setPointerCapture(drag);
-			tower.grab(tier, x, y);
-			hero.dataset.grab = 'held';
+			heldPointer = event.pointerId;
+			hero.setPointerCapture(heldPointer);
+			if (scene === 0) m.iris.press();
+			if (scene === 1) tower.grab(tier, x, y);
+			if (scene === 2) m.flock.press(x, y);
+			hero.dataset[key] = 'held';
 			event.preventDefault();
 		}
 	}
 	hero.addEventListener('pointerdown', point);
 	hero.addEventListener('pointermove', point);
 	hero.addEventListener('pointerleave', event => {
-		if (!tower.dragging) {
-			if (event.pointerType === 'touch') linger = window.setTimeout(() => { mouse = undefined; }, 1650);
-			else mouse = undefined;
+		if (heldPointer === undefined) {
+			const clear = () => { mouse = undefined; title.aim(null); };
+			if (event.pointerType === 'touch') linger = window.setTimeout(clear, mouse ? 1650 : 630);
+			else clear();
 			delete hero.dataset.grab;
+			delete hero.dataset.press;
 		}
 	});
 	hero.addEventListener('lostpointercapture', release);
 	hero.addEventListener('pointercancel', release);
 	hero.addEventListener('pointerup', release);
-	window.addEventListener('blur', () => { mouse = undefined; release(); });
+	window.addEventListener('blur', () => { mouse = undefined; title.reset(); release(); });
 	new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
 		sync();
-	}).observe(hero.querySelector('.landscape')!);
+	}).observe(landscape);
 	for (const image of images) image.addEventListener('load', sync);
 	canvas.addEventListener('webglcontextlost', event => {
 		event.preventDefault();

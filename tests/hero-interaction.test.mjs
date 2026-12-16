@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Tower, onEagle, towerTier} from '../src/lib/scenes/interaction.ts';
+import {Flock, Iris, Tower, towerTier} from '../src/lib/scenes/interaction.ts';
 
 test('tower picking respects the sloping roof and all five storeys', () => {
 	assert.equal(towerTier(700, 30), -1);
@@ -28,7 +28,102 @@ test('the grabbed floor resists motion and keeps spinning after release, then se
 	assert.ok(Math.abs(tower.angle - rest) < .001);
 });
 
-test('the flock gathers on the eagle, not on the foreground silhouette or the sky', () => {
-	for (const [x, y] of [[700, 296], [525, 100], [1230, 162], [1100, 407]]) assert.ok(onEagle(x, y));
-	for (const [x, y] of [[943, 605], [900, 45], [480, 474], [130, 312]]) assert.ok(!onEagle(x, y));
+const airborne = flock => flock.progress.filter(t => t >= 0 && t < 1).length;
+function frames(flock, count) {
+	for (let i = 0; i < count; i++) flock.step(1 / 60, 1096, 210);
+}
+
+test('no flight before a press, even a tap between frames opens the bill until the last arrival', () => {
+	const flock = new Flock();
+	frames(flock, 240);
+	assert.equal(airborne(flock), 0);
+	assert.equal(flock.jaw, 0);
+	flock.press(1096, 210);
+	flock.held = false;
+	frames(flock, 30);
+	assert.equal(airborne(flock), 3);
+	assert.ok(flock.jaw > .95);
+	frames(flock, 76);
+	assert.equal(airborne(flock), 1);
+	assert.ok(flock.jaw > .95);
+	frames(flock, 100);
+	assert.equal(airborne(flock), 0);
+	assert.ok(flock.jaw < .01);
+});
+
+test('holding increases both flight speed and density, then release stops new launches', () => {
+	const flock = new Flock();
+	flock.press(1096, 210);
+	const speed = () => {
+		const index = flock.progress.findIndex(t => t >= 0 && t < .9);
+		const start = flock.progress[index];
+		flock.step(1 / 60, 1096, 210);
+		return (flock.progress[index] - start) * 60;
+	};
+	const slow = speed();
+	frames(flock, 40);
+	const initial = airborne(flock);
+	frames(flock, 80);
+	const middle = airborne(flock);
+	frames(flock, 190);
+	assert.ok(speed() > 2 * slow);
+	assert.ok(initial < middle && middle < airborne(flock));
+	assert.ok(airborne(flock) >= 23 && airborne(flock) <= 25);
+	flock.held = false;
+	frames(flock, 45);
+	assert.equal(airborne(flock), 0);
+	frames(flock, 90);
+	assert.equal(flock.jaw, 0);
+});
+
+test('repeated taps add birds and switching scenes clears even a held flight', () => {
+	const flock = new Flock();
+	flock.press(1096, 210);
+	flock.held = false;
+	frames(flock, 18);
+	flock.press(1096, 210);
+	assert.equal(airborne(flock), 4);
+	flock.reset();
+	frames(flock, 120);
+	assert.equal(flock.held, false);
+	assert.ok(flock.progress.every(t => t === -1));
+	assert.equal(flock.jaw, 0);
+});
+
+test('each bird takes off from the pointer and keeps its origin while the next follow the drag', () => {
+	const flock = new Flock();
+	flock.press(921, 317);
+	assert.equal(flock.progress[0], 0);
+	flock.step(.05, 1050, 404);
+	flock.step(.05, 1087, 412);
+	flock.step(.05, 1173, 428);
+	assert.deepEqual([...flock.origins.slice(0, 6)], [921, 317, 1087, 412, 1173, 428]);
+	assert.ok(flock.jaw > .98);
+	frames(flock, 30);
+	assert.deepEqual([...flock.origins.slice(0, 8)], [921, 317, 1087, 412, 1096, 210, 1096, 210]);
+});
+
+test('the eye tracks without contracting and a short press ignites a pulse that settles', () => {
+	const iris = new Iris();
+	for (let i = 0; i < 15; i++) iris.step(1 / 60, 1510, 193);
+	assert.ok(iris.x > .8 && iris.y < -.46);
+	assert.equal(iris.lock, 0);
+	assert.equal(iris.shake, 0);
+	const idle = iris.fire;
+	iris.press();
+	iris.held = false;
+	for (let i = 0; i < 10; i++) iris.step(1 / 60, 1510, 193);
+	assert.ok(iris.lock > .95 && iris.shake > 1);
+	assert.ok(iris.fire - idle > 4 / 6);
+	for (let i = 0; i < 70; i++) iris.step(1 / 60, 1022, 335);
+	assert.ok(iris.lock < .002);
+	assert.equal(iris.shake, 0);
+});
+
+test('sustained pressure repeats the shock wave without resetting the fire clock', () => {
+	const iris = new Iris();
+	iris.press();
+	for (let i = 0; i < 45; i++) iris.step(1 / 60, 1022, 335);
+	assert.ok(iris.shake > 8 && iris.pulse < .1);
+	assert.ok(iris.lock > .99 && iris.fire > 4);
 });
