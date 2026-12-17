@@ -127,3 +127,35 @@ test('sustained pressure repeats the shock wave without resetting the fire clock
 	assert.ok(iris.shake > 8 && iris.pulse < .1);
 	assert.ok(iris.lock > .99 && iris.fire > 4);
 });
+
+test('idle glances yield to pointer input and never trigger the press effect', () => {
+	const iris = new Iris();
+	for (let i = 0; i < 300 && Math.abs(iris.x) < .6; i++) iris.step(1 / 60, 1022, 335);
+	assert.ok(Math.abs(iris.x) >= .6);
+	assert.equal(iris.lock, 0);
+	assert.equal(iris.shake, 0);
+	iris.track();
+	for (let i = 0; i < 15; i++) iris.step(1 / 60, 1022, 335);
+	assert.ok(Math.abs(iris.x) < .1);
+	iris.press();
+	for (let i = 0; i < 360; i++) {
+		iris.step(1 / 60, 1022, 335);
+		assert.ok(Math.abs(iris.x) < .1);
+	}
+});
+
+test('the tower fires on its own and responds to a grab between shots', () => {
+	const tower = new Tower();
+	tower.step(1.95);
+	assert.equal(tower.shot, 1);
+	tower.step(.1);
+	assert.ok(tower.shot < .1);
+	tower.step(1.2);
+	assert.equal(tower.shot, 1);
+	tower.grab(1, 1200, 210);
+	tower.step(.25);
+	assert.ok(tower.charge > .7 && tower.shot < .25);
+	tower.release();
+	tower.step(1);
+	assert.ok(tower.charge < .01);
+});

@@ -130,7 +130,6 @@ export function animateHero(hero: HTMLElement) {
 		plate.style.translate = '';
 		plate = images[index].parentElement!;
 		scene = index;
-		title.reset();
 		m.iris = new Iris();
 		m.flock.reset();
 		render = undefined;
@@ -160,8 +159,13 @@ export function animateHero(hero: HTMLElement) {
 		window.clearTimeout(linger);
 		mouse = event;
 		const target = event.target as Element;
-		if (heldPointer === undefined) title.aim(target);
+		if (heldPointer === undefined) {
+			// Touch moves keep their original target even across adjacent letters.
+			title.aim(event.pointerType === 'touch' && event.type === 'pointermove'
+				? document.elementFromPoint(event.clientX, event.clientY) : target);
+		}
 		if (!render) return;
+		if (scene === 0) m.iris.track();
 		const hovering = !target.closest('a,button,.word');
 		if (!hovering && event.pointerType === 'touch') mouse = undefined;
 		if (heldPointer !== undefined && scene !== 1) return;

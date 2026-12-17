@@ -147,7 +147,8 @@ const images = ['eclipse', 'structure', 'flock'];
 	});
 	let start: Touch | undefined;
 	hero.addEventListener('touchstart', event => {
-		start = event.touches.length === 1 && hero.dataset.grab !== 'held' ? event.touches[0] : undefined;
+		const control = (event.target as Element).closest('a,button,.word');
+		start = !control && event.touches.length === 1 && hero.dataset.grab !== 'held' ? event.touches[0] : undefined;
 	}, {passive: true});
 	hero.addEventListener('touchend', event => {
 		if (!start) return;
@@ -168,14 +169,13 @@ const images = ['eclipse', 'structure', 'flock'];
 		overflow: clip;
 		margin-top: -4.25rem;
 		background: #060607;
+		touch-action: pan-y pinch-zoom;
 	}
 	.hero[data-scene="1"] { --accent: #62d6ff; }
 	.hero[data-scene="2"] { --accent: #fa8df5; }
-	.hero[data-scene="1"] { touch-action: pan-y pinch-zoom; }
 	.hero[data-grab] { cursor: grab; }
-	.hero[data-grab="held"] { cursor: grabbing; user-select: none; }
+	.hero[data-grab="held"] { cursor: grabbing; }
 	.hero[data-press] { cursor: pointer; }
-	.hero[data-press="held"] { user-select: none; -webkit-touch-callout: none; }
 	.landscape, .art, .art::after { position: absolute; inset: 0; }
 	.landscape { z-index: -1; overflow: clip; }
 	/* Anchor each effect to its crop in the 1732 × 908 painting. */

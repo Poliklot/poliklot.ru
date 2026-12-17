@@ -1,5 +1,6 @@
 import common from './common.glsl?raw';
 import iris from './iris.frag?raw';
+import beam from './beam.glsl?raw';
 import sky from './sky.frag?raw';
 import cityVertex from './city.vert?raw';
 import city from './city.frag?raw';
@@ -75,6 +76,7 @@ export function createStage(canvas: HTMLCanvasElement) {
 		const repair = gl.getUniformLocation(program, 'repair');
 		const attention = gl.getUniformLocation(program, 'attention');
 		const ignition = gl.getUniformLocation(program, 'ignition');
+		const pulse = gl.getUniformLocation(program, 'beam');
 		const spin = gl.getUniformLocation(program, 'spin');
 		const swarm = gl.getUniformLocation(program, 'swarm');
 		const progress = gl.getUniformLocation(program, 'progress[0]');
@@ -90,6 +92,7 @@ export function createStage(canvas: HTMLCanvasElement) {
 			}
 			if (attention) gl.uniform3f(attention, m.iris.x, m.iris.y, m.iris.lock);
 			if (ignition) gl.uniform2f(ignition, m.iris.fire, m.iris.pulse);
+			if (pulse) gl.uniform2f(pulse, m.tower.shot, m.tower.charge);
 			if (spin) gl.uniform4f(spin, m.tower.angle, m.tower.pull, m.tower.lift, m.tower.tier);
 			if (swarm) gl.uniform3f(swarm, m.flock.jaw, m.flock.power, m.flock.flash);
 			if (progress) {
@@ -105,7 +108,7 @@ export function createStage(canvas: HTMLCanvasElement) {
 	const path = flight + `uniform float progress[${flockSize}]; uniform vec2 origins[${flockSize}];\n` + sortie;
 	const passes = [
 		() => [layer(iris)],
-		() => [layer(sky), layer(city, cityVertex, 30, 5)],
+		() => [layer(beam + sky), layer(beam + city, cityVertex, 30, 5)],
 		() => [
 			layer(night), layer(flight + eagle, flight + eagleVertex, 70 * 36 * 6),
 			layer(sparks, path + sparksVertex, 80, flockSize, gl.POINTS),
@@ -126,7 +129,8 @@ export function createStage(canvas: HTMLCanvasElement) {
 			gl.enable(gl.SCISSOR_TEST);
 			gl.scissor(0, 0, 944, 484);
 			foreground(m, pin, true);
-			if (scene !== 2) gl.scissor(320, 140, 1024, 768);
+			if (scene === 1) gl.scissor(128, 48, 1408, 860);
+			else if (scene === 0) gl.scissor(320, 140, 1024, 768);
 			else gl.scissor(0, 140, 1536, 768);
 			for (const draw of layers) draw(m, pin);
 			gl.scissor(0, 0, 944, 608);

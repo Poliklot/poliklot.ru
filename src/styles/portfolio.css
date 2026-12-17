@@ -1,4 +1,14 @@
 .portfolio { --anchor-offset: 5rem; }
+.portfolio :where(.hero, .flow, .team-art, .stack-stage .field, .sample, .comic, .flight, button, .action) {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+.portfolio :where(.hero, .flow, .stack-stage .field, .sample, .comic, .flight, button, .action) :is(img, svg, canvas) {
+	-webkit-user-drag: none;
+}
 .portfolio :where(section, p, div, article, h3, details)[id] { scroll-margin-top: var(--anchor-offset); }
 .action {
 	position: relative;

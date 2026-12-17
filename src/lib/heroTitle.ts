@@ -35,6 +35,10 @@ export function elasticTitle(title: HTMLElement) {
 			return {node: node as HTMLElement, width, height, lean, tilt, size: 0, amount: 0, speed: 0};
 		}),
 	}));
+	const letters = rows.flatMap(row => row.glyphs.map(g => g.node));
+	let previous = -1;
+	let countdown = 2.4;
+	let manual = false;
 	let target: Element | null = null;
 	let moving = false;
 	// Layout widths are measured before transforms, including the native
@@ -49,14 +53,30 @@ export function elasticTitle(title: HTMLElement) {
 	});
 	for (const {row} of rows) resize.observe(row);
 
-	function aim(node: Element | null) {
-		const next = node?.closest('.word > span') ?? null;
+	function select(next: Element | null) {
 		if (next === target) return;
 		target = next;
 		moving = true;
 	}
 
+	function aim(node: Element | null) {
+		const overWord = !!node?.closest('.word');
+		if (!manual && !overWord) return;
+		manual = overWord;
+		countdown = 6;
+		select(node?.closest('.word > span') ?? null);
+	}
+
 	function step(dt: number) {
+		if (!manual && letters.length) {
+			countdown -= dt;
+			if (countdown <= 0) {
+				const choices = previous < 0 ? letters.length : letters.length - 1;
+				previous = (previous + 1 + Math.floor(Math.random() * choices)) % letters.length;
+				select(letters[previous]);
+				countdown += 6;
+			} else if (target && countdown < 5.3) select(null);
+		}
 		if (!moving) return;
 		moving = false;
 		for (const {glyphs, width, spare} of rows) {
@@ -93,6 +113,8 @@ export function elasticTitle(title: HTMLElement) {
 	}
 
 	function reset() {
+		manual = false;
+		countdown = 2.4;
 		target = null;
 		moving = false;
 		for (const {glyphs} of rows) for (const g of glyphs) {

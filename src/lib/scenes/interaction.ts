@@ -6,16 +6,37 @@ export class Iris {
 	fire = 0;
 	pulse = 1;
 	held = false;
+	private idle = 3 + Math.random() * 1.5;
+	private glance = 0;
+	private side = 0;
+	private elevation = 0;
+
+	track() {
+		this.idle = 4;
+		this.glance = 0;
+	}
 
 	press() {
+		this.track();
 		this.held = true;
 		this.pulse = 0;
 	}
 
 	step(dt: number, x: number, y: number) {
-		const follow = 1 - Math.exp(-dt * 11);
-		this.x += (Math.tanh((x - 1022) / 315) - this.x) * follow;
-		this.y += (Math.tanh((y - 335) / 237) - this.y) * follow;
+		if (!this.held) this.idle -= dt;
+		this.glance = Math.max(0, this.glance - dt);
+		if (this.idle <= 0) {
+			this.idle = 6 + Math.random() * 4;
+			this.glance = .75;
+			// Look away from the resting cursor, then make a smaller correction.
+			this.side = (Math.abs(this.x) < .25 ? Math.random() < .5 : this.x > 0) ? -.82 : .82;
+			this.elevation = Math.random() * 1.1 - .55;
+		}
+		const follow = 1 - Math.exp(-dt * (this.glance ? 36 : 11));
+		const dx = this.glance ? this.side * (this.glance > .32 ? 1 : .79) : Math.tanh((x - 1022) / 315);
+		const dy = this.glance ? this.elevation : Math.tanh((y - 335) / 237);
+		this.x += (dx - this.x) * follow;
+		this.y += (dy - this.y) * follow;
 		this.pulse = Math.min(1, this.pulse + dt / .74);
 		if (this.held && this.pulse === 1) this.pulse = 0;
 		// A quick tap still gives one contraction and one outgoing wave.
@@ -115,6 +136,9 @@ export class Tower {
 	lift = 0;
 	tier = 0;
 	dragging = false;
+	shot = 1;
+	charge = 0;
+	private nextShot = 2;
 	private target = 0;
 	private speed = 0;
 	private height = 0;
@@ -123,6 +147,7 @@ export class Tower {
 	private startAngle = 0;
 
 	grab(tier: number, x: number, y: number) {
+		if (this.shot >= 1) this.fire();
 		this.tier = tier;
 		this.dragging = true;
 		this.target = this.startAngle = this.angle;
@@ -144,7 +169,17 @@ export class Tower {
 		this.height = 0;
 	}
 
+	private fire() {
+		this.shot = 0;
+		this.nextShot = 5 + Math.random() * 3;
+	}
+
 	step(dt: number) {
+		this.nextShot -= dt;
+		if (this.nextShot <= 0) this.fire();
+		this.shot = Math.min(1, this.shot + dt / 1.15);
+		const energy = this.dragging ? 1 : Math.min(1, Math.abs(this.speed) / 5);
+		this.charge += (energy - this.charge) * (1 - Math.exp(-dt * 6));
 		// Substeps keep the same response on a slow GPU and a 120 Hz screen.
 		for (let left = dt; left > 0; left -= 1 / 120) {
 			const h = Math.min(left, 1 / 120);
