@@ -26,7 +26,7 @@ function shape(char: string, line: number, index: number) {
 	return shapes[key] ?? shapes.О;
 }
 
-export function elasticTitle(title: HTMLElement) {
+export function elasticTitle(title: HTMLElement, onStretch: (row: number, index: number, manual: boolean) => void) {
 	const rows = Array.from(title.querySelectorAll<HTMLElement>('.word'), (row, line) => ({
 		row, width: 0, spare: 0,
 		glyphs: Array.from(row.children, (node, index) => {
@@ -39,7 +39,7 @@ export function elasticTitle(title: HTMLElement) {
 	let previous = -1;
 	let countdown = 2.4;
 	let manual = false;
-	let target: Element | null = null;
+	let target: HTMLElement | null = null;
 	let moving = false;
 	// Layout widths are measured before transforms, including the native
 	// spacing. A font swap or viewport change only needs one new measurement.
@@ -53,10 +53,16 @@ export function elasticTitle(title: HTMLElement) {
 	});
 	for (const {row} of rows) resize.observe(row);
 
-	function select(next: Element | null) {
+	function select(next: HTMLElement | null) {
 		if (next === target) return;
 		target = next;
 		moving = true;
+		if (next) {
+			const index = letters.indexOf(next);
+			const split = rows[0].glyphs.length;
+			if (index < split) onStretch(0, index, manual);
+			else onStretch(1, index - split, manual);
+		}
 	}
 
 	function aim(node: Element | null) {
@@ -64,7 +70,7 @@ export function elasticTitle(title: HTMLElement) {
 		if (!manual && !overWord) return;
 		manual = overWord;
 		countdown = 6;
-		select(node?.closest('.word > span') ?? null);
+		select(node?.closest<HTMLElement>('.word > span') ?? null);
 	}
 
 	function step(dt: number) {

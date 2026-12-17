@@ -111,6 +111,19 @@ const images = ['eclipse', 'structure', 'flock'];
 						<path class="play" d="M5.5 3.5 16 10 5.5 16.5Z"/>
 					</svg>
 				</button>
+				<button type="button" class="sound" hidden aria-pressed="false"
+					aria-label={ru ? 'Звук сцен' : 'Scene sound'}
+					data-on={ru ? 'Включить звук' : 'Enable sound'}
+					data-off={ru ? 'Выключить звук' : 'Mute sound'}
+					data-retry={ru ? 'Звук недоступен. Повторить' : 'Sound unavailable. Retry'}>
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+						<path d="M3 9h4l5-4v14l-5-4H3Z"/>
+						<path class="mute" d="m16 9.5 5 5m0-5-5 5"/>
+						<path class="waves" d="M16 9q2 3 0 6m3-9q5 6 0 12"/>
+					</svg>
+					<span>{ru ? 'Звук' : 'Sound'}</span>
+				</button>
 			</div>
 		</div>
 	</div>
@@ -310,6 +323,17 @@ const images = ['eclipse', 'structure', 'flock'];
 		transition: color .2s, background-color .22s, box-shadow .28s, scale .2s;
 	}
 	.controls button[value="-1"] svg { transform: rotate(180deg); }
+	.controls .sound {
+		display: flex; justify-content: center; gap: .55rem;
+		width: auto; height: 3.25rem; aspect-ratio: auto;
+		border-radius: 2rem; padding: 0 1.15rem; font: inherit; font-size: .88rem;
+	}
+	.sound[aria-pressed="false"] .waves, .sound[aria-pressed="true"] .mute { display: none; }
+	.sound[aria-pressed="true"] {
+		color: var(--accent); border-color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 12%, #060607);
+	}
+	.sound[aria-busy="true"] { opacity: .65; }
 	.controls button[hidden], .hero:not(.paused) .play, .hero.paused .pause { display: none; }
 	.controls button:is(:hover, :focus-visible) {
 		color: #060607; background: var(--accent); border-color: transparent;
@@ -320,6 +344,7 @@ const images = ['eclipse', 'structure', 'flock'];
 		.controls button[value="-1"]:is(:hover, :focus-visible) svg { translate: -3px; }
 		.controls button[value="1"]:is(:hover, :focus-visible) svg { translate: 3px; }
 		.controls .playback:is(:hover, :focus-visible) svg { scale: 1.18; }
+		.sound:is(:hover, :focus-visible) svg { scale: 1.13; }
 		.controls button:active { scale: .9; transition-duration: .08s; }
 		.explore:is(:hover, :focus-visible) path { animation: scroll-wheel .95s ease-in-out infinite; }
 		@keyframes scroll-wheel { 70% { translate: 0 8px; opacity: 0; } 71% { translate: 0 -3px; opacity: 0; } }
@@ -357,6 +382,8 @@ const images = ['eclipse', 'structure', 'flock'];
 		.hero-actions { margin-top: 1.55rem; }
 		.controls { gap: .5rem; }
 		.controls button { width: 2.75rem; }
+		.controls .sound { width: 2.75rem; height: 2.75rem; padding: 0; }
+		.sound span { display: none; }
 		.counter { gap: .6rem; margin-right: .3rem; font-size: .82rem; }
 		.track { width: 3rem; }
 		.explore { font-size: .75rem; gap: .6rem; }
@@ -382,12 +409,18 @@ const images = ['eclipse', 'structure', 'flock'];
 			h1 { margin-top: .35rem; }
 		}
 	}
-	@media (max-width: 27rem) {
+	@media (max-width: 31rem) {
 		.explore { font-size: 0; gap: 0; width: 2.75rem; }
 	}
-	@media (max-width: 23rem) {
+	@media (max-width: 25rem) {
+		.controls { gap: .3rem; }
 		.counter { gap: .4rem; margin-right: 0; }
 		.track { width: 2rem; }
+	}
+	@media (max-width: 22rem) {
+		.counter span, .track { display: none; }
+	}
+	@media (max-width: 23rem) {
 		.roles p { gap: .45rem; font-size: .61rem; letter-spacing: .09em; }
 		.roles span + span::before { margin-right: .45rem; }
 	}

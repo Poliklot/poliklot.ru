@@ -1,5 +1,6 @@
 import {makeCloak, pins} from './cloak';
 import {elasticTitle} from './heroTitle';
+import {heroSound} from './heroSound';
 import {createStage, type Motion} from './scenes/render';
 import {Flock, Iris, Tower, towerTier} from './scenes/interaction';
 
@@ -17,7 +18,9 @@ export function animateHero(hero: HTMLElement) {
 	const fabric = cloth.getContext('2d');
 	const letters = hero.querySelector<HTMLCanvasElement>('.lettering')!.getContext('2d');
 	if (!fabric) return;
-	const title = elasticTitle(hero.querySelector('h1')!);
+	const soundButton = hero.querySelector<HTMLButtonElement>('.sound')!;
+	const sound = heroSound(soundButton);
+	const title = elasticTitle(hero.querySelector('h1')!, sound.letter);
 	const images = hero.querySelectorAll<HTMLImageElement>('.plate img');
 	const landscape = hero.querySelector<HTMLElement>('.landscape')!;
 	const button = hero.querySelector<HTMLButtonElement>('.playback')!;
@@ -69,13 +72,25 @@ export function animateHero(hero: HTMLElement) {
 		const u = pointer ? (pointer.clientX - rect.left) * 1732 / rect.width : 1022;
 		const v = pointer ? (pointer.clientY - rect.top) * 908 / rect.height : 335;
 		if (scene === 0) {
+			const {x, y, pulse} = m.iris;
 			m.iris.step(step, u, v);
+			if (m.iris.pulse < pulse) sound.cue('impact', .65);
+			else if (step && Math.hypot(m.iris.x - x, m.iris.y - y) > 4 * step) sound.cue('sweep', .68);
 			const kick = m.iris.shake;
 			farX += kick * (Math.sin(73 * m.time) + .35 * Math.cos(117 * m.time));
 			farY += kick * .77 * Math.sin(92 * m.time);
 		}
-		if (scene === 1) tower.step(step);
-		if (scene === 2) m.flock.step(step, u, v);
+		if (scene === 1) {
+			const {shot, angle} = tower;
+			tower.step(step);
+			if (tower.shot < shot) sound.cue('beam', .45);
+			if (Math.abs(tower.angle - angle) > 2 * step) sound.cue('sweep');
+		}
+		if (scene === 2) {
+			m.flock.step(step, u, v);
+			if (m.flock.held) sound.cue('wings', .68, 1 + .3 * m.flock.power);
+			if (m.flock.flash === 1) sound.cue('spark', .5, 1 + .2 * m.flock.power);
+		}
 		plate.style.translate = (farX / 17.32 - 59) + '% ' + (farY / 9.08 - 37.5) + '%';
 		cloth.style.translate = m.nearX / 2.56 + '% ' + m.nearY / 1.92 + '%';
 	}
@@ -98,6 +113,9 @@ export function animateHero(hero: HTMLElement) {
 	function sync() {
 		cancelAnimationFrame(frame);
 		last = 0;
+		const active = !reduced.matches && !paused && visible && !document.hidden;
+		soundButton.hidden = reduced.matches || !window.AudioContext;
+		sound.sync(active);
 		if (document.hidden || !visible) release();
 		button.hidden = cloth.hidden = reduced.matches;
 		canvas.hidden = reduced.matches || !render;
@@ -107,14 +125,14 @@ export function animateHero(hero: HTMLElement) {
 			delete hero.dataset.grab;
 			delete hero.dataset.press;
 		}
-		if (reduced.matches || paused || !visible || document.hidden) title.reset();
+		if (!active) title.reset();
 		const image = images[scene];
 		if (!image.complete || !image.naturalWidth) {
 			letters?.clearRect(0, 0, letters.canvas.width, letters.canvas.height);
 			return;
 		}
 		if (reduced.matches || !render) shadeTitle(image);
-		if (reduced.matches || paused || !visible || document.hidden) return;
+		if (!active) return;
 		cloaks[scene] ??= makeCloak(image, scene);
 		try {
 			stage ??= createStage(canvas);
@@ -127,6 +145,7 @@ export function animateHero(hero: HTMLElement) {
 		frame = requestAnimationFrame(draw);
 	}
 	const changeScene = (index: number) => {
+		if (index !== scene) sound.cue('sweep');
 		plate.style.translate = '';
 		plate = images[index].parentElement!;
 		scene = index;
@@ -146,6 +165,7 @@ export function animateHero(hero: HTMLElement) {
 	});
 	function release(event?: PointerEvent) {
 		if (heldPointer === undefined || (event && event.pointerId !== heldPointer)) return;
+		if (event?.type === 'pointerup') sound.cue('release', .75);
 		if (hero.hasPointerCapture(heldPointer)) hero.releasePointerCapture(heldPointer);
 		heldPointer = undefined;
 		m.iris.held = false;
@@ -186,9 +206,19 @@ export function animateHero(hero: HTMLElement) {
 		if (event.type === 'pointerdown' && event.button === 0) {
 			heldPointer = event.pointerId;
 			hero.setPointerCapture(heldPointer);
-			if (scene === 0) m.iris.press();
-			if (scene === 1) tower.grab(tier, x, y);
-			if (scene === 2) m.flock.press(x, y);
+			if (scene === 0) {
+				m.iris.press();
+				sound.cue('impact');
+			}
+			if (scene === 1) {
+				tower.grab(tier, x, y);
+				sound.cue('beam');
+			}
+			if (scene === 2) {
+				m.flock.press(x, y);
+				// A quick tap can end before the flock's first animation frame.
+				sound.cue('wings', .68);
+			}
 			hero.dataset[key] = 'held';
 			event.preventDefault();
 		}
