@@ -77,6 +77,16 @@ const ru = locale === 'ru';
 		box-shadow: 0 1px #0001;
 		transition: background-color .1s, box-shadow .1s;
 	}
+	/* In-app browsers can show the page above the sticky edge under a
+	   translucent toolbar, even when the reported safe area is zero. */
+	.document-bar::before {
+		content: '';
+		position: absolute;
+		inset: auto 0 100%;
+		height: max(6rem, env(safe-area-inset-top, 0px));
+		background: var(--cut);
+		pointer-events: none;
+	}
 	:global(.portfolio) .document-bar {
 		--cut: #060607;
 		background: transparent;
