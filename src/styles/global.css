@@ -47,6 +47,21 @@ ul { margin: 0; padding: 0; }
 .skip-link { position: fixed; left: 1rem; top: 1rem; z-index: 100; transform: translateY(-180%); padding: 0.65rem 0.9rem; background: var(--black); color: #fff; }
 .skip-link:focus { transform: translateY(0); }
 
+/* iOS WebViews can paint root scroll content behind native controls,
+   outside the area that fixed or sticky elements can cover. */
+@supports (-webkit-touch-callout: none) {
+	@media screen and (pointer: coarse) and (max-width: 62rem) {
+		html:has(> body.portfolio) { overflow: hidden; background: #060607; }
+		body.portfolio {
+			position: fixed;
+			inset: 0;
+			overflow-y: auto;
+			scroll-behavior: inherit;
+		}
+		body.portfolio:has(dialog:modal) { overflow-y: hidden; }
+	}
+}
+
 body.portfolio {
 	/* Keep sticky navigation attached to the viewport when a dialog locks root scrolling. */
 	overflow-x: clip;
