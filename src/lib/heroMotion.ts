@@ -1,6 +1,6 @@
 import {makeCloak, pins} from './cloak';
 import {elasticTitle} from './heroTitle';
-import {heroSound} from './heroSound';
+import * as sound from './siteSound';
 import {createStage, type Motion} from './scenes/render';
 import {Flock, Iris, Tower, towerTier} from './scenes/interaction';
 
@@ -18,8 +18,6 @@ export function animateHero(hero: HTMLElement) {
 	const fabric = cloth.getContext('2d');
 	const letters = hero.querySelector<HTMLCanvasElement>('.lettering')!.getContext('2d');
 	if (!fabric) return;
-	const soundButton = hero.querySelector<HTMLButtonElement>('.sound')!;
-	const sound = heroSound(soundButton);
 	const title = elasticTitle(hero.querySelector('h1')!, sound.letter);
 	const images = hero.querySelectorAll<HTMLImageElement>('.plate img');
 	const landscape = hero.querySelector<HTMLElement>('.landscape')!;
@@ -30,7 +28,7 @@ export function animateHero(hero: HTMLElement) {
 	let stage: ReturnType<typeof createStage>;
 	let render: ((motion: Motion) => void) | undefined;
 	let scene = 0, frame = 0, last = 0;
-	let visible = false, paused = false;
+	let visible = false, paused = false, inHero = false;
 	const tower = new Tower();
 	const m: Motion = {time: 0, x: 0, y: 0, nearX: 0, nearY: 0, iris: new Iris(), flock: new Flock(), tower};
 	let mouse: PointerEvent | undefined;
@@ -83,8 +81,8 @@ export function animateHero(hero: HTMLElement) {
 		if (scene === 1) {
 			const {shot, angle} = tower;
 			tower.step(step);
-			if (tower.shot < shot) sound.cue('beam', .45);
-			if (Math.abs(tower.angle - angle) > 2 * step) sound.cue('sweep');
+			if (tower.shot < shot) sound.cue('beam', .82);
+			if (step) sound.spin(Math.abs(tower.angle - angle) / step + .42 * tower.charge);
 		}
 		if (scene === 2) {
 			m.flock.step(step, u, v);
@@ -106,7 +104,8 @@ export function animateHero(hero: HTMLElement) {
 			shadeTitle(canvas);
 		}
 		fabric.clearRect(768, 512, cloth.width, cloth.height);
-		cloaks[scene](fabric, m.time, !render);
+		const bounce = scene === 0 ? 1 - .39 * m.iris.x + .26 * m.iris.y + .7 * m.iris.lock : 1;
+		cloaks[scene](fabric, m.time, !render, bounce);
 		frame = requestAnimationFrame(draw);
 	};
 
@@ -114,8 +113,7 @@ export function animateHero(hero: HTMLElement) {
 		cancelAnimationFrame(frame);
 		last = 0;
 		const active = !reduced.matches && !paused && visible && !document.hidden;
-		soundButton.hidden = reduced.matches || !window.AudioContext;
-		sound.sync(active);
+		if (!active) sound.spin(0);
 		if (document.hidden || !visible) release();
 		button.hidden = cloth.hidden = reduced.matches;
 		canvas.hidden = reduced.matches || !render;
@@ -125,7 +123,7 @@ export function animateHero(hero: HTMLElement) {
 			delete hero.dataset.grab;
 			delete hero.dataset.press;
 		}
-		if (!active) title.reset();
+		if (!active) title.settle();
 		const image = images[scene];
 		if (!image.complete || !image.naturalWidth) {
 			letters?.clearRect(0, 0, letters.canvas.width, letters.canvas.height);
@@ -149,6 +147,7 @@ export function animateHero(hero: HTMLElement) {
 		plate.style.translate = '';
 		plate = images[index].parentElement!;
 		scene = index;
+		if (inHero) sound.setTheme(index);
 		m.iris = new Iris();
 		m.flock.reset();
 		render = undefined;
@@ -165,7 +164,7 @@ export function animateHero(hero: HTMLElement) {
 	});
 	function release(event?: PointerEvent) {
 		if (heldPointer === undefined || (event && event.pointerId !== heldPointer)) return;
-		if (event?.type === 'pointerup') sound.cue('release', .75);
+		if (event?.type === 'pointerup' && scene !== 0) sound.cue('release', .55);
 		if (hero.hasPointerCapture(heldPointer)) hero.releasePointerCapture(heldPointer);
 		heldPointer = undefined;
 		m.iris.held = false;
@@ -211,8 +210,9 @@ export function animateHero(hero: HTMLElement) {
 				sound.cue('impact');
 			}
 			if (scene === 1) {
+				const ready = tower.shot >= 1;
 				tower.grab(tier, x, y);
-				sound.cue('beam');
+				if (ready) sound.cue('beam');
 			}
 			if (scene === 2) {
 				m.flock.press(x, y);
@@ -227,7 +227,7 @@ export function animateHero(hero: HTMLElement) {
 	hero.addEventListener('pointermove', point);
 	hero.addEventListener('pointerleave', event => {
 		if (heldPointer === undefined) {
-			const clear = () => { mouse = undefined; title.aim(null); };
+			const clear = () => { mouse = undefined; };
 			if (event.pointerType === 'touch') linger = window.setTimeout(clear, mouse ? 1650 : 630);
 			else clear();
 			delete hero.dataset.grab;
@@ -237,15 +237,20 @@ export function animateHero(hero: HTMLElement) {
 	hero.addEventListener('lostpointercapture', release);
 	hero.addEventListener('pointercancel', release);
 	hero.addEventListener('pointerup', release);
-	window.addEventListener('blur', () => { mouse = undefined; title.reset(); release(); });
+	window.addEventListener('blur', () => { mouse = undefined; title.settle(); release(); });
 	new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
 		sync();
 	}).observe(landscape);
+	new IntersectionObserver(([entry]) => {
+		inHero = entry.intersectionRatio >= .45;
+		sound.setTheme(inHero ? scene : undefined);
+	}, {threshold: .45}).observe(landscape);
 	for (const image of images) image.addEventListener('load', sync);
 	canvas.addEventListener('webglcontextlost', event => {
 		event.preventDefault();
 		stage = render = undefined;
+		sound.spin(0);
 		plate.style.translate = cloth.style.translate = '';
 		release();
 		canvas.hidden = true;

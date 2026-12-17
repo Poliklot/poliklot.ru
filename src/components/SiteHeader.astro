@@ -10,14 +10,28 @@ const ru = locale === 'ru';
 
 <header class="document-bar">
 	<div class="page-width document-bar-inner">
-		<a class="brand-mark" href={home} aria-label={ru ? 'Poliklot, главная' : 'Poliklot, home'}>
-			<svg width="48" height="42" viewBox="0 0 56 48" fill="currentColor" aria-hidden="true" focusable="false">
-				<path d="M1 30C0 23 3 19 10 18l-3-3 15-1L53 3 42 14l12-3-15 12 10-2-20 17 2-7-15 14 4-10-10 5 9-12c-6-2-14-2-17 5l-1-3Z"/>
-				<path d="M6 22c8-4 16 6 25-2l10-6-21 6c-6-1-11-1-14 2Zm17 6 15-6-14 11 4-6-5 1Z" fill="var(--cut)"/>
-				<path d="m17 20 11-2-5 4-6-2Z" fill="#ff4c20"/>
-			</svg>
-			Poliklot
-		</a>
+		<div class="identity">
+			<a class="brand-mark" href={home} aria-label={ru ? 'Poliklot, главная' : 'Poliklot, home'}>
+				<svg width="48" height="42" viewBox="0 0 56 48" fill="currentColor" aria-hidden="true" focusable="false">
+					<path d="M1 30C0 23 3 19 10 18l-3-3 15-1L53 3 42 14l12-3-15 12 10-2-20 17 2-7-15 14 4-10-10 5 9-12c-6-2-14-2-17 5l-1-3Z"/>
+					<path d="M6 22c8-4 16 6 25-2l10-6-21 6c-6-1-11-1-14 2Zm17 6 15-6-14 11 4-6-5 1Z" fill="var(--cut)"/>
+					<path d="m17 20 11-2-5 4-6-2Z" fill="#ff4c20"/>
+				</svg>
+				<span>Poliklot</span>
+			</a>
+			<button type="button" class="sound" hidden aria-pressed="false"
+				aria-label={ru ? 'Звук сайта' : 'Site sound'}
+				data-on={ru ? 'Включить звук' : 'Enable sound'}
+				data-off={ru ? 'Выключить звук' : 'Mute sound'}
+				data-retry={ru ? 'Звук недоступен. Повторить' : 'Sound unavailable. Retry'}>
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+					stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<path d="M2 9h4l5-4v14l-5-4H2Z"/>
+					<path class="mute" d="m16 9.5 5 5m0-5-5 5"/>
+					<g class="waves"><path d="M15 10v4"/><path d="M18 7v10"/><path d="M21 9v6"/></g>
+				</svg>
+			</button>
+		</div>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="navigation" aria-label={ru ? 'Меню' : 'Menu'} hidden>
 			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
 				<path d="M2 8h20M2 16h20"/><path d="m5 5 14 14m0-14L5 19"/>
@@ -43,8 +57,10 @@ const ru = locale === 'ru';
 </header>
 
 <script>
+	import {mountSound} from '../lib/siteSound';
 	const header = document.querySelector<HTMLElement>('.document-bar')!;
-	const toggle = header.querySelector('button')!;
+	mountSound(header.querySelector<HTMLButtonElement>('.sound')!);
+	const toggle = header.querySelector<HTMLButtonElement>('.nav-toggle')!;
 	const setMenu = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
 	toggle.hidden = false;
 	toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
@@ -110,6 +126,38 @@ const ru = locale === 'ru';
 	}
 	a { display: inline-flex; align-items: center; text-decoration: none; transition: color .2s, background-color .22s, box-shadow .22s, scale .2s; }
 	a:hover { color: var(--accent); }
+	.identity { display: flex; align-items: center; gap: clamp(.5rem, 1.15vw, 1.4rem); }
+	.sound {
+		--gold: #8d4700;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		flex: none;
+		color: var(--gold);
+		border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--gold) 9%, var(--cut));
+		cursor: pointer;
+		touch-action: manipulation;
+		transition: color .22s, background-color .22s, box-shadow .22s;
+	}
+	:global(.portfolio) .sound { --gold: #ffd47c; }
+	.sound[hidden], .sound[aria-pressed=false] .waves, .sound[aria-pressed=true] .mute { display: none; }
+	.sound:is(:hover, :focus-visible, [aria-pressed=true]) {
+		background: var(--gold);
+		color: var(--cut);
+		box-shadow: 0 0 1.1rem color-mix(in srgb, var(--gold) 25%, transparent);
+	}
+	.sound[aria-busy=true] { opacity: .7; }
+	@media (prefers-reduced-motion: no-preference) {
+		.sound:active svg { transform: scale(.83); }
+		.sound[aria-pressed=true] .waves path { transform-origin: center; animation: meter .52s var(--delay, 0s) ease-in-out infinite alternate; }
+		.waves path:nth-child(2) { --delay: -.3s; }
+		.waves path:nth-child(3) { --delay: -.17s; }
+		@keyframes meter { from { transform: scaleY(.5); } to { transform: scaleY(1.34); } }
+	}
 	.brand-mark {
 		width: fit-content;
 		gap: .55rem;
@@ -156,6 +204,10 @@ const ru = locale === 'ru';
 		.header-contact:active, .nav-toggle:active svg { scale: .93; }
 	}
 	.nav-toggle { display: none; }
+	@media (max-width: 74rem) {
+		.site-nav, .header-actions, .document-bar-inner { gap: 1rem; }
+		.identity { gap: .55rem; }
+	}
 	@media (max-width: 62rem) {
 		.document-bar-inner { grid-template-columns: 1fr auto auto; gap: 1rem; }
 		.nav-toggle:not([hidden]) { display: grid; place-items: center; grid-column: 3; grid-row: 1; width: 2.75rem; height: 2.75rem; padding: 0; margin-right: -.55rem; background: transparent; color: inherit; border: 0; cursor: pointer; }
@@ -182,11 +234,21 @@ const ru = locale === 'ru';
 		.language svg { display: none; }
 		.header-actions, .document-bar-inner { gap: .85rem; }
 	}
-	@media (max-width: 24rem) {
-		.brand-mark { font-size: 1.06rem; }
+	@media (max-width: 29rem) {
+		.identity { gap: .4rem; }
+		.header-actions, .document-bar-inner { gap: .65rem; }
 		.header-contact :global(svg) { display: none; }
-		.header-contact { padding-inline: .55rem; white-space: nowrap; }
-		.header-actions, .document-bar-inner { gap: .55rem; }
+		.header-contact { padding-inline: .62rem; white-space: nowrap; }
+	}
+	@media (max-width: 25.5rem) {
+		.brand-mark { font-size: 1.04rem; gap: .2rem; }
+		.identity { gap: .3rem; }
+		.header-actions, .document-bar-inner { gap: .48rem; }
+		.header-contact { padding-inline: .5rem; }
+	}
+	@media (max-width: 23.4rem) {
+		.brand-mark span { display: none; }
+		.brand-mark svg { width: 2.6rem; }
 	}
 	@media (scripting: none) {
 		.document-bar { position: relative; }

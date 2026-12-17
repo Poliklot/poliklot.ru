@@ -48,5 +48,26 @@ void main() {
 	if (!body && ground <= 0.) discard;
 	vec3 ink = paint(vec2(p.x, min(p.y,906.)), 0.);
 	float actor = body ? 1. - smoothstep(.16, .69, max(ink.r, ink.b)) : 0.;
+	if (red) {
+		vec2 gaze = gazeOffset();
+		vec2 source = center + gaze - offset;
+		float light = exposureAt(p, gaze - offset);
+		ink = ember(ink, light);
+		// Project the traveller from the boots onto the upper rock face.
+		vec2 foot = belt + vec2(0.,89.);
+		vec2 axis = normalize((foot - source) * vec2(1.,.31));
+		vec2 groundPoint = (p - foot) * vec2(1.,2.);
+		float along = dot(groundPoint, axis);
+		float across = abs(dot(groundPoint,vec2(-axis.y,axis.x)));
+		float shade = (1. - smoothstep(3.,16. + max(along,0.)*.16,across))
+			* smoothstep(-1.,7.,along) * (1. - smoothstep(17.,115.,along));
+		ink *= 1. - .76 * shade * ground;
+		float rim = exp(-abs(rock) * .17) * smoothstep(450.,960.,p.x);
+		if (body && actor > .2) {
+			vec3 neighbour = paint(p + normalize(source-p)*1.6,0.);
+			rim += smoothstep(.12,.65,neighbour.r);
+		}
+		ink += vec3(.68,.21,.035) * rim * max(.19 + light,0.);
+	}
 	color = vec4(ink, 1.) * (max(actor, ground) * width);
 }

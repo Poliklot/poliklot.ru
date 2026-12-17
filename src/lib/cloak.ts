@@ -43,10 +43,10 @@ const lengths = [
 
 export function makeCloak(image: HTMLImageElement, scene: number) {
 	const patch = skyBehind(image, scene);
-	return (ctx: CanvasRenderingContext2D, time: number, useSky: boolean) => drawCloak(ctx, useSky ? patch : null, scene, time);
+	return (ctx: CanvasRenderingContext2D, time: number, useSky: boolean, light: number) => drawCloak(ctx, useSky ? patch : null, scene, time, light);
 }
 
-function drawCloak(ctx: CanvasRenderingContext2D, patch: HTMLCanvasElement | null, scene: number, time: number) {
+function drawCloak(ctx: CanvasRenderingContext2D, patch: HTMLCanvasElement | null, scene: number, time: number, bounce: number) {
 	const [x, y] = pins[scene];
 	ctx.save();
 	ctx.translate(x, y);
@@ -101,7 +101,7 @@ function drawCloak(ctx: CanvasRenderingContext2D, patch: HTMLCanvasElement | nul
 		highlight.addColorStop(0, 'transparent');
 		highlight.addColorStop(.55 + .31 * Math.sin(phase - v * 8), glints[scene]);
 		highlight.addColorStop(1, 'transparent');
-		ctx.globalAlpha = light < 0 ? -light * .85 : light ** 4 * (v < .58 ? .37 : .09);
+		ctx.globalAlpha = light < 0 ? -light * .85 : light ** 4 * (v < .58 ? .37 : .09) * bounce;
 		ctx.fillStyle = light < 0 ? '#000' : highlight;
 		ctx.fill(path);
 		ctx.globalAlpha = 1;

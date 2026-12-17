@@ -124,6 +124,9 @@ test('sustained pressure repeats the shock wave without resetting the fire clock
 	const iris = new Iris();
 	iris.press();
 	for (let i = 0; i < 45; i++) iris.step(1 / 60, 1022, 335);
+	assert.equal(iris.shake, 0);
+	assert.equal(iris.pulse, 0);
+	iris.step(.041, 1022, 335);
 	assert.ok(iris.shake > 8 && iris.pulse < .1);
 	assert.ok(iris.lock > .99 && iris.fire > 4);
 });
@@ -158,4 +161,41 @@ test('the tower fires on its own and responds to a grab between shots', () => {
 	tower.release();
 	tower.step(1);
 	assert.ok(tower.charge < .01);
+});
+
+test('the initial and last touched glyph stay stretched on leave, pause and resize', async () => {
+	const {elasticTitle} = await import('../src/lib/heroTitle.ts');
+	const original = globalThis.ResizeObserver;
+	let remeasure;
+	globalThis.ResizeObserver = class {
+		constructor(callback) { remeasure = callback; }
+		observe() {}
+	};
+	try {
+		const words = ['Игорь', 'Майоров'].map(text => ({
+			offsetWidth: text.length * 100,
+			children: Array.from(text, textContent => ({textContent, offsetWidth: 100, style: {}})),
+		}));
+		const glyphs = words.flatMap(word => word.children);
+		const calls = [];
+		const title = elasticTitle({offsetWidth: 700, querySelectorAll: () => words}, (...args) => calls.push(args));
+		const stretched = () => glyphs.filter(g => Number(/scale\(([\d.]+)/.exec(g.style.transform)?.[1]) > 1.3);
+		const initial = stretched();
+		assert.equal(initial.length, 1);
+		const next = initial[0] === glyphs[8] ? glyphs[7] : glyphs[8];
+		title.aim(next);
+		title.step(.04);
+		title.aim(null);
+		title.step(1);
+		assert.deepEqual(stretched(), [next]);
+		assert.deepEqual(calls, [[1, glyphs.indexOf(next) - 5]]);
+		title.aim(glyphs[0]);
+		title.settle();
+		remeasure();
+		title.step(10);
+		assert.deepEqual(stretched(), [glyphs[0]]);
+	} finally {
+		if (original) globalThis.ResizeObserver = original;
+		else delete globalThis.ResizeObserver;
+	}
 });

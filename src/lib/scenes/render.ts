@@ -1,4 +1,5 @@
 import common from './common.glsl?raw';
+import ember from './ember.glsl?raw';
 import iris from './iris.frag?raw';
 import beam from './beam.glsl?raw';
 import sky from './sky.frag?raw';
@@ -104,10 +105,10 @@ export function createStage(canvas: HTMLCanvasElement) {
 		};
 	};
 
-	const foreground = layer(figure);
+	const foreground = layer(ember + figure);
 	const path = flight + `uniform float progress[${flockSize}]; uniform vec2 origins[${flockSize}];\n` + sortie;
 	const passes = [
-		() => [layer(iris)],
+		() => [layer(ember + iris)],
 		() => [layer(beam + sky), layer(beam + city, cityVertex, 30, 5)],
 		() => [
 			layer(night), layer(flight + eagle, flight + eagleVertex, 70 * 36 * 6),
@@ -130,7 +131,7 @@ export function createStage(canvas: HTMLCanvasElement) {
 			gl.scissor(0, 0, 944, 484);
 			foreground(m, pin, true);
 			if (scene === 1) gl.scissor(128, 48, 1408, 860);
-			else if (scene === 0) gl.scissor(320, 140, 1024, 768);
+			else if (scene === 0) gl.scissor(0, 0, 1536, 908);
 			else gl.scissor(0, 140, 1536, 768);
 			for (const draw of layers) draw(m, pin);
 			gl.scissor(0, 0, 944, 608);

@@ -1,4 +1,3 @@
-uniform vec3 attention;
 uniform vec2 ignition;
 out vec4 color;
 
@@ -14,13 +13,23 @@ void main() {
 	vec2 pixel = origin + vec2(gl_FragCoord.x, -gl_FragCoord.y);
 	vec2 lid = pixel - vec2(1011., 351.);
 	float edge = length(vec2(lid.x / 467., (lid.y + lid.x * .08) / 354.));
-	if (edge >= 1.) discard;
+	vec2 gaze = gazeOffset();
+	// Relight the painted eyelids and feathers outside the moving iris.
+	// Keep the sky repair beneath the displaced cliff intact.
+	float border = smoothstep(200.,420.,pixel.x) * (1. - smoothstep(1.05,1.76,edge));
+	border *= 1. - (1. - smoothstep(978.,1050.,pixel.x)) * smoothstep(578.,635.,pixel.y);
+	vec4 surround = vec4(0.);
+	if (edge > .77 || pixel.y > 650.) {
+		if (border <= 0. && edge >= 1.) discard;
+		vec3 lit = ember(paint(pixel,0.), exposureAt(pixel,gaze));
+		surround = vec4(lit,1.) * border;
+		if (edge >= 1.) { color = surround; return; }
+	}
 	float mask = 1. - smoothstep(.78, 1., edge);
 	mask *= 1. - smoothstep(654., 702., pixel.y);
 
 	float lock = attention.z;
-	vec2 gaze = attention.xy * vec2(127.,84.) + (1. - lock) * vec2(7. * sin(time * .78), 3. * sin(time * 1.31));
-	vec2 ray = pixel - vec2(1022., 335.) - gaze;
+	vec2 ray = pixel - center - gaze;
 	// The pupil contracts radially, keeping the same proportions throughout.
 	float pupil = 132. * mix(1., .32, lock);
 	float radius = length(ray);
@@ -34,7 +43,7 @@ void main() {
 	// An expanding pressure front pushes the moving filaments outwards.
 	float clock = ignition.x;
 	float distanceToFront = altitude - ignition.y * 620.;
-	float wave = exp(-abs(distanceToFront) * .026) * (1. - ignition.y);
+	float wave = exp(-abs(distanceToFront) * .026) * (1. - ignition.y) * smoothstep(0., .055, ignition.y);
 	float h = log(1. + max(altitude - 46. * wave, 0.) * .013);
 	const mat3 turn = mat3(.00, .80, .60, -.80, .36, -.48, -.60, -.48, .64);
 	vec3 gas = vec3(dir * 6.7, h * 2.45 - clock * .53);
@@ -72,5 +81,5 @@ void main() {
 	vec2 catchlight = ray + vec2(.16,.39) * pupil + gaze * .08;
 	flame += lock * vec3(1.,.65,.43) * (exp(-length(catchlight * vec2(.63,1.)) * .2)
 		+ .68 * exp(-length(catchlight - vec2(10.,7.)) * .55));
-	color = vec4(flame * mask, mask);
+	color = mix(surround, vec4(flame, 1.), mask);
 }

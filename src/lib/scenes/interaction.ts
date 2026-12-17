@@ -46,7 +46,9 @@ export class Iris {
 	}
 
 	get shake() {
-		return (10 * Math.exp(-this.pulse * 6) + 1.4 * this.lock) * (1 - this.pulse);
+		// Start each wave at rest rather than jumping the camera on a frame boundary.
+		const attack = Math.min(1, this.pulse / .055);
+		return attack * attack * (3 - 2 * attack) * (12 * Math.exp(-this.pulse * 6) + 1.4 * this.lock) * (1 - this.pulse);
 	}
 }
 
