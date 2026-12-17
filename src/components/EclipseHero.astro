@@ -9,6 +9,35 @@ const ru = locale === 'ru';
 const images = ['eclipse', 'structure', 'flock'];
 ---
 
+<script is:inline>
+	// Some in-app browsers resize even the small viewport as their bars move.
+	// Measure before first paint and only reflow the page on a width change.
+	(() => {
+		const body = document.body;
+		const mobile = matchMedia('(pointer: coarse) and (max-width: 62rem)');
+		let width;
+		function measure() {
+			if (mobile.matches && width === innerWidth) return;
+			width = innerWidth;
+			let height = innerHeight;
+			if (mobile.matches) {
+				const probe = document.createElement('div');
+				probe.style.cssText = 'position:fixed;visibility:hidden;height:100svh';
+				body.append(probe);
+				height = probe.offsetHeight || height;
+				probe.remove();
+				body.style.setProperty('--page-vh', height / 100 + 'px');
+			} else {
+				body.style.removeProperty('--page-vh');
+			}
+			const size = height <= 624 ? 'short' : height <= 816 ? 'compact' : 'regular';
+			if (body.dataset.heroSize !== size) body.dataset.heroSize = size;
+		}
+		measure();
+		window.addEventListener('resize', measure, {passive: true});
+	})();
+</script>
+
 <section class="hero" aria-label={ru ? 'Знакомство' : 'Introduction'} data-scene="0">
 	<div class="landscape" aria-hidden="true">
 		{images.map((image, index) => (
@@ -140,6 +169,9 @@ const images = ['eclipse', 'structure', 'flock'];
 		margin-top: -4.25rem;
 		background: #060607;
 	}
+	@media (max-width: 62rem) and (scripting: enabled) and (pointer: coarse) {
+		.hero { margin-top: 0; }
+	}
 	.hero[data-scene="1"] { --accent: #62d6ff; }
 	.hero[data-scene="2"] { --accent: #fa8df5; }
 	.hero[data-scene="1"] { touch-action: pan-y pinch-zoom; }
@@ -185,7 +217,7 @@ const images = ['eclipse', 'structure', 'flock'];
 	}
 	.hero-frame {
 		position: relative;
-		min-height: 100svh;
+		min-height: calc(100 * var(--page-vh, 1svh));
 		display: grid;
 		grid-template-rows: 1fr auto;
 		grid-template-columns: minmax(0, 1fr);
@@ -316,14 +348,14 @@ const images = ['eclipse', 'structure', 'flock'];
 		.art.eclipse { --size: 128vw; }
 	}
 	@media (max-width: 47rem), (max-aspect-ratio: 10/11) {
-		.hero-frame { padding-block: clamp(16rem, 48svh, 38rem) 1.6rem; }
-		.hero-intro { padding-block: 0 clamp(1.5rem, 4.5svh, 2.75rem); }
-		.landscape { height: clamp(20rem, 60svh, 48rem); }
-		.art.eclipse, .art.structure, .art.flock { --pivot: 54%; --size: clamp(38rem, 113svh, 94rem); }
+		.hero-frame { padding-block: clamp(16rem, 48 * var(--page-vh, 1svh), 38rem) 1.6rem; }
+		.hero-intro { padding-block: 0 clamp(1.5rem, 4.5 * var(--page-vh, 1svh), 2.75rem); }
+		.landscape { height: clamp(20rem, 60 * var(--page-vh, 1svh), 48rem); }
+		.art.eclipse, .art.structure, .art.flock { --pivot: 54%; --size: clamp(38rem, 113 * var(--page-vh, 1svh), 94rem); }
 		.art .plate { top: 43%; }
-		.structure .plate, .flock .plate { width: clamp(30rem, 90svh, 72rem); top: 42%; }
+		.structure .plate, .flock .plate { width: clamp(30rem, 90 * var(--page-vh, 1svh), 72rem); top: 42%; }
 		.art::after { background: linear-gradient(0deg, #060607 2%, #060607aa 16%, transparent 35% 75%, #060607cc 99%); }
-		h1 { font-size: min(22vw, 12svh); margin-top: .7rem; }
+		h1 { font-size: min(22vw, 12 * var(--page-vh, 1svh)); margin-top: .7rem; }
 		.hero-lead { font-size: clamp(.94rem, 3.75vw, 1.25rem); max-width: none; margin-top: .95rem; }
 		.hero-actions { margin-top: 1.55rem; }
 		.controls { gap: .5rem; }
@@ -332,22 +364,26 @@ const images = ['eclipse', 'structure', 'flock'];
 		.track { width: 3rem; }
 		.explore { font-size: .75rem; gap: .6rem; }
 	}
-	@media (max-width: 47rem) and (max-height: 51rem) {
-		.hero-frame { padding-block: max(14rem, 44svh) 1rem; }
-		.hero-intro { padding-bottom: 1.3rem; }
-		.hero-actions { margin-top: 1rem; }
-		.landscape { height: max(18rem, 54svh); }
-		.art.eclipse { --size: max(33rem, 99svh); }
-		.structure .plate, .flock .plate { width: max(27rem, 76svh); }
-		.hero-lead { font-size: .91rem; margin-top: .65rem; }
-		h1 { font-size: min(22vw, 11svh); }
+	@media (max-width: 47rem) {
+		:global(body[data-hero-size]:not([data-hero-size="regular"])) .hero {
+			.hero-frame { padding-block: max(14rem, 44 * var(--page-vh, 1svh)) 1rem; }
+			.hero-intro { padding-bottom: 1.3rem; }
+			.hero-actions { margin-top: 1rem; }
+			.landscape { height: max(18rem, 54 * var(--page-vh, 1svh)); }
+			.art.eclipse { --size: max(33rem, 99 * var(--page-vh, 1svh)); }
+			.structure .plate, .flock .plate { width: max(27rem, 76 * var(--page-vh, 1svh)); }
+			.hero-lead { font-size: .91rem; margin-top: .65rem; }
+			h1 { font-size: min(22vw, 11 * var(--page-vh, 1svh)); }
+		}
 	}
-	@media (max-width: 23rem) and (max-height: 39rem) {
-		.hero-frame { padding-block: 41svh .55rem; }
-		.hero-intro { padding-bottom: .7rem; }
-		.hero-actions { margin-top: .7rem; }
-		.hero-lead { font-size: .865rem; }
-		h1 { margin-top: .35rem; }
+	@media (max-width: 23rem) {
+		:global(body[data-hero-size="short"]) .hero {
+			.hero-frame { padding-block: calc(41 * var(--page-vh, 1svh)) .55rem; }
+			.hero-intro { padding-bottom: .7rem; }
+			.hero-actions { margin-top: .7rem; }
+			.hero-lead { font-size: .865rem; }
+			h1 { margin-top: .35rem; }
+		}
 	}
 	@media (max-width: 27rem) {
 		.explore { font-size: 0; gap: 0; width: 2.75rem; }

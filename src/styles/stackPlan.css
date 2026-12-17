@@ -239,17 +239,17 @@
 	.stack-stage .plan-choices button { font-size: clamp(.72rem, 3.2vw, .92rem); padding: .7em .78em; gap: .3em; }
 	.plan-choices { gap: .3rem; }
 	.stack-stage[data-plan] .stack-core { top: .25rem; }
-	.stack-stage[data-live][data-plan] .field { height: clamp(46rem,89svh,56rem); }
+	.stack-stage[data-live][data-plan] .field { height: clamp(46rem,89 * var(--page-vh, 1svh),56rem); }
 	.plan:not([hidden]) { grid-template-rows: auto minmax(0,1fr) 2.5rem; padding: 3.25rem 1.5% .3rem; }
 	.plan-heading { flex-direction: column; gap: .55rem; margin-top: 0; width: 100%; }
 	.stack-stage .plan-heading h3 { font-size: clamp(1.15rem, 5.65vw, 1.65rem); text-align: center; }
 	.stack-stage .plan-scale button { padding: .6em .63em; font-size: clamp(.68rem,2.95vw,.9rem); }
 	.plan-count { top: auto; right: 5%; bottom: .88rem; font-size: .75rem; }
 	.stack-stage .plan-back { position: static; grid-row: 3; justify-self: start; margin-left: 1rem; font-size: .8rem; padding: .42rem 1rem; }
-	.plan-map { --dial: clamp(2rem, min(9vw, 4.2svh), 2.15rem); margin: .5rem auto; }
-	.plan[data-level="0"] .plan-map { --dial: clamp(3.55rem, min(16vw, 9.5svh), 5rem); }
-	.plan[data-level="1"] .plan-map { --dial: clamp(2.6rem, min(11vw, 5.3svh), 3.2rem); }
-	.plan[data-level="2"] .plan-map { --dial: clamp(2.1rem, min(10vw, 4.6svh), 2.3rem); }
+	.plan-map { --dial: clamp(2rem, min(9vw, 4.2 * var(--page-vh, 1svh)), 2.15rem); margin: .5rem auto; }
+	.plan[data-level="0"] .plan-map { --dial: clamp(3.55rem, min(16vw, 9.5 * var(--page-vh, 1svh)), 5rem); }
+	.plan[data-level="1"] .plan-map { --dial: clamp(2.6rem, min(11vw, 5.3 * var(--page-vh, 1svh)), 3.2rem); }
+	.plan[data-level="2"] .plan-map { --dial: clamp(2.1rem, min(10vw, 4.6 * var(--page-vh, 1svh)), 2.3rem); }
 	.plan-scene[data-zoom="0"] { width: min(117cqw, 83cqh); }
 	.plan-scene[data-kind="receipts"][data-zoom="0"] { width: min(101cqw, 83cqh); }
 	.plan-scene[data-kind="receipts"][data-zoom="1"] { width: min(97cqw, 75cqh); }

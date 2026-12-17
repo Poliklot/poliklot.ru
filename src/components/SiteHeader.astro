@@ -156,6 +156,16 @@ const ru = locale === 'ru';
 	}
 	.nav-toggle { display: none; }
 	@media (max-width: 62rem) {
+		/* Keep the toolbar cover inside the fixed box. WebKit can clip
+		   overflow above a sticky layer while its toolbar is moving. */
+		@media (scripting: enabled) and (pointer: coarse) {
+			:global(.portfolio) .document-bar {
+				position: fixed;
+				inset: -6rem 0 auto;
+				border-top: 6rem solid var(--cut);
+			}
+			:global(.portfolio) .document-bar::before { content: none; }
+		}
 		.document-bar-inner { grid-template-columns: 1fr auto auto; gap: 1rem; }
 		.nav-toggle:not([hidden]) { display: grid; place-items: center; grid-column: 3; grid-row: 1; width: 2.75rem; height: 2.75rem; padding: 0; margin-right: -.55rem; background: transparent; color: inherit; border: 0; cursor: pointer; }
 		.nav-toggle[aria-expanded=false] path + path, .nav-toggle[aria-expanded=true] path:first-child { display: none; }

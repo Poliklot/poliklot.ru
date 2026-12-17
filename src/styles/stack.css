@@ -157,14 +157,14 @@
 	.directions:not([hidden]) { gap: .3rem; }
 }
 @media (max-width: 48rem) {
-	.stack-stage[data-live] .field { height: clamp(33rem, 68svh, 40rem); }
+	.stack-stage[data-live] .field { height: clamp(33rem, 68 * var(--page-vh, 1svh), 40rem); }
 }
 @media (max-width: 42rem) {
 	.stack-stage[data-live] h2 { font-size: 13.2vw; }
 	.stack-reading { height: 3.85rem; font-size: .75rem; }
 	.stack-selection { max-width: 57vw; }
 	.stack-stage[data-live] .tool span { display: none; }
-	.stack-stage[data-live] .field { height: clamp(30rem, 69svh, 40rem); }
+	.stack-stage[data-live] .field { height: clamp(30rem, 69 * var(--page-vh, 1svh), 40rem); }
 	.directions:not([hidden]) { max-width: 25rem; gap: .25rem; padding-inline: .35rem; margin-top: 1rem; }
 	.stack-stage .directions button { font-size: clamp(.72rem, 3.25vw, .87rem); }
 }
