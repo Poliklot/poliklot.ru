@@ -13,6 +13,8 @@ const period = 24;
 const rotorStart = 13.25;
 const rotorPeriod = 2;
 const page = themes.length - 1;
+const levels = {music: .8, effects: .8};
+type Channel = keyof typeof levels;
 let theme = page;
 let enabled = false;
 let mix: ReturnType<typeof createMix> | undefined;
@@ -38,21 +40,29 @@ function createMix(context: AudioContext, buffer: AudioBuffer, phase: number) {
 	const output = context.createGain();
 	output.gain.value = 0;
 	output.connect(context.destination);
+	const channels = {music: context.createGain(), effects: context.createGain()};
+	for (const channel of ['music', 'effects'] as const) {
+		channels[channel].gain.value = levels[channel];
+		channels[channel].connect(output);
+	}
+	function setVolume(channel: Channel, level: number) {
+		channels[channel].gain.setTargetAtTime(level, context.currentTime, .02);
+	}
 	const last = new Map<string, number>();
 	const start = context.currentTime + .012;
 
-	function voice(volume: number, rate = 1) {
+	function voice(volume: number, rate = 1, channel: Channel = 'effects') {
 		const source = context.createBufferSource();
 		source.buffer = buffer;
 		source.playbackRate.value = rate;
 		const gain = context.createGain();
 		gain.gain.value = volume;
-		source.connect(gain).connect(output);
+		source.connect(gain).connect(channels[channel]);
 		return {source, gain: gain.gain};
 	}
 
 	function loop(at: number, length: number, level: number, offset = 0) {
-		const {source, gain} = voice(level);
+		const {source, gain} = voice(level, 1, at === rotorStart ? 'effects' : 'music');
 		source.loop = true;
 		source.loopStart = at;
 		source.loopEnd = at + length;
@@ -91,7 +101,7 @@ function createMix(context: AudioContext, buffer: AudioBuffer, phase: number) {
 		source.start(now, offset, length);
 	}
 	const position = () => (phase + Math.max(0, context.currentTime - start)) % period;
-	return {output: output.gain, sound, fade, spin, position};
+	return {output: output.gain, sound, fade, spin, position, setVolume};
 }
 
 export function setTheme(scene = page) {
@@ -121,33 +131,64 @@ async function load(context: AudioContext, phase: number) {
 	return createMix(context, await context.decodeAudioData(await response.arrayBuffer()), phase);
 }
 
-export function mountSound(button: HTMLButtonElement) {
+export function mountSound(controls: HTMLElement) {
 	if (!window.AudioContext) return;
+	// On iOS, explicitly requested music belongs to the media playback session.
+	const {audioSession} = navigator as Navigator & {audioSession?: {type: string}};
+	function playback(active: boolean) {
+		if (!audioSession) return;
+		try { audioSession.type = active ? 'playback' : 'auto'; } catch { /* Optional browser hint. */ }
+	}
+	const button = controls.querySelector<HTMLButtonElement>('.sound')!;
 	const label = button.ariaLabel;
 	let context: AudioContext | undefined;
 	let loading: ReturnType<typeof load> | undefined;
 	let timer: number | undefined;
 	button.title = button.dataset.on!;
-	button.hidden = false;
+	for (const channel of ['music', 'effects'] as const) {
+		const input = controls.querySelector<HTMLInputElement>('#' + channel)!;
+		const value = input.previousElementSibling!;
+		const key = 'poliklot:volume:' + channel;
+		function update() {
+			levels[channel] = input.valueAsNumber / 100;
+			value.textContent = input.value + '%';
+			input.setAttribute('aria-valuetext', input.value + '%');
+			mix?.setVolume(channel, levels[channel]);
+		}
+		try {
+			const stored = localStorage.getItem(key);
+			if (stored !== null && /^([0-9]{1,2}|100)$/.test(stored)) input.value = stored;
+		} catch { /* Storage is optional in private tabs. */ }
+		update();
+		input.addEventListener('input', update);
+		input.addEventListener('change', () => {
+			try { localStorage.setItem(key, input.value); } catch { /* Session only. */ }
+		});
+	}
+	controls.hidden = false;
 
 	function sync() {
 		if (!context) return;
 		window.clearTimeout(timer);
 		const now = context.currentTime;
 		if (enabled && !document.hidden) {
-			mix?.output.setTargetAtTime(.74, now, .045);
+			playback(true);
+			mix?.output.setTargetAtTime(.925, now, .045);
 			if (context.state !== 'running') void context.resume();
 		} else {
 			mix?.spin(0);
 			mix?.output.setTargetAtTime(0, now, .012);
-			timer = window.setTimeout(() => void context?.suspend(), 100);
+			timer = window.setTimeout(() => {
+				void context?.suspend();
+				playback(false);
+			}, 100);
 		}
 	}
 	document.addEventListener('visibilitychange', sync);
 	// WebKit can require a new gesture after a full document navigation.
 	// Only resume a session that the listener already turned on in this tab.
 	function wake(event: Event) {
-		if (enabled && context?.state === 'suspended' && !document.hidden && !button.contains(event.target as Node)) {
+		if (enabled && context && context.state !== 'running' && !document.hidden && !button.contains(event.target as Node)) {
 			void context.resume();
 		}
 	}

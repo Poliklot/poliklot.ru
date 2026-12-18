@@ -1,0 +1,141 @@
+---
+import type {Locale} from '../data/site';
+interface Props {locale: Locale;}
+const ru = Astro.props.locale === 'ru';
+const settings = ru ? 'Настройки звука' : 'Sound settings';
+const channels = [
+	['music', ru ? 'Музыка' : 'Music'],
+	['effects', ru ? 'Эффекты' : 'Effects'],
+];
+---
+
+<div class="audio-controls" hidden>
+	<button type="button" class="sound" aria-pressed="false"
+		aria-label={ru ? 'Звук сайта' : 'Site sound'}
+		data-on={ru ? 'Включить звук' : 'Enable sound'}
+		data-off={ru ? 'Выключить звук' : 'Mute sound'}
+		data-retry={ru ? 'Звук недоступен. Повторить' : 'Sound unavailable. Retry'}>
+		<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+			stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M2 9h4l5-4v14l-5-4H2Z"/>
+			<path class="mute" d="m16 9.5 5 5m0-5-5 5"/>
+			<g class="waves"><path d="M15 10v4"/><path d="M18 7v10"/><path d="M21 9v6"/></g>
+		</svg>
+	</button>
+	<button class="mixer" type="button" aria-label={settings} title={settings} aria-controls="sound-levels" aria-expanded="false">
+		<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+			<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+		</svg>
+	</button>
+	<div class="levels" id="sound-levels" role="group" aria-label={settings} hidden>
+		{channels.map(([id, name]) => (
+			<div class="channel">
+				<label for={id}>{name}</label>
+				<span aria-hidden="true">80%</span>
+				<input type="range" min="0" max="100" value="80" id={id} />
+			</div>
+		))}
+	</div>
+</div>
+
+<script>
+	import {mountSound} from '../lib/siteSound';
+	const controls = document.querySelector<HTMLElement>('.audio-controls')!;
+	const toggle = controls.querySelector<HTMLButtonElement>('.mixer')!;
+	const levels = controls.querySelector<HTMLElement>('.levels')!;
+	mountSound(controls);
+
+	function setPanel(open: boolean) {
+		levels.hidden = !open;
+		toggle.setAttribute('aria-expanded', String(open));
+	}
+	toggle.addEventListener('click', () => setPanel(levels.hasAttribute('hidden')));
+	document.addEventListener('pointerdown', event => {
+		if (!levels.hidden && !controls.contains(event.target as Node)) setPanel(false);
+	});
+	document.addEventListener('focusin', event => {
+		if (!levels.hidden && !controls.contains(event.target as Node)) setPanel(false);
+	});
+	document.addEventListener('keydown', event => {
+		if (event.key === 'Escape' && !levels.hidden) {
+			setPanel(false);
+			toggle.focus();
+		}
+	});
+</script>
+
+<style>
+	.audio-controls {
+		--gold: #894600;
+		position: relative;
+		display: flex;
+		flex: none;
+		color: var(--gold);
+		border-radius: 2rem;
+		background: color-mix(in srgb, var(--gold) 9%, var(--cut));
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent);
+	}
+	:global(.portfolio) .audio-controls { --gold: #ffd47c; }
+	button {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		color: inherit;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+		border-radius: 50%;
+		touch-action: manipulation;
+		transition: color .22s, background-color .22s, box-shadow .22s;
+	}
+	svg { pointer-events: none; }
+	.audio-controls[hidden], .sound[aria-pressed=false] .waves, .sound[aria-pressed=true] .mute { display: none; }
+	.sound[aria-pressed=true], button:focus-visible, .mixer[aria-expanded=true] {
+		background: var(--gold);
+		color: var(--cut);
+		box-shadow: 0 0 1.1rem color-mix(in srgb, var(--gold) 25%, transparent);
+	}
+	.sound[aria-busy=true] { opacity: .7; }
+	@media (hover: hover) {
+		button:hover { background: var(--gold); color: var(--cut); }
+	}
+	.levels {
+		position: absolute;
+		inset: calc(100% + .75rem) auto auto 0;
+		width: min(17rem, 90vw);
+		padding: 1.1rem 1.3rem .6rem;
+		border-radius: 1.25rem;
+		border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
+		background: color-mix(in srgb, var(--cut) 95%, var(--gold));
+		color: var(--ink);
+		box-shadow: 0 .75rem 2rem #0003;
+	}
+	.channel { display: grid; grid-template-columns: 1fr auto; align-items: center; font: 560 .93rem/1.3 var(--font); }
+	.channel + .channel { margin-top: .35rem; }
+	.channel span { color: var(--gold); font-variant-numeric: tabular-nums; }
+	input {
+		grid-column: 1 / -1;
+		margin: 0;
+		width: 100%;
+		height: 2.75rem;
+		cursor: pointer;
+		touch-action: pan-y;
+		accent-color: var(--gold);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		svg { transition: transform .2s; }
+		button:active svg { transform: scale(.83); }
+		.sound[aria-pressed=true] .waves path { transform-origin: center; animation: meter .52s var(--delay, 0s) ease-in-out infinite alternate; }
+		.waves path:nth-child(2) { --delay: -.3s; }
+		.waves path:nth-child(3) { --delay: -.17s; }
+		@keyframes meter { from { transform: scaleY(.5); } to { transform: scaleY(1.34); } }
+		.levels:not([hidden]) { animation: reveal .18s ease-out; }
+		@keyframes reveal { from { opacity: 0; transform: translateY(-5px); } }
+	}
+	@media (max-width: 32rem) {
+		.audio-controls { position: static; }
+		.levels { width: min(17rem, 100vw - 3rem); }
+	}
+</style>

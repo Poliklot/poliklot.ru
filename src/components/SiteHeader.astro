@@ -1,5 +1,6 @@
 ---
 import {copy, type Locale} from '../data/site';
+import SoundControl from './SoundControl.astro';
 import {LinkArrow} from './GravityUI';
 
 interface Props {locale: Locale; languageHref: string; home: string;}
@@ -19,18 +20,7 @@ const ru = locale === 'ru';
 				</svg>
 				<span>Poliklot</span>
 			</a>
-			<button type="button" class="sound" hidden aria-pressed="false"
-				aria-label={ru ? 'Звук сайта' : 'Site sound'}
-				data-on={ru ? 'Включить звук' : 'Enable sound'}
-				data-off={ru ? 'Выключить звук' : 'Mute sound'}
-				data-retry={ru ? 'Звук недоступен. Повторить' : 'Sound unavailable. Retry'}>
-				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-					stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-					<path d="M2 9h4l5-4v14l-5-4H2Z"/>
-					<path class="mute" d="m16 9.5 5 5m0-5-5 5"/>
-					<g class="waves"><path d="M15 10v4"/><path d="M18 7v10"/><path d="M21 9v6"/></g>
-				</svg>
-			</button>
+			<SoundControl locale={locale} />
 		</div>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="navigation" aria-label={ru ? 'Меню' : 'Menu'} hidden>
 			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
@@ -57,9 +47,7 @@ const ru = locale === 'ru';
 </header>
 
 <script>
-	import {mountSound} from '../lib/siteSound';
 	const header = document.querySelector<HTMLElement>('.document-bar')!;
-	mountSound(header.querySelector<HTMLButtonElement>('.sound')!);
 	const toggle = header.querySelector<HTMLButtonElement>('.nav-toggle')!;
 	const setMenu = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
 	toggle.hidden = false;
@@ -126,38 +114,7 @@ const ru = locale === 'ru';
 	}
 	a { display: inline-flex; align-items: center; text-decoration: none; transition: color .2s, background-color .22s, box-shadow .22s, scale .2s; }
 	a:hover { color: var(--accent); }
-	.identity { display: flex; align-items: center; gap: clamp(.5rem, 1.15vw, 1.4rem); }
-	.sound {
-		--gold: #8d4700;
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		padding: 0;
-		flex: none;
-		color: var(--gold);
-		border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--gold) 9%, var(--cut));
-		cursor: pointer;
-		touch-action: manipulation;
-		transition: color .22s, background-color .22s, box-shadow .22s;
-	}
-	:global(.portfolio) .sound { --gold: #ffd47c; }
-	.sound[hidden], .sound[aria-pressed=false] .waves, .sound[aria-pressed=true] .mute { display: none; }
-	.sound:is(:hover, :focus-visible, [aria-pressed=true]) {
-		background: var(--gold);
-		color: var(--cut);
-		box-shadow: 0 0 1.1rem color-mix(in srgb, var(--gold) 25%, transparent);
-	}
-	.sound[aria-busy=true] { opacity: .7; }
-	@media (prefers-reduced-motion: no-preference) {
-		.sound:active svg { transform: scale(.83); }
-		.sound[aria-pressed=true] .waves path { transform-origin: center; animation: meter .52s var(--delay, 0s) ease-in-out infinite alternate; }
-		.waves path:nth-child(2) { --delay: -.3s; }
-		.waves path:nth-child(3) { --delay: -.17s; }
-		@keyframes meter { from { transform: scaleY(.5); } to { transform: scaleY(1.34); } }
-	}
+	.identity { position: relative; display: flex; align-items: center; gap: clamp(.5rem, 1.15vw, 1.4rem); }
 	.brand-mark {
 		width: fit-content;
 		gap: .55rem;
@@ -208,6 +165,11 @@ const ru = locale === 'ru';
 		.site-nav, .header-actions, .document-bar-inner { gap: 1rem; }
 		.identity { gap: .55rem; }
 	}
+	@media (min-width: 62.01rem) and (max-width: 66rem) {
+		.brand-mark { font-size: 1.22rem; }
+		.brand-mark svg { width: 2.35rem; }
+		.site-nav { gap: .75rem; }
+	}
 	@media (max-width: 62rem) {
 		.document-bar-inner { grid-template-columns: 1fr auto auto; gap: 1rem; }
 		.nav-toggle:not([hidden]) { display: grid; place-items: center; grid-column: 3; grid-row: 1; width: 2.75rem; height: 2.75rem; padding: 0; margin-right: -.55rem; background: transparent; color: inherit; border: 0; cursor: pointer; }
@@ -240,15 +202,20 @@ const ru = locale === 'ru';
 		.header-contact :global(svg) { display: none; }
 		.header-contact { padding-inline: .62rem; white-space: nowrap; }
 	}
-	@media (max-width: 25.5rem) {
+	@media (max-width: 27.5rem) {
 		.brand-mark { font-size: 1.04rem; gap: .2rem; }
 		.identity { gap: .3rem; }
 		.header-actions, .document-bar-inner { gap: .48rem; }
 		.header-contact { padding-inline: .5rem; }
 	}
-	@media (max-width: 23.4rem) {
+	@media (max-width: 26.4rem) {
 		.brand-mark span { display: none; }
 		.brand-mark svg { width: 2.6rem; }
+	}
+	@media (max-width: 22rem) {
+		.brand-mark svg { width: 2rem; }
+		.header-actions, .document-bar-inner { gap: .28rem; }
+		.header-contact { padding-inline: .35rem; }
 	}
 	@media (scripting: none) {
 		.document-bar { position: relative; }
