@@ -5,6 +5,8 @@ import {LinkArrow} from './GravityUI';
 
 interface Props {locale: Locale; languageHref: string; home: string;}
 const {locale, languageHref, home} = Astro.props;
+// Keep query strings and the running audio graph when navigating this page.
+const sectionBase = Astro.url.pathname === home ? '' : home;
 const t = copy[locale];
 const ru = locale === 'ru';
 ---
@@ -12,7 +14,7 @@ const ru = locale === 'ru';
 <header class="document-bar">
 	<div class="page-width document-bar-inner">
 		<div class="identity">
-			<a class="brand-mark" href={home} aria-label={ru ? 'Poliklot, главная' : 'Poliklot, home'}>
+			<a class="brand-mark" href={sectionBase || '#content'} aria-label={ru ? 'Poliklot, главная' : 'Poliklot, home'}>
 				<svg width="48" height="42" viewBox="0 0 56 48" fill="currentColor" aria-hidden="true" focusable="false">
 					<path d="M1 30C0 23 3 19 10 18l-3-3 15-1L53 3 42 14l12-3-15 12 10-2-20 17 2-7-15 14 4-10-10 5 9-12c-6-2-14-2-17 5l-1-3Z"/>
 					<path d="M6 22c8-4 16 6 25-2l10-6-21 6c-6-1-11-1-14 2Zm17 6 15-6-14 11 4-6-5 1Z" fill="var(--cut)"/>
@@ -28,10 +30,10 @@ const ru = locale === 'ru';
 			</svg>
 		</button>
 		<nav class="site-nav" id="navigation" aria-label={ru ? 'Навигация' : 'Navigation'}>
-			<a href={home + '#scope'}>{t.nav.scope}</a>
-			<a href={home + '#projects'}>{t.projectsTitle}</a>
-			<a href={home + '#stack'}>{t.nav.stack}</a>
-			<a href={home + '#experience'}>{t.nav.experience}</a>
+			<a href={sectionBase + '#scope'}>{t.nav.scope}</a>
+			<a href={sectionBase + '#projects'}>{t.projectsTitle}</a>
+			<a href={sectionBase + '#stack'}>{t.nav.stack}</a>
+			<a href={sectionBase + '#experience'}>{t.nav.experience}</a>
 			{ru && <a href="/articles/">Материалы</a>}
 		</nav>
 		<div class="header-actions">
@@ -41,7 +43,7 @@ const ru = locale === 'ru';
 				</svg>
 				{ru ? 'EN' : 'RU'}
 			</a>
-			<a class="header-contact" href={home + '#contact'}>{t.headerContact} <LinkArrow /></a>
+			<a class="header-contact" href={sectionBase + '#contact'}>{t.headerContact} <LinkArrow /></a>
 		</div>
 	</div>
 </header>
@@ -52,7 +54,7 @@ const ru = locale === 'ru';
 	const setMenu = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
 	toggle.hidden = false;
 	toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
-	document.addEventListener('click', event => {
+	document.body.addEventListener('click', event => {
 		if (toggle.getAttribute('aria-expanded') === 'true' && !toggle.contains(event.target as Node)) setMenu(false);
 	});
 	header.addEventListener('focusout', event => {

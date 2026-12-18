@@ -50,7 +50,8 @@ const channels = [
 		toggle.setAttribute('aria-expanded', String(open));
 	}
 	toggle.addEventListener('click', () => setPanel(levels.hasAttribute('hidden')));
-	document.addEventListener('pointerdown', event => {
+	// iPhone Mirroring sends an extra pointerdown to <html> outside the viewport.
+	document.body.addEventListener('pointerdown', event => {
 		if (!levels.hidden && !controls.contains(event.target as Node)) setPanel(false);
 	});
 	document.addEventListener('focusin', event => {
