@@ -5,7 +5,7 @@ import {projects} from '../src/data/projects.ts';
 import {publishedArticles} from '../src/data/articles.ts';
 
 const coverPath = '/og-poliklot-2026-12-eclipse.jpg';
-const videoPath = '/share/poliklot-eye-v2.mp4';
+const videoPath = '/share/poliklot-eye-v3.mp4';
 
 function schemas(html) {
 	return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -59,6 +59,14 @@ for (const article of publishedArticles) {
 }
 
 for (const asset of [coverPath, videoPath]) {
-	assert.deepEqual(await readFile(new URL(`../dist${asset}`, import.meta.url)), await readFile(new URL(`../public${asset}`, import.meta.url)));
+	const built = await readFile(new URL(`../dist${asset}`, import.meta.url));
+	assert.deepEqual(built, await readFile(new URL(`../public${asset}`, import.meta.url)));
+	if (asset === videoPath) {
+		// Telegram treats a video-only MP4 as a narrower GIF. Keep the silent AAC track.
+		const media = built.indexOf('mdat');
+		assert.ok(media > 0);
+		const header = built.subarray(0, media);
+		assert.ok(header.includes('moov') && header.includes('avc1') && header.includes('mp4a'));
+	}
 }
 console.log(`Personal brand checked: RU/EN identity, ${projects.length} projects, AI team, author links and social previews.`);
