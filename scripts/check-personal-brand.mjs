@@ -5,6 +5,7 @@ import {projects} from '../src/data/projects.ts';
 import {publishedArticles} from '../src/data/articles.ts';
 
 const coverPath = '/og-poliklot-2026-12-eclipse.jpg';
+const videoPath = '/share/poliklot-eye-v1.mp4';
 
 function schemas(html) {
 	return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -39,18 +40,25 @@ for (const locale of ['ru', 'en']) {
 		assert.ok(html.includes(`href="${project.url}"`));
 	}
 	assert.ok(html.includes(`property="og:image" content="https://poliklot.ru${coverPath}"`));
+	assert.ok(html.includes(`property="og:video" content="https://poliklot.ru${videoPath}"`));
+	assert.ok(html.includes('property="og:video:type" content="video/mp4"'));
+	assert.ok(html.includes('property="og:video:width" content="1280"'));
+	assert.ok(html.includes('property="og:video:height" content="720"'));
+	assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
 	assert.ok(html.includes(`name="twitter:image" content="https://poliklot.ru${coverPath}"`));
 	assert.ok(!('jobTitle' in people[0]), 'Do not invent a job title for the personal profile');
 }
 
 for (const article of publishedArticles) {
 	const html = await readFile(new URL(`../dist/articles/${article.slug}/index.html`, import.meta.url), 'utf8');
+	assert.ok(!html.includes('property="og:video'), `${article.slug}: unexpected profile video`);
 	const graph = schemas(html);
 	assert.equal(graph.find(entry => entry['@type'] === 'Person').description, copy.ru.lead, 'An article topic must not become the author biography');
 	assert.equal(graph.find(entry => entry['@type'] === 'TechArticle').author['@id'], 'https://poliklot.ru/#igor-poliklot');
 	assert.ok(html.includes('href="/#about"'), `${article.slug}: visible author link`);
 }
 
-const cover = await readFile(new URL(`../public${coverPath}`, import.meta.url));
-assert.deepEqual(await readFile(new URL(`../dist${coverPath}`, import.meta.url)), cover);
-console.log(`Personal brand checked: RU/EN identity, ${projects.length} projects, AI team, author links and social cover.`);
+for (const asset of [coverPath, videoPath]) {
+	assert.deepEqual(await readFile(new URL(`../dist${asset}`, import.meta.url)), await readFile(new URL(`../public${asset}`, import.meta.url)));
+}
+console.log(`Personal brand checked: RU/EN identity, ${projects.length} projects, AI team, author links and social previews.`);
