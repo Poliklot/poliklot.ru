@@ -5,7 +5,7 @@ import {projects} from '../src/data/projects.ts';
 import {publishedArticles} from '../src/data/articles.ts';
 
 const coverPath = '/og-poliklot-2026-12-eclipse.jpg';
-const videoPath = '/share/poliklot-eye-v1.mp4';
+const videoPath = '/share/poliklot-eye-v2.mp4';
 
 function schemas(html) {
 	return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -42,8 +42,8 @@ for (const locale of ['ru', 'en']) {
 	assert.ok(html.includes(`property="og:image" content="https://poliklot.ru${coverPath}"`));
 	assert.ok(html.includes(`property="og:video" content="https://poliklot.ru${videoPath}"`));
 	assert.ok(html.includes('property="og:video:type" content="video/mp4"'));
-	assert.ok(html.includes('property="og:video:width" content="1280"'));
-	assert.ok(html.includes('property="og:video:height" content="720"'));
+	assert.ok(html.includes('property="og:video:width" content="1200"'));
+	assert.ok(html.includes('property="og:video:height" content="630"'));
 	assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
 	assert.ok(html.includes(`name="twitter:image" content="https://poliklot.ru${coverPath}"`));
 	assert.ok(!('jobTitle' in people[0]), 'Do not invent a job title for the personal profile');
