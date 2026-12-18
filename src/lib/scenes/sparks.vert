@@ -15,7 +15,7 @@ void main() {
 	}
 	vec2 drift = vec2(sin(index * 31.), cos(index * 5.17)) * (2. + age * age * 45.);
 	gl_Position = project(course(seed, t) + (trail ? vec2(0.) : drift + vec2(0., 23. * age * age)));
-	gl_PointSize = (trail ? 14. : 7. + 13. * random) * (1. - age * .55);
+	gl_PointSize = density * (trail ? 14. : 7. + 13. * random) * (1. - age * .55);
 	float light = (1. - age) * smoothstep(0., .12, min(t, 1. - t));
 	vec3 hue = mix(plumageColor(), vec3(1.,.79,.47), .43 * random);
 	plume = vec4((trail ? .19 : 1.3) * hue, .035) * light;

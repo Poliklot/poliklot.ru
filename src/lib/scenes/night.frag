@@ -1,7 +1,7 @@
 out vec4 color;
 
 void main() {
-	vec2 p = origin + vec2(gl_FragCoord.x, -gl_FragCoord.y);
+	vec2 p = painting(gl_FragCoord.xy);
 	float horizon = 652. - abs(p.x - 1030.) * .28;
 	float mask = (1. - smoothstep(horizon - 84., horizon + 28., p.y)) * smoothstep(200., 260., p.x);
 	vec3 sky = vec3(.022, .013, .043);

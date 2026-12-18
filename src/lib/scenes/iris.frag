@@ -10,7 +10,7 @@ vec3 fire(float heat) {
 }
 
 void main() {
-	vec2 pixel = origin + vec2(gl_FragCoord.x, -gl_FragCoord.y);
+	vec2 pixel = painting(gl_FragCoord.xy);
 	vec2 lid = pixel - vec2(1011., 351.);
 	float edge = length(vec2(lid.x / 467., (lid.y + lid.x * .08) / 354.));
 	vec2 gaze = gazeOffset();

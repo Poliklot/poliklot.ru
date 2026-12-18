@@ -29,6 +29,7 @@ export function animateHero(hero: HTMLElement) {
 	let stage: ReturnType<typeof createStage>;
 	let render: ((motion: Motion) => void) | undefined;
 	let scene = 0, frame = 0, last = 0, lastShade = 0;
+	let frameMs = 1000 / 60;
 	let visible = false, paused = false, inHero = false;
 	const tower = new Tower();
 	const m: Motion = {time: 0, x: 0, y: 0, nearX: 0, nearY: 0, iris: new Iris(), flock: new Flock(), tower};
@@ -42,13 +43,15 @@ export function animateHero(hero: HTMLElement) {
 		if (!letters) return;
 		const {width, height} = letters.canvas;
 		const {light, lines} = materials[scene];
+		const scale = source === canvas ? canvas.width / 1536 : 1;
 		// Keep the letters readable even in the gaps between the floors.
 		letters.globalCompositeOperation = 'source-over';
 		letters.fillStyle = light;
 		letters.fillRect(0, 0, width, height);
 		letters.globalCompositeOperation = 'screen';
 		for (const [i, [left, top, w, h]] of lines.entries()) {
-			letters.drawImage(source, left - (source === canvas ? 196 : 0), top, w, h, 0, i * height / 2, width, height / 2);
+			const x = left - (source === canvas ? 196 : 0);
+			letters.drawImage(source, x * scale, top * scale, w * scale, h * scale, 0, i * height / 2, width, height / 2);
 		}
 	}
 
@@ -104,9 +107,14 @@ export function animateHero(hero: HTMLElement) {
 		if (render) {
 			aim(step);
 			render(m);
-			// The colour wash is sampled from WebGL. Limit this cross-canvas
-			// copy on touch devices, never the glyphs or the scene itself.
-			if (!step || !touch.matches || now - lastShade >= 30) {
+			// Never expose an empty buffer (or the previous scene) while
+			// the first WebGL frame is pending. The painting stays underneath.
+			if (canvas.hidden) canvas.hidden = false;
+			// WebGL -> 2D copies can stall WebKit under load. Back off only
+			// the colour wash, keeping the scene and letter physics live.
+			if (step) frameMs += (step * 1000 - frameMs) * .1;
+			const shadeInterval = frameMs > 24 ? 100 : 30;
+			if (!step || !touch.matches || now - lastShade >= shadeInterval) {
 				shadeTitle(canvas);
 				lastShade = now;
 			}
@@ -125,8 +133,8 @@ export function animateHero(hero: HTMLElement) {
 		if (!active) sound.spin(0);
 		if (document.hidden || !visible) release();
 		button.hidden = cloth.hidden = reduced.matches;
-		canvas.hidden = reduced.matches || !render;
 		if (reduced.matches || !render) {
+			canvas.hidden = true;
 			plate.style.translate = cloth.style.translate = '';
 			release();
 			delete hero.dataset.grab;
@@ -152,8 +160,10 @@ export function animateHero(hero: HTMLElement) {
 			console.warn('Hero scene unavailable', error);
 			render = undefined;
 		}
-		canvas.hidden = !render;
-		if (!render) shadeTitle(image);
+		if (!render) {
+			canvas.hidden = true;
+			shadeTitle(image);
+		}
 		frame = requestAnimationFrame(draw);
 	}
 	const changeScene = (index: number) => {

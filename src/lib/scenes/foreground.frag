@@ -4,7 +4,7 @@ uniform bool repair;
 out vec4 color;
 
 void main() {
-	vec2 pixel = origin + vec2(gl_FragCoord.x, -gl_FragCoord.y);
+	vec2 pixel = painting(gl_FragCoord.xy);
 	vec2 p = repair ? pixel : pixel - offset;
 	vec2 local = p - belt;
 	bool red = belt.y < 530.;

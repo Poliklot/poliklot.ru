@@ -6,7 +6,7 @@ flat in int tier;
 out vec4 color;
 
 void main() {
-	vec3 glow = coreLight(origin + vec2(gl_FragCoord.x, -gl_FragCoord.y));
+	vec3 glow = coreLight(painting(gl_FragCoord.xy));
 	vec3 glass = paint(uv, 0.);
 	// The traveller is a separate foreground silhouette. Continue the
 	// foundation behind his head so that it cannot drift with the tower.

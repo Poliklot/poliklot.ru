@@ -44,7 +44,7 @@ const images = ['eclipse', 'structure', 'flock'];
 			<div class:list={['art', image, {active: !index}]}>
 				<div class="plate">
 					<img src={`/scenes/${image}.webp`} width="1732" height="908" alt="" aria-hidden="true" draggable="false" fetchpriority={index ? 'low' : 'high'} />
-					{!index && <canvas class="stage" width="1536" height="908" aria-hidden="true"></canvas>}
+					{!index && <canvas class="stage" width="1536" height="908" aria-hidden="true" hidden></canvas>}
 					{!index && <canvas class="cloth" width="256" height="192" aria-hidden="true"></canvas>}
 				</div>
 			</div>
@@ -186,7 +186,6 @@ const images = ['eclipse', 'structure', 'flock'];
 		--size: min(111vw, 198svh);
 		--pivot: 73%;
 		opacity: 0;
-		transition: opacity .1s;
 	}
 	.art.active { opacity: 1; }
 	.art .plate {
@@ -332,6 +331,9 @@ const images = ['eclipse', 'structure', 'flock'];
 	}
 	.landscape, svg { pointer-events: none; user-select: none; -webkit-user-drag: none; }
 	@media (prefers-reduced-motion: no-preference) {
+		/* Keep the outgoing painting opaque behind the incoming one. */
+		.art { transition: opacity .1s step-end; }
+		.art.active { z-index: 1; transition-timing-function: ease; }
 		.active .plate { animation: approach 2.5s cubic-bezier(.15,.55,.3,1) both; }
 		.paused .active .plate { animation-play-state: paused; }
 		.roles p.active, .hero-lead p.active { animation: scene-in .5s ease-out; }

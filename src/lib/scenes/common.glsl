@@ -6,11 +6,15 @@ uniform sampler2D art;
 uniform sampler3D field;
 uniform float time;
 uniform vec2 look;
+uniform float density;
 
 // All geometry shares the coordinates of the original 1732 × 908 painting.
 const vec2 size = vec2(1732., 908.);
 const vec2 origin = vec2(196., 908.);
 const vec2 extent = vec2(1536., -908.);
+vec2 painting(vec2 pixel) {
+	return origin + pixel * vec2(1., -1.) / density;
+}
 vec4 project(vec2 p) {
 	return vec4(2. * (p - origin) / extent - 1., 0., 1.);
 }

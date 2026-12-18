@@ -1,7 +1,7 @@
 out vec4 color;
 
 void main() {
-	vec2 p = origin + vec2(gl_FragCoord.x, -gl_FragCoord.y);
+	vec2 p = painting(gl_FragCoord.xy);
 	float side = abs(p.x - 1132.) / (p.x < 1132. ? 468. : 314.);
 	float top = mix(3., 150., side);
 	float bottom = mix(595., 541., side);

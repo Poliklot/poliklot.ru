@@ -89,7 +89,9 @@
 	-webkit-tap-highlight-color: transparent;
 	transition: opacity .32s;
 }
-.stack-stage[data-moving] .tool:not([data-hot],[data-peer]) { will-change: transform; }
+@media (pointer: fine) {
+	.stack-stage[data-moving] .tool:not([data-hot],[data-peer]) { will-change: transform; }
+}
 .stack-stage[data-live] .tool::before { content: ''; position: absolute; inset: -5px; }
 .stack-stage .tool > * { pointer-events: none; }
 .stack-stage[data-live] .tool:focus-visible { outline: 4px dotted var(--accent); outline-offset: 4px; }
@@ -176,7 +178,7 @@
 @media (prefers-reduced-motion: reduce) {
 	.stack-stage[data-live] .tool { touch-action: auto; cursor: pointer; }
 }
-.stack-stage:not([data-moving]) .tool .stack-mark * { animation-play-state: paused; }
+.stack-stage:not([data-moving]) .tool[data-hot] .stack-mark * { animation-play-state: paused; }
 
 /* Motion inside the marks stays independent of the field's translation and tilt. */
 .stack-mark :is(.electron, .wireframe, .keystrokes, .build-step) { opacity: 0; }

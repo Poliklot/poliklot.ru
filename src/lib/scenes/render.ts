@@ -35,6 +35,11 @@ void main() {
 }`;
 
 export function createStage(canvas: HTMLCanvasElement, images: NodeListOf<HTMLImageElement>, ready: (scene: number) => void) {
+	// Match the small phone plates at about two samples per CSS pixel.
+	// Geometry, gestures and material coordinates stay in painting space.
+	const density = matchMedia('(pointer: coarse) and (max-width: 47rem)').matches ? .75 : 1;
+	canvas.width = 1536 * density;
+	canvas.height = 908 * density;
 	const gl = canvas.getContext('webgl2', {antialias: false, depth: false, powerPreference: 'low-power'});
 	if (!gl) return;
 	const parallel = gl.getExtension('KHR_parallel_shader_compile');
@@ -85,6 +90,7 @@ export function createStage(canvas: HTMLCanvasElement, images: NodeListOf<HTMLIm
 		}
 		gl.useProgram(program);
 		gl.uniform1i(gl.getUniformLocation(program, 'field'), 1);
+		gl.uniform1f(gl.getUniformLocation(program, 'density'), density);
 		const clock = gl.getUniformLocation(program, 'time');
 		const gaze = gl.getUniformLocation(program, 'look');
 		const belt = gl.getUniformLocation(program, 'belt');
@@ -155,6 +161,8 @@ export function createStage(canvas: HTMLCanvasElement, images: NodeListOf<HTMLIm
 		}
 	};
 	void warm();
+	const clip = (x: number, y: number, width: number, height: number) =>
+		gl.scissor(x * density, y * density, width * density, height * density);
 	return (scene: number, pin: number[]) => {
 		const foreground = front;
 		const layers = programs[scene];
@@ -164,13 +172,13 @@ export function createStage(canvas: HTMLCanvasElement, images: NodeListOf<HTMLIm
 			gl.bindTexture(gl.TEXTURE_2D, texture);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.enable(gl.SCISSOR_TEST);
-			gl.scissor(0, 0, 944, 484);
+			clip(0, 0, 944, 484);
 			foreground(m, pin, true);
-			if (scene === 1) gl.scissor(128, 48, 1408, 860);
-			else if (scene === 0) gl.scissor(0, 0, 1536, 908);
-			else gl.scissor(0, 140, 1536, 768);
+			if (scene === 1) clip(128, 48, 1408, 860);
+			else if (scene === 0) clip(0, 0, 1536, 908);
+			else clip(0, 140, 1536, 768);
 			for (const draw of layers) draw(m, pin);
-			gl.scissor(0, 0, 944, 608);
+			clip(0, 0, 944, 608);
 			foreground(m, pin);
 			gl.disable(gl.SCISSOR_TEST);
 		};
