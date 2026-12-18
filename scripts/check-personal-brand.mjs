@@ -5,7 +5,7 @@ import {projects} from '../src/data/projects.ts';
 import {publishedArticles} from '../src/data/articles.ts';
 
 const coverPath = '/og-poliklot-2026-12-eclipse.jpg';
-const videoPath = '/share/poliklot-eye-v3.mp4';
+const videoPath = '/share/poliklot-eye-v4.mp4';
 
 function schemas(html) {
 	return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
