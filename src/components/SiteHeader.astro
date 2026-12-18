@@ -55,7 +55,21 @@ const ru = locale === 'ru';
 	toggle.hidden = false;
 	toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
 	document.body.addEventListener('click', event => {
-		if (toggle.getAttribute('aria-expanded') === 'true' && !toggle.contains(event.target as Node)) setMenu(false);
+		const target = event.target as Element;
+		if (toggle.getAttribute('aria-expanded') === 'true' && !toggle.contains(target)) setMenu(false);
+
+		// In-app browsers can reload the document even for fragment links.
+		// Keep section navigation in the current document and audio session.
+		if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+		const link = target.closest<HTMLAnchorElement>('.document-bar a[href^="#"], .hero a[href^="#"]');
+		if (!link || link.target || link.hasAttribute('download')) return;
+		const section = document.getElementById(link.hash.slice(1));
+		if (!section) return;
+		event.preventDefault();
+		if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+		section.scrollIntoView();
+		if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+		section.focus({preventScroll: true});
 	});
 	header.addEventListener('focusout', event => {
 		if (!header.contains(event.relatedTarget as Node)) setMenu(false);

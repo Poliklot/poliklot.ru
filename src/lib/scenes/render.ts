@@ -51,7 +51,7 @@ export function createStage(canvas: HTMLCanvasElement) {
 	gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 
-	const layer = (fragment: string, vertex = screen, count = 3, instances = 1, mode: number = gl.TRIANGLES) => {
+	const compile = (fragment: string, vertex = screen, count = 3, instances = 1, mode: number = gl.TRIANGLES) => {
 		const program = gl.createProgram();
 		for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
 			const shader = gl.createShader(type);
@@ -62,6 +62,10 @@ export function createStage(canvas: HTMLCanvasElement) {
 			gl.deleteShader(shader);
 		}
 		gl.linkProgram(program);
+		return {program, count, instances, mode};
+	};
+
+	const layer = ({program, count, instances, mode}: ReturnType<typeof compile>) => {
 		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
 			const message = gl.getAttachedShaders(program)?.map(shader => gl.getShaderInfoLog(shader)).join(' ');
 			const reason = message?.trim() || gl.getProgramInfoLog(program);
@@ -105,17 +109,24 @@ export function createStage(canvas: HTMLCanvasElement) {
 		};
 	};
 
-	const foreground = layer(ember + figure);
+	const foreground = layer(compile(ember + figure));
 	const path = flight + `uniform float progress[${flockSize}]; uniform vec2 origins[${flockSize}];\n` + sortie;
 	const passes = [
-		() => [layer(ember + iris)],
-		() => [layer(beam + sky), layer(beam + city, cityVertex, 30, 5)],
+		() => [compile(ember + iris)],
+		() => [compile(beam + sky), compile(beam + city, cityVertex, 30, 5)],
 		() => [
-			layer(night), layer(flight + eagle, flight + eagleVertex, 70 * 36 * 6),
-			layer(sparks, path + sparksVertex, 80, flockSize, gl.POINTS),
-			layer(birds, path + birdsVertex, 6, flockSize),
+			compile(night), compile(flight + eagle, flight + eagleVertex, 70 * 36 * 6),
+			compile(sparks, path + sparksVertex, 80, flockSize, gl.POINTS),
+			compile(birds, path + birdsVertex, 6, flockSize),
 		],
 	];
+	// Link the other scenes ahead of the first swipe. Reading LINK_STATUS
+	// or uniform locations immediately after linking would block the UI.
+	const pending: ReturnType<typeof compile>[][] = [];
+	const prepare = (index: number) => pending[index] ??= passes[index]();
+	requestAnimationFrame(() => {
+		if (!gl.isContextLost()) passes.forEach((_, i) => prepare(i));
+	});
 	const programs: ReturnType<typeof layer>[][] = [];
 	let current = -1;
 	return (scene: number, image: HTMLImageElement, pin: number[]) => {
@@ -124,7 +135,7 @@ export function createStage(canvas: HTMLCanvasElement) {
 			gl.generateMipmap(gl.TEXTURE_2D);
 			current = scene;
 		}
-		const layers = programs[scene] ??= passes[scene]();
+		const layers = programs[scene] ??= prepare(scene).map(layer);
 		return (m: Motion) => {
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.enable(gl.SCISSOR_TEST);
