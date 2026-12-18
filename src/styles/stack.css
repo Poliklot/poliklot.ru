@@ -160,6 +160,11 @@
 	.stack-stage[data-live] .field { height: clamp(33rem, 68 * var(--page-vh, 1svh), 40rem); }
 }
 @media (max-width: 42rem) {
+	/* Paint tiny marks once, mixing the steel tint into the resting colour. */
+	.stack-stage .tool :is(.bevel, .polish) { display: none; }
+	.stack-stage[data-live]:not([data-filtered],[data-plan]) .tool:not([data-hot],[data-peer]) {
+		color: color-mix(in srgb, var(--brand) 42%, #ded9db);
+	}
 	.stack-stage[data-live] h2 { font-size: 13.2vw; }
 	.stack-reading { height: 3.85rem; font-size: .75rem; }
 	.stack-selection { max-width: 57vw; }

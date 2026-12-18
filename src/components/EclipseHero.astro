@@ -198,10 +198,16 @@ const images = ['eclipse', 'structure', 'flock'];
 		max-width: none;
 		translate: -59% -37.5%;
 		transform-origin: 59% 37.5%;
-		mask-image: linear-gradient(90deg, transparent 11%, #000 42% 91%, transparent),
-			linear-gradient(0deg, transparent, #000 17% 90%, transparent),
-			radial-gradient(ellipse 32% 22% at 20% 90%, transparent 52%, #000 100%);
-		mask-composite: intersect;
+	}
+	/* Fade into the solid backdrop with a static overlay. Masking the
+	   moving plate forces WebKit to flatten all three live layers. */
+	.plate::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, #060607 11%, transparent 42% 91%, #060607),
+			linear-gradient(0deg, #060607, transparent 17% 90%, #060607),
+			radial-gradient(ellipse 32% 22% at 20% 90%, #060607 52%, transparent 100%);
 	}
 	.art.structure { --size: min(100vw, 151svh); --pivot: 72%; }
 	.structure .plate { top: 46%; }

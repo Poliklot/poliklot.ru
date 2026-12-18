@@ -34,9 +34,10 @@ void main() {
 	gl_Position = vec4(p, 0., 1.);
 }`;
 
-export function createStage(canvas: HTMLCanvasElement) {
+export function createStage(canvas: HTMLCanvasElement, images: NodeListOf<HTMLImageElement>, ready: (scene: number) => void) {
 	const gl = canvas.getContext('webgl2', {antialias: false, depth: false, powerPreference: 'low-power'});
 	if (!gl) return;
+	const parallel = gl.getExtension('KHR_parallel_shader_compile');
 	gl.enable(gl.BLEND);
 	gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -48,8 +49,18 @@ export function createStage(canvas: HTMLCanvasElement) {
 	gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 	gl.texImage3D(gl.TEXTURE_3D, 0, gl.RG8, 64, 64, 64, 0, gl.RG, gl.UNSIGNED_BYTE, noise);
 	gl.activeTexture(gl.TEXTURE0);
-	gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+
+	// Each painting is immutable. Replacing the pixels in a texture still
+	// used by the last frame stalls the GPU on every turn, even on a revisit.
+	const textures: WebGLTexture[] = [];
+	const upload = (index: number) => {
+		const texture = gl.createTexture();
+		gl.bindTexture(gl.TEXTURE_2D, texture);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[index]);
+		gl.generateMipmap(gl.TEXTURE_2D);
+		textures[index] = texture;
+	};
 
 	const compile = (fragment: string, vertex = screen, count = 3, instances = 1, mode: number = gl.TRIANGLES) => {
 		const program = gl.createProgram();
@@ -109,34 +120,48 @@ export function createStage(canvas: HTMLCanvasElement) {
 		};
 	};
 
-	const foreground = layer(compile(ember + figure));
+	const actor = compile(ember + figure);
+	let front: ReturnType<typeof layer> | undefined;
 	const path = flight + `uniform float progress[${flockSize}]; uniform vec2 origins[${flockSize}];\n` + sortie;
 	const passes = [
-		() => [compile(ember + iris)],
-		() => [compile(beam + sky), compile(beam + city, cityVertex, 30, 5)],
-		() => [
+		[compile(ember + iris)],
+		[compile(beam + sky), compile(beam + city, cityVertex, 30, 5)],
+		[
 			compile(night), compile(flight + eagle, flight + eagleVertex, 70 * 36 * 6),
 			compile(sparks, path + sparksVertex, 80, flockSize, gl.POINTS),
 			compile(birds, path + birdsVertex, 6, flockSize),
 		],
 	];
-	// Link the other scenes ahead of the first swipe. Reading LINK_STATUS
-	// or uniform locations immediately after linking would block the UI.
-	const pending: ReturnType<typeof compile>[][] = [];
-	const prepare = (index: number) => pending[index] ??= passes[index]();
-	requestAnimationFrame(() => {
-		if (!gl.isContextLost()) passes.forEach((_, i) => prepare(i));
-	});
+	// Keep the painting and 2D cloak live while the driver compiles.
+	// Reading LINK_STATUS or uniforms before completion blocks the UI.
 	const programs: ReturnType<typeof layer>[][] = [];
-	let current = -1;
-	return (scene: number, image: HTMLImageElement, pin: number[]) => {
-		if (current !== scene) {
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-			gl.generateMipmap(gl.TEXTURE_2D);
-			current = scene;
+	const prepare = async (scene: number) => {
+		await images[scene].decode();
+		const pending = [actor, ...passes[scene]];
+		do {
+			await new Promise<number>(requestAnimationFrame);
+			if (gl.isContextLost()) return;
+		} while (parallel && pending.some(({program}) => !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)));
+		front ??= layer(actor);
+		programs[scene] = passes[scene].map(layer);
+		upload(scene);
+		ready(scene);
+	};
+	// Upload at most one full-size texture per frame.
+	const warm = async () => {
+		for (let scene = 0; scene < passes.length; scene++) {
+			await prepare(scene).catch(error => console.warn('Hero scene unavailable', error));
+			if (gl.isContextLost()) break;
 		}
-		const layers = programs[scene] ??= prepare(scene).map(layer);
+	};
+	void warm();
+	return (scene: number, pin: number[]) => {
+		const foreground = front;
+		const layers = programs[scene];
+		const texture = textures[scene];
+		if (!foreground || !layers || !texture) return;
 		return (m: Motion) => {
+			gl.bindTexture(gl.TEXTURE_2D, texture);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			gl.enable(gl.SCISSOR_TEST);
 			gl.scissor(0, 0, 944, 484);

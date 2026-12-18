@@ -24,10 +24,11 @@ export function animateHero(hero: HTMLElement) {
 	const button = hero.querySelector<HTMLButtonElement>('.playback')!;
 	const pauseLabel = button.ariaLabel;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+	const touch = matchMedia('(pointer: coarse)');
 	const cloaks: ReturnType<typeof makeCloak>[] = [];
 	let stage: ReturnType<typeof createStage>;
 	let render: ((motion: Motion) => void) | undefined;
-	let scene = 0, frame = 0, last = 0;
+	let scene = 0, frame = 0, last = 0, lastShade = 0;
 	let visible = false, paused = false, inHero = false;
 	const tower = new Tower();
 	const m: Motion = {time: 0, x: 0, y: 0, nearX: 0, nearY: 0, iris: new Iris(), flock: new Flock(), tower};
@@ -65,10 +66,13 @@ export function animateHero(hero: HTMLElement) {
 		let farX = 16 * m.x, farY = 12 * m.y + 56 * scroll;
 		m.nearX = -54 * m.x;
 		m.nearY = -36 * m.y - 88 * scroll;
-		const rect = plate.getBoundingClientRect();
 		const pointer = heldPointer === undefined ? active : mouse;
-		const u = pointer ? (pointer.clientX - rect.left) * 1732 / rect.width : 1022;
-		const v = pointer ? (pointer.clientY - rect.top) * 908 / rect.height : 335;
+		let u = 1022, v = 335;
+		if (pointer) {
+			const rect = plate.getBoundingClientRect();
+			u = (pointer.clientX - rect.left) * 1732 / rect.width;
+			v = (pointer.clientY - rect.top) * 908 / rect.height;
+		}
 		if (scene === 0) {
 			const {x, y, pulse} = m.iris;
 			m.iris.step(step, u, v);
@@ -97,12 +101,17 @@ export function animateHero(hero: HTMLElement) {
 		const step = last ? Math.min(64, now - last) / 1000 : 0;
 		last = now;
 		m.time += step;
-		title.step(step);
 		if (render) {
 			aim(step);
 			render(m);
-			shadeTitle(canvas);
+			// The colour wash is sampled from WebGL. Limit this cross-canvas
+			// copy on touch devices, never the glyphs or the scene itself.
+			if (!step || !touch.matches || now - lastShade >= 30) {
+				shadeTitle(canvas);
+				lastShade = now;
+			}
 		}
+		title.step(step);
 		fabric.clearRect(768, 512, cloth.width, cloth.height);
 		const bounce = scene === 0 ? 1 - .39 * m.iris.x + .26 * m.iris.y + .7 * m.iris.lock : 1;
 		cloaks[scene](fabric, m.time, !render, bounce);
@@ -129,17 +138,22 @@ export function animateHero(hero: HTMLElement) {
 			letters?.clearRect(0, 0, letters.canvas.width, letters.canvas.height);
 			return;
 		}
-		if (reduced.matches || !render) shadeTitle(image);
-		if (!active) return;
+		if (!active) {
+			if (reduced.matches || !render) shadeTitle(image);
+			return;
+		}
 		cloaks[scene] ??= makeCloak(image, scene);
 		try {
-			stage ??= createStage(canvas);
-			render = stage?.(scene, image, pins[scene]);
+			stage ??= createStage(canvas, images, index => {
+				if (index === scene) sync();
+			});
+			render = stage?.(scene, pins[scene]);
 		} catch (error) {
 			console.warn('Hero scene unavailable', error);
 			render = undefined;
 		}
 		canvas.hidden = !render;
+		if (!render) shadeTitle(image);
 		frame = requestAnimationFrame(draw);
 	}
 	const changeScene = (index: number) => {
@@ -246,7 +260,9 @@ export function animateHero(hero: HTMLElement) {
 		inHero = entry.intersectionRatio >= .45;
 		sound.setTheme(inHero ? scene : undefined);
 	}, {threshold: .45}).observe(landscape);
-	for (const image of images) image.addEventListener('load', sync);
+	for (const image of images) image.addEventListener('load', () => {
+		if (image === images[scene]) sync();
+	});
 	canvas.addEventListener('webglcontextlost', event => {
 		event.preventDefault();
 		stage = render = undefined;

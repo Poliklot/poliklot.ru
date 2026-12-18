@@ -41,9 +41,27 @@ const lengths = [
 	116, 113, 112, 129, 111, 106, 102, 108, 93, 94, 103, 85, 88, 83, 65,
 ];
 
+// On phones the entire hem is about 50 CSS pixels wide. Keep its long
+// tips and both outside edges without painting overlapping subpixel folds.
+const small = matchMedia('(max-width: 47rem)');
+const seams = lengths.map((length, i) => {
+	const v = i / (lengths.length - 1);
+	const points = Array.from({length: Math.ceil(length / 4)}, (_, index) => {
+		const s = index * 4;
+		const drape = (1.1 + .49 * v) * Math.exp(-((s / (33 + 26 * v)) ** 2));
+		const wind = smooth((s - 9) / 59) * (1 - .64 * v);
+		return {x: 0, y: 0, drape, wind, wave: s * .062 + v * 1.25, ripple: s * .14 + 2.8 * v, step: Math.min(4, length - s)};
+	});
+	return {i, v, points};
+});
+const mobileSeams = seams.filter(({i}) => i % 3 === 0 || i === 16);
+
 export function makeCloak(image: HTMLImageElement, scene: number) {
-	const patch = skyBehind(image, scene);
-	return (ctx: CanvasRenderingContext2D, time: number, useSky: boolean, light: number) => drawCloak(ctx, useSky ? patch : null, scene, time, light);
+	// WebGL repairs the sky itself. Only the 2D fallback needs a bitmap.
+	let patch: HTMLCanvasElement | undefined;
+	return (ctx: CanvasRenderingContext2D, time: number, useSky: boolean, light: number) => {
+		drawCloak(ctx, useSky ? (patch ??= skyBehind(image, scene)) : null, scene, time, light);
+	};
 }
 
 function drawCloak(ctx: CanvasRenderingContext2D, patch: HTMLCanvasElement | null, scene: number, time: number, bounce: number) {
@@ -56,37 +74,34 @@ function drawCloak(ctx: CanvasRenderingContext2D, patch: HTMLCanvasElement | nul
 	// as gravity gives way to a travelling gust and a faster ripple at the tip.
 	const gust = .5 + .5 * Math.sin(time * 1.73 + Math.sin(.89 * time));
 	const phase = time * 4.1 + .68 * Math.sin(time * 2.2);
-	const seams = lengths.map((length, i) => {
-		const v = i / (lengths.length - 1);
+	const mesh = small.matches ? mobileSeams : seams;
+	for (const {v, points} of mesh) {
 		let px = 6 * v, py = 14 * v;
-		const points = [{x: px, y: py}];
-		for (let s = 0; s < length; s += 4) {
-			const drape = (1.1 + .49 * v) * Math.exp(-((s / (33 + 26 * v)) ** 2));
-			const wind = smooth((s - 9) / 59);
-			const wave = Math.sin(phase - s * .062 - v * 1.25);
-			const ripple = Math.sin(time * 8.3 - s * .14 - 2.8 * v);
-			const angle = drape + wind * ((.45 + gust * .27) * wave + .27 * ripple - .18 * gust) * (1 - .64 * v);
-			const step = Math.min(4, length - s);
-			px -= step * Math.cos(angle);
-			py += step * Math.sin(angle);
-			points.push({x: px, y: py});
+		for (const p of points) {
+			const wave = Math.sin(phase - p.wave);
+			const ripple = Math.sin(time * 8.3 - p.ripple);
+			const angle = p.drape + p.wind * ((.45 + gust * .27) * wave + .27 * ripple - .18 * gust);
+			p.x = px -= p.step * Math.cos(angle);
+			p.y = py += p.step * Math.sin(angle);
 		}
-		return points;
-	});
+	}
 
 	// Overlap the folds, working from the lining up to the lit ridges.
-	for (let i = seams.length - 2; i >= 0; i--) {
-		const edge = seams[i];
+	for (let k = mesh.length - 2; k >= 0; k--) {
+		const {i, points: edge} = mesh[k];
+		const other = mesh[k + 1];
 		const v = i / seams.length;
 		const path = new Path2D();
+		path.moveTo(6 * mesh[k].v, 14 * mesh[k].v);
 		for (const point of edge) path.lineTo(point.x, point.y);
 		const tip = edge[edge.length - 1];
-		const next = seams[i + 1].at(-1)!;
+		const next = other.points.at(-1)!;
 		path.lineTo((tip.x + next.x) / 2 + 3 * Math.sin(i * 7), (tip.y + next.y) / 2 + 1.4 * Math.cos(i * 5 + phase));
-		for (let j = seams[i + 1].length - 1; j >= 0; j--) {
-			const point = seams[i + 1][j];
+		for (let j = other.points.length - 1; j >= 0; j--) {
+			const point = other.points[j];
 			path.lineTo(point.x, point.y);
 		}
+		path.lineTo(6 * other.v, 14 * other.v);
 		path.closePath();
 		const velvet = ctx.createLinearGradient(0, 21, -25, 87);
 		velvet.addColorStop(0, '#06070c');

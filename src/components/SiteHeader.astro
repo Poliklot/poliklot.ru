@@ -68,7 +68,16 @@ const ru = locale === 'ru';
 		event.preventDefault();
 		if (location.hash !== link.hash) history.pushState(null, '', link.hash);
 		if (section.id !== 'content') header.classList.add('scrolled');
-		section.scrollIntoView();
+		// A smooth flight across several screens can outrun WebKit's tile
+		// painting. Land directly and ease in just the destination instead.
+		const distance = section.getBoundingClientRect().top;
+		const far = matchMedia('(pointer: coarse)').matches && Math.abs(distance) > innerHeight * 1.25;
+		section.scrollIntoView({behavior: far ? 'instant' : 'auto'});
+		if (far && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			const view = section.id === 'content' ? section.querySelector('.hero') : section;
+			view?.animate([{translate: `0 ${Math.sign(distance) * 28}px`}, {translate: '0 0'}],
+				{duration: 260, easing: 'cubic-bezier(.2,.7,.25,1)'});
+		}
 		if (event.detail === 0) {
 			if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
 			section.focus({preventScroll: true});
