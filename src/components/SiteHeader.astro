@@ -67,9 +67,12 @@ const ru = locale === 'ru';
 		if (!section) return;
 		event.preventDefault();
 		if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+		if (section.id !== 'content') header.classList.add('scrolled');
 		section.scrollIntoView();
-		if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
-		section.focus({preventScroll: true});
+		if (event.detail === 0) {
+			if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+			section.focus({preventScroll: true});
+		}
 	});
 	header.addEventListener('focusout', event => {
 		if (!header.contains(event.relatedTarget as Node)) setMenu(false);
