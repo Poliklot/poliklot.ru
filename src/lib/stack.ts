@@ -1,6 +1,7 @@
 import {clamp, distribute, halo, type Space, type Spot} from './stackLayout';
 import {stackDust} from './stackDust';
 import {initPlans} from './stackPlan';
+import {hasKeyboardFocus} from './keyboardFocus';
 
 export function startStack(root: HTMLElement) {
 	if (matchMedia('(forced-colors: active)').matches) return;
@@ -380,7 +381,7 @@ export function startStack(root: HTMLElement) {
 	field.addEventListener('lostpointercapture', release);
 	for (const tool of tools) {
 		tool.el.addEventListener('focus', () => {
-			if (tool.el.matches(':focus-visible')) {
+			if (hasKeyboardFocus(tool.el)) {
 				cancelHover();
 				select(tool);
 			}

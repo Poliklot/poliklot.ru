@@ -34,7 +34,7 @@ html { scroll-behavior: smooth; }
 body { margin: 0; overflow-x: hidden; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 0.22em; }
 .link-arrow { display: inline-block; vertical-align: -0.125em; flex-shrink: 0; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
 	:is(.portfolio, .footer-nickname) .link-arrow { transition: translate .34s cubic-bezier(.2,1.65,.4,1); }
 	:is(.portfolio a, .footer-nickname):is(:hover, :focus-visible) .link-arrow { translate: .16em -.16em; }
 }
@@ -42,6 +42,11 @@ p, h1, h2, h3 { margin: 0; }
 ul { margin: 0; padding: 0; }
 ::selection { background: #c9ddff; color: var(--ink); }
 :focus-visible { outline: 4px dotted var(--accent); outline-offset: 4px; }
+@media (pointer: coarse) {
+	/* Restoring focus after a tap can match :focus-visible. Override scoped
+	   and third-party outlines, leaving text fields' own :focus borders intact. */
+	:focus-visible { outline: none !important; }
+}
 
 .page-width { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
 .skip-link { position: fixed; left: 1rem; top: 1rem; z-index: 100; transform: translateY(-180%); padding: 0.65rem 0.9rem; background: var(--black); color: #fff; }
@@ -114,19 +119,23 @@ body.portfolio {
 .footer-nickname-copy { display: grid; gap: .15rem; text-shadow: 0 2px 2px #000; }
 .footer-nickname-copy strong { color: #fff3da; font-size: 1.45rem; line-height: 1.08; letter-spacing: -.04em; font-weight: 830; }
 .footer-nickname-arrow { margin-left: auto; font-size: 1.3rem; color: #ffae5e; }
-.footer-nickname:focus-visible { outline-color: #ff963b; }
-.footer-nickname:is(:hover, :focus-visible) img { filter: brightness(1.65) saturate(1.45) drop-shadow(0 5px 12px #fb41054f); }
-.footer-nickname:is(:hover, :focus-visible) strong { text-shadow: 0 2px 2px #000, 0 0 13px #fa7b22ad; }
+@media (pointer: fine) {
+	.footer-nickname:focus-visible { outline-color: #ff963b; }
+	.footer-nickname:is(:hover, :focus-visible) img { filter: brightness(1.65) saturate(1.45) drop-shadow(0 5px 12px #fb41054f); }
+	.footer-nickname:is(:hover, :focus-visible) strong { text-shadow: 0 2px 2px #000, 0 0 13px #fa7b22ad; }
+	.footer-links a:is(:hover, :focus-visible) { color: #ffab66; text-decoration-thickness: 2px; }
+}
 @media (prefers-reduced-motion: no-preference) {
 	.footer-nickname { transition: transform .32s cubic-bezier(.2,.8,.2,1.3); }
 	.footer-nickname-icon { transition: transform .46s cubic-bezier(.24,.95,.25,1.5); }
-	.footer-nickname:is(:hover, :focus-visible) { transform: perspective(35rem) translateY(-4px) rotateX(7deg); }
-	.footer-nickname:is(:hover, :focus-visible) .footer-nickname-icon { transform: rotate(-11deg) scale(1.12); }
+	@media (pointer: fine) {
+		.footer-nickname:is(:hover, :focus-visible) { transform: perspective(35rem) translateY(-4px) rotateX(7deg); }
+		.footer-nickname:is(:hover, :focus-visible) .footer-nickname-icon { transform: rotate(-11deg) scale(1.12); }
+	}
 	.footer-nickname:active { transform: translateY(2px) scale(.98); transition-duration: .09s; }
 }
 .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
 .footer-links a { color: #c5c5ca; }
-.footer-links a:is(:hover, :focus-visible) { color: #ffab66; text-decoration-thickness: 2px; }
 @media (min-width: 681px) and (max-width: 52rem) {
 	.footer-inner { display: grid; grid-template-columns: 1fr auto; gap: .8rem 1rem; }
 	.footer-identity { align-self: end; }

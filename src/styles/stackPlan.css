@@ -17,8 +17,11 @@
 	width: 1.28em; height: 1.28em; fill: none; stroke: var(--accent);
 	stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; flex-shrink: 0;
 }
-.stack-stage :is(.plan-choices,.plan-scale) button:is(:hover,:focus-visible), .stack-stage .plan-back:hover {
-	border-color: var(--accent); box-shadow: inset 0 0 1.4rem #ff632226, 0 0 1.5rem -6px #fb672759;
+@media (pointer: fine) {
+	.stack-stage :is(.plan-choices,.plan-scale) button:is(:hover,:focus-visible), .stack-stage .plan-back:hover {
+		border-color: var(--accent); box-shadow: inset 0 0 1.4rem #ff632226, 0 0 1.5rem -6px #fb672759;
+	}
+	.stack-stage .plan-scale button:is(:hover,:focus-visible) { border-color: var(--signal); box-shadow: none; }
 }
 .stack-stage :is(.plan-choices,.plan-scale) button[aria-pressed=true] {
 	background: var(--accent); color: var(--paper); border-color: #ff805a;
@@ -66,7 +69,6 @@
 .stack-stage[data-plan] .plan-scale button[aria-pressed=true] {
 	background: var(--signal); border-color: var(--light); color: #0c0806; box-shadow: 0 2px 18px -8px var(--signal);
 }
-.stack-stage .plan-scale button:is(:hover,:focus-visible) { border-color: var(--signal); box-shadow: none; }
 
 .plan-map {
 	position: relative; width: min(100%, 97rem); margin: 1rem auto .7rem;

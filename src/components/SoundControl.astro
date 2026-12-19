@@ -93,14 +93,15 @@ const channels = [
 	}
 	svg { pointer-events: none; }
 	.audio-controls[hidden], .sound[aria-pressed=false] .waves, .sound[aria-pressed=true] .mute { display: none; }
-	.sound[aria-pressed=true], button:focus-visible, .mixer[aria-expanded=true] {
+	.sound[aria-pressed=true], .mixer[aria-expanded=true] {
 		background: var(--gold);
 		color: var(--cut);
 		box-shadow: 0 0 1.1rem color-mix(in srgb, var(--gold) 25%, transparent);
 	}
 	.sound[aria-busy=true] { opacity: .7; }
-	@media (hover: hover) {
-		button:hover { background: var(--gold); color: var(--cut); }
+	@media (pointer: fine) {
+		button:is(:hover, :focus-visible) { background: var(--gold); color: var(--cut); }
+		button:focus-visible { box-shadow: 0 0 1.1rem color-mix(in srgb, var(--gold) 25%, transparent); }
 	}
 	.levels {
 		position: absolute;

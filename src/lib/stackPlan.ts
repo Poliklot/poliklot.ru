@@ -1,6 +1,7 @@
 import {network, type Plan, type Stage} from '../data/stackPlans';
 import {clamp, planLayout, type Spot} from './stackLayout';
 import {setWorld} from './stackWorld';
+import {hasKeyboardFocus} from './keyboardFocus';
 
 type Point = {x: number; y: number};
 const ns = 'http://www.w3.org/2000/svg';
@@ -136,7 +137,7 @@ export function initPlans(root: HTMLElement, change: () => void) {
 			if (!open && event.pointerType === 'mouse') light(id);
 		});
 		button.addEventListener('pointerleave', () => light(open));
-		button.addEventListener('focus', () => { if (button.matches(':focus-visible')) light(id); });
+		button.addEventListener('focus', () => { if (hasKeyboardFocus(button)) light(id); });
 		button.addEventListener('blur', () => light(open));
 		button.addEventListener('click', () => explain(id));
 		button.addEventListener('transitionend', () => { if (open === id) positionDetail(); });

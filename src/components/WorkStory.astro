@@ -130,7 +130,6 @@ const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 	.work-actions .action { font-family: inherit; gap: .65em; cursor: pointer; }
 	.work-actions [hidden], .work-actions [aria-expanded=false] span:last-child, .work-actions [aria-expanded=true] span:first-of-type { display: none; }
 	.work-actions svg { width: 1.25em; height: 1.25em; }
-	.work-actions .action-primary:is(:hover, :focus-visible) svg { transform: rotate(-10deg) scale(1.14); }
 
 	.cover { position: relative; aspect-ratio: 1.74; transform: rotate(-3deg); user-select: none; pointer-events: none; }
 	.duo { overflow: clip; }
@@ -163,7 +162,7 @@ const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 		font-size: 2.12cqw; font-weight: 900; line-height: 1; letter-spacing: -.04em; text-align: center; text-wrap: balance;
 	}
 	.callout::before { content: ''; position: absolute; top: -25%; right: 12%; width: 20%; height: 38%; background: inherit; clip-path: polygon(0 100%, 100% 0, 62% 100%); }
-	@media (prefers-reduced-motion: no-preference) {
+	@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
 		.cover, .callout { transition: transform .36s cubic-bezier(.24,1.35,.42,1); }
 		.workflow-head:has(.action-primary:is(:hover, :focus-visible)) .cover { transform: rotate(-1deg) scale(1.025); }
 		.workflow-head:has(.action-primary:is(:hover, :focus-visible)) .callout { transform: translateX(-50%) rotate(2deg) scale(1.1); }
@@ -217,7 +216,6 @@ const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 		opacity: .88;
 	}
 	.handoff[data-visited]::before { opacity: .28; }
-	.handoff:is(:hover, :focus-visible)::before { opacity: 1; }
 	.handoff .screen {
 		display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .38em;
 		color: #211435; background: #fff3d4; border: .12em solid #130f1f;
@@ -239,8 +237,12 @@ const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 		border: .11em solid; box-shadow: 0 .1em #130b16; letter-spacing: -.035em; white-space: nowrap;
 	}
 	.enter svg { width: .96em; height: .96em; stroke-width: 3.2; }
-	.handoff:focus-visible { outline-color: #ffcf52; }
-	.handoff:is(:hover, :focus-visible) .enter { background: linear-gradient(#ffd14e, #ff7437); }
+	@media (pointer: fine) {
+		.work-actions .action-primary:is(:hover, :focus-visible) svg { transform: rotate(-10deg) scale(1.14); }
+		.handoff:focus-visible { outline-color: #ffcf52; }
+		.handoff:is(:hover, :focus-visible)::before { opacity: 1; }
+		.handoff:is(:hover, :focus-visible) .enter { background: linear-gradient(#ffd14e, #ff7437); }
+	}
 	.handoff:active .enter { transform: translateY(.1em); box-shadow: none; }
 
 	@media screen {
@@ -434,11 +436,14 @@ const fold = ru ? 'Свернуть комикс' : 'Close the comic';
 		@keyframes point { to { translate: -8% -4%; } }
 		@keyframes cue { from { opacity: 0; scale: .4; } }
 		[data-rolling] .handoff { transition: transform .22s ease-out; }
-		[data-rolling] .handoff:is(:hover, :focus-visible) { transform: rotate(-2deg) translateY(-3%) scale(1.05); }
-		[data-rolling] .handoff:is(:hover, :focus-visible)::after { animation: spark .52s ease-in-out infinite alternate; }
-		.handoff:is(:hover, :focus-visible) .enter svg { transform: translate(15%, -8%) scale(1.13); }
-		[data-rolling] [data-shown] .handoff:not([data-visited], :hover, :focus-visible)::before {
+		[data-rolling] [data-shown] .handoff:not([data-visited])::before {
 			animation: light-pulse 2.9s ease-in-out infinite;
+		}
+		@media (pointer: fine) {
+			[data-rolling] .handoff:is(:hover, :focus-visible) { transform: rotate(-2deg) translateY(-3%) scale(1.05); }
+			[data-rolling] [data-shown] .handoff:is(:hover, :focus-visible)::before { animation: none; }
+			[data-rolling] .handoff:is(:hover, :focus-visible)::after { animation: spark .52s ease-in-out infinite alternate; }
+			.handoff:is(:hover, :focus-visible) .enter svg { transform: translate(15%, -8%) scale(1.13); }
 		}
 		[data-rolling] [data-shown] .screen::before { animation: twinkle 2.9s ease-in-out infinite; }
 		[data-rolling] [data-shown] .screen::after { animation: twinkle 2.9s .48s ease-in-out infinite; }

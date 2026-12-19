@@ -94,7 +94,6 @@
 }
 .stack-stage[data-live] .tool::before { content: ''; position: absolute; inset: -5px; }
 .stack-stage .tool > * { pointer-events: none; }
-.stack-stage[data-live] .tool:focus-visible { outline: 4px dotted var(--accent); outline-offset: 4px; }
 .stack-stage[data-live] .stack-mark {
 	position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible;
 }
@@ -139,7 +138,9 @@
 	transition: background-color .25s, translate .25s, color .25s, box-shadow .25s;
 }
 .stack-stage .directions small { margin-left: .3em; font-weight: 680; }
-.stack-stage .directions button:is(:hover, :focus-visible) { color: white; background: #ffffff10; translate: 0 -2px; }
+@media (pointer: fine) {
+	.stack-stage .directions button:is(:hover, :focus-visible) { color: white; background: #ffffff10; translate: 0 -2px; }
+}
 .stack-stage .directions button[aria-pressed=true] {
 	background: var(--accent); color: var(--paper); box-shadow: inset 0 1px 0 #ffffff82, 0 3px 26px -9px var(--accent);
 }
@@ -276,7 +277,6 @@ html:has(.stack-info[open]) { overflow: hidden; }
 	border: 1px solid #fff3; border-radius: 50%; width: 2.65rem; height: 2.65rem;
 	font-size: 1.65rem; line-height: 1; color: var(--ink); background: #08080855;
 }
-.info-close:is(:hover, :focus-visible) { color: #080809; background: var(--tint); }
 .info-heading { display: flex; align-items: center; gap: 1.25rem; padding-right: 2rem; }
 .stack-info svg { display: block; color: var(--brand); fill: currentColor; flex-shrink: 0; overflow: visible; }
 .info-heading svg { width: 4.65rem; height: 4.65rem; }
@@ -294,8 +294,14 @@ html:has(.stack-info[open]) { overflow: hidden; }
 	font-weight: 510; font-size: .85rem; line-height: 1.2; overflow-wrap: anywhere;
 }
 .info-peers svg { width: 2.25rem; height: 2.25rem; }
-.info-peers button:is(:hover,:focus-visible) {
-	border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+@media (pointer: fine) {
+	.info-close:is(:hover, :focus-visible) { color: #080809; background: var(--tint); }
+	.info-peers button:is(:hover,:focus-visible) {
+		border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.info-peers button:is(:hover, :focus-visible) svg { transform: translateY(-2px) rotate(-8deg) scale(1.1); }
+	}
 }
 @media (max-width: 32rem) {
 	.info-heading { gap: .75rem; }
@@ -320,5 +326,4 @@ html:has(.stack-info[open]) { overflow: hidden; }
 	}
 	.stack-info button { transition: background .2s, border-color .2s, color .2s; }
 	.info-peers svg { transition: transform .24s; }
-	.info-peers button:is(:hover, :focus-visible) svg { transform: translateY(-2px) rotate(-8deg) scale(1.1); }
 }

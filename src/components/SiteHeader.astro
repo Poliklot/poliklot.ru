@@ -172,19 +172,23 @@ const ru = locale === 'ru';
 	}
 	:global(.portfolio) .header-contact { border-color: #ffffff80; background: #08080830; }
 	.header-contact :global(svg) { font-size: 1.2em; }
-	.document-bar .header-contact:is(:hover, :focus-visible) { color: var(--cut); background-color: var(--ink); }
-	:global(.portfolio) .document-bar .header-contact:is(:hover, :focus-visible) {
-		background-color: var(--accent); border-color: transparent; box-shadow: 0 0 20px #ff5b264f;
+	@media (pointer: fine) {
+		.document-bar .header-contact:is(:hover, :focus-visible) { color: var(--cut); background-color: var(--ink); }
+		:global(.portfolio) .document-bar .header-contact:is(:hover, :focus-visible) {
+			background-color: var(--accent); border-color: transparent; box-shadow: 0 0 20px #ff5b264f;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.site-nav a::after, .language::after {
-			content: ''; position: absolute; inset: auto 0 .35em; height: 2px; background: var(--accent);
-			transform: scaleX(0); transform-origin: right; transition: transform .28s cubic-bezier(.15,.8,.25,1);
+		@media (pointer: fine) {
+			.site-nav a::after, .language::after {
+				content: ''; position: absolute; inset: auto 0 .35em; height: 2px; background: var(--accent);
+				transform: scaleX(0); transform-origin: right; transition: transform .28s cubic-bezier(.15,.8,.25,1);
+			}
+			.site-nav a:is(:hover, :focus-visible)::after, .language:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: left; }
+			.brand-mark:is(:hover, :focus-visible) svg { transform: translate(2px, -3px) rotate(-8deg) scale(1.08); }
+			.language:is(:hover, :focus-visible) svg { transform: rotate(45deg); }
 		}
-		.site-nav a:is(:hover, :focus-visible)::after, .language:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: left; }
 		svg { transition: transform .38s cubic-bezier(.26,1.35,.35,1); }
-		.brand-mark:is(:hover, :focus-visible) svg { transform: translate(2px, -3px) rotate(-8deg) scale(1.08); }
-		.language:is(:hover, :focus-visible) svg { transform: rotate(45deg); }
 		.nav-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
 		.header-contact:active, .nav-toggle:active svg { scale: .93; }
 	}

@@ -316,17 +316,21 @@ const images = ['eclipse', 'structure', 'flock'];
 	}
 	.controls button[value="-1"] svg { transform: rotate(180deg); }
 	.controls button[hidden], .hero:not(.paused) .play, .hero.paused .pause { display: none; }
-	.controls button:is(:hover, :focus-visible) {
-		color: #060607; background: var(--accent); border-color: transparent;
-		box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 #fffa;
+	@media (pointer: fine) {
+		.controls button:is(:hover, :focus-visible) {
+			color: #060607; background: var(--accent); border-color: transparent;
+			box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 #fffa;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.controls svg { transition: translate .3s cubic-bezier(.21,1.8,.34,1), scale .3s; }
-		.controls button[value="-1"]:is(:hover, :focus-visible) svg { translate: -3px; }
-		.controls button[value="1"]:is(:hover, :focus-visible) svg { translate: 3px; }
-		.controls .playback:is(:hover, :focus-visible) svg { scale: 1.18; }
+		@media (pointer: fine) {
+			.controls svg { transition: translate .3s cubic-bezier(.21,1.8,.34,1), scale .3s; }
+			.controls button[value="-1"]:is(:hover, :focus-visible) svg { translate: -3px; }
+			.controls button[value="1"]:is(:hover, :focus-visible) svg { translate: 3px; }
+			.controls .playback:is(:hover, :focus-visible) svg { scale: 1.18; }
+			.explore:is(:hover, :focus-visible) path { animation: scroll-wheel .95s ease-in-out infinite; }
+		}
 		.controls button:active { scale: .9; transition-duration: .08s; }
-		.explore:is(:hover, :focus-visible) path { animation: scroll-wheel .95s ease-in-out infinite; }
 		@keyframes scroll-wheel { 70% { translate: 0 8px; opacity: 0; } 71% { translate: 0 -3px; opacity: 0; } }
 	}
 	.landscape, svg { pointer-events: none; user-select: none; -webkit-user-drag: none; }

@@ -23,8 +23,16 @@ poliklot.ru {
 		-Server
 	}
 
-	@immutable path /_astro/*
-	header @immutable Cache-Control "public, max-age=31536000, immutable"
+	# Astro hashes its assets. Open tabs may still request a previous build.
+	handle /_astro/* {
+		root * /srv/poliklot
+		try_files /current{path} /releases/*{path} =404
+		header {
+			Cache-Control "public, max-age=31536000, immutable"
+			match status 200 206 304
+		}
+		file_server
+	}
 
 	@analytics path /analytics /analytics/*
 	header @analytics X-Robots-Tag "noindex, nofollow"
@@ -33,6 +41,10 @@ poliklot.ru {
 	}
 
 	handle {
+		header {
+			Cache-Control "no-cache, must-revalidate"
+			match header Content-Type text/html*
+		}
 		try_files {path} {path}/index.html
 		file_server
 	}
