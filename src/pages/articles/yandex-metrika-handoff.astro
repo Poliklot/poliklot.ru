@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
 import addCounter from '../../assets/metrika/add-counter.png';
 import settings from '../../assets/metrika/counter-settings.png';
+import profile from '../../assets/metrika/profile.png';
+import counterCode from '../../assets/metrika/counter-code.png';
 import counters from '../../assets/metrika/counters.png';
 import accessMenu from '../../assets/metrika/access-menu.png';
 import grants from '../../assets/metrika/access-grants.png';
@@ -14,7 +16,6 @@ import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-hand
 import '../../styles/article.css';
 
 const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-handoff')!;
-const screenshotsPath = '/articles/yandex-metrika-handoff';
 ---
 
 <BaseLayout
@@ -89,7 +90,11 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 						</ul>
 						<p>Прочитайте условия, примите их, если согласны, и нажмите <strong>«Продолжить»</strong>.</p>
 						<ArticleScreenshot {...settings} displayWidth={560}
-							arrows={[[264, 87, 181, 136], [264, 191, 181, 240], [418, 362, 490, 405], [418, 462, 490, 505], [19, 644, 42, 695], [260, 762, 162, 762]]}
+							arrows={[
+								[264, 84, 181, 130], [264, 188, 181, 234], [308, 326, 210, 326],
+								[418, 362, 490, 405], [418, 462, 490, 505], [472, 602, 374, 602],
+								[18, 637, 37, 696], [260, 762, 162, 762],
+							]}
 							alt="Окно «Новый счётчик» с примером названия и домена. Внизу — согласие с условиями и кнопка «Продолжить»."
 							caption="Вебвизор записывает действия посетителей. На скриншоте его настройка находится в разделе «Дополнительные настройки»." />
 					</div>
@@ -100,7 +105,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					<div class="section-copy">
 						<p>Если появится экран «Заполнение профиля», оставьте поля пустыми и нажмите <strong>«Продолжить»</strong> или <strong>«Пропустить»</strong>.</p>
 						<p class="note"><strong>Разбираться в CMS и CRM не нужно.</strong> <span id="profile-help">Если эти сведения понадобятся, наши специалисты помогут заполнить профиль.</span></p>
-						<ArticleScreenshot src={`${screenshotsPath}/03-profile.jpg`} width={695} height={674} displayWidth={560}
+						<ArticleScreenshot {...profile} displayWidth={560} arrows={[[235, 658, 145, 632]]}
 							alt="Пустой профиль. Стрелка указывает на кнопку «Продолжить», рядом написано «Можно заполнить позже в настройках»."
 							caption="Позже профиль можно открыть в Метрике через «Настройки» → «Профиль сайта»." />
 					</div>
@@ -110,10 +115,10 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					<div class="role-heading"><span aria-hidden="true">05</span><h2 id="handoff-title">Передача кода без доступа на редактирование</h2></div>
 					<div class="section-copy">
 						<p class="note" data-general>Даёте доступ на редактирование? Пропустите этот шаг. Для нового счётчика <a href="#finish">завершите создание</a>, для уже созданного <a href="#access">выдайте доступ</a>.</p>
-						<p>На шаге установки найдите <strong>«Код счётчика»</strong> и нажмите кнопку копирования. Если счётчик уже создан, откройте <strong>«Настройки» → «Счётчик»</strong> и прокрутите страницу вниз.</p>
-						<ArticleScreenshot src={`${screenshotsPath}/04-code.jpg`} width={628} height={240} arrows={[[343, 32, 468, 32]]}
-							alt="Блок «Код счётчика» в настройках Метрики. Справа вверху — жёлтая кнопка «Скопировать код»."
-							caption="Кнопка копирует весь код. На скриншоте показана только верхняя часть блока." />
+						<p>На шаге установки найдите <strong>«Код счётчика»</strong> и нажмите кнопку копирования. Если счётчик уже создан, откройте <strong>«Настройки» → «Счётчик»</strong> и прокрутите страницу до блока с кодом.</p>
+						<ArticleScreenshot {...counterCode} displayWidth={740} arrows={[[588, 25, 685, 69]]}
+							alt="В правом верхнем углу блока с кодом стрелка указывает на значок двух листов."
+							caption="В настройках нажмите значок двух листов. Скопируется весь код, хотя здесь показано только начало." />
 						<p>Отправьте <strong>весь скопированный код текстом или файлом <code>.txt</code></strong> вместе с адресом сайта<span data-domain></span>. Разработчику нужно вставить код на сайт.</p>
 						<p class="note"><strong>Пароль от Яндекса и коды входа передавать не нужно.</strong></p>
 						<p><strong>Код отправили? Не закрывайте страницу Метрики</strong> — остался <a href="#finish">обязательный шаг 6</a>.</p>
@@ -161,7 +166,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 									<div id="account-list"></div>
 								</div>
 								<ArticleScreenshot {...newUser} displayWidth={520}
-									arrows={[[261, 70, 159, 108], [201, 168, 91, 168], [188, 391, 94, 420]]}
+									arrows={[[261, 66, 159, 104], [201, 168, 91, 168], [188, 391, 94, 420]]}
 									alt="Окно «Новый пользователь». Под логином раскрыт список прав. Внизу кнопка «Сохранить»."
 									caption="Комментарий можно оставить пустым." />
 							</li>
@@ -305,6 +310,16 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 </script>
 
 <style is:global>
+	.metrika-guide .shot-frame a {
+		border: 0;
+		border-radius: 12px;
+		box-shadow: 0 0 0 1px var(--guide-line), 0 6px 20px rgb(25 38 65 / 6%);
+	}
+	.metrika-guide [data-shot-fields] { inset: 0; }
+	/* Follow the original 20px corners even when the dialogs shrink on mobile. */
+	.metrika-guide #settings .shot-frame a { border-radius: 3.6% / 2.45%; }
+	.metrika-guide #profile .shot-frame a { border-radius: 3.6% / 3%; }
+	.metrika-guide #add-user .shot-frame a { border-radius: 3.85% / 4.1%; }
 	[data-shot-copy] {
 		position: absolute; padding: 0; border: 0; border-radius: 0.3rem; background: transparent;
 		cursor: copy; pointer-events: auto; transition: background-color 0.1s;
@@ -326,7 +341,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 		--guide-body-end: 4rem;
 	}
 	.metrika-guide .guide-hero-copy,
-	.metrika-guide .guide-content { max-width: 48rem; }
+	.metrika-guide .guide-content { max-width: 49rem; }
 	.metrika-guide .guide-hero-copy { text-align: left; }
 	.metrika-guide .guide-hero h1 { max-width: 21ch; margin-left: 0; font-size: clamp(2.5rem, 3.7vw, 3.25rem); line-height: 1.05; }
 	.metrika-guide .guide-lead { margin: 1.3rem 0 0; font-size: 1.1rem; text-wrap: initial; }
@@ -386,6 +401,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 		.metrika-guide .guide-hero h1 { font-size: clamp(2.1rem, 8.7vw, 3rem); }
 		.metrika-guide .guide-lead { font-size: 1rem; }
 		.metrika-guide .section-copy { margin-left: 0; }
+		.metrika-extra-copy li :global(figure) { margin-left: -1.3rem; width: calc(100% + 1.3rem); }
 	}
 	@media print {
 		.metrika-hint { display: none; }

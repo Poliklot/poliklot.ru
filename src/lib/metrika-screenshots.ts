@@ -5,8 +5,8 @@ import {counterDefaults, counterField, metrikaRights, yandexLogin} from './metri
 
 const accessShots = {view, analytics, edit};
 
-// Coordinates are CSS pixels on the original 2× captures. The same rectangles
-// position the text and the transparent copy buttons, at any display size.
+// Text, copy buttons and arrows share the same CSS pixel coordinates,
+// independent of the capture's pixel density.
 type Box = [x: number, y: number, width: number, height: number];
 type Value = {box: Box; value: string};
 // Values visible on the unmodified screenshots.
@@ -67,12 +67,11 @@ async function background(src: string) {
 
 function show(figure: HTMLElement, values: Value[], custom: {png: string; overlay: string; alt: string}) {
 	const link = figure.querySelector('a')!;
-	const width = Number(link.dataset.pswpWidth) / 2;
-	const height = Number(link.dataset.pswpHeight) / 2;
+	const {width, height} = figure.querySelector<SVGSVGElement>('[data-shot-fields] > svg')!.viewBox.baseVal;
 	copyAreas(figure, values, width, height);
 	const {png, overlay, alt} = custom;
 	const image = link.querySelector('img')!;
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif">
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${link.dataset.pswpWidth}" height="${link.dataset.pswpHeight}" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif">
 		<image id="screen" href="${png}" width="${width}" height="${height}"/>${overlay}</svg>`;
 
 	// CSP allows data: images. A blob URL also works for opening a new tab.
