@@ -1,3 +1,6 @@
+import {isDomain, readAccounts} from './yandex-accounts.ts';
+export {yandexLogin} from './yandex-accounts.ts';
+
 export const metrikaRights = {view: 'Просмотр', analytics: 'Аналитика', edit: 'Редактирование'};
 export const switches = {'1': 'Включить', '0': 'Не включать'};
 // Start with the settings shown on the original Metrika screenshot.
@@ -24,24 +27,6 @@ export function counterField(key: string, value: string) {
 const choices = {access: metrikaRights, webvisor: switches, subdomains: switches};
 export const handoffKeys = ['domain', 'email', 'name', 'timezone', 'currency', ...Object.keys(choices)];
 
-function isDomain(value: string) {
-	const labels = value.split('.');
-	return value.length <= 253 && labels.length > 1 && !/^\d+$/.test(labels.at(-1)!) &&
-		labels.every(label => /^[\p{L}\d](?:[\p{L}\d-]{0,61}[\p{L}\d])?$/u.test(label));
-}
-
-export function yandexLogin(email: string) {
-	// Keep the full login for accounts on a company's own domain.
-	return email.replace(/@(?:ya\.ru|yandex\.(?:ru|com|by|kz|ua))$/i, '');
-}
-
-function isAccount(value: string) {
-	const [login, host, extra] = value.split('@');
-	return value.length <= 254 && extra === undefined &&
-		/^[a-z\d][a-z\d._-]{0,63}$/i.test(login) && !login.endsWith('.') && !login.includes('..') &&
-		(host === undefined || isDomain(host));
-}
-
 // Use the same allowlist for links opened by clients and links built with the form.
 export function parseHandoff(source: URLSearchParams) {
 	const params = new URLSearchParams();
@@ -54,20 +39,7 @@ export function parseHandoff(source: URLSearchParams) {
 		else errors.set('domain', 'Укажите домен сайта, например example.ru.');
 	}
 
-	const accounts = source.getAll('email').flatMap(value => value.split(/[,;\r\n]/))
-		.map(value => value.trim().toLowerCase()).filter(Boolean);
-	if (!accounts.every(isAccount)) {
-		errors.set('email', 'Проверьте почту или логин. Разделите адреса запятой или переносом строки.');
-	} else if (accounts.join('\n').length > 1000) {
-		errors.set('email', 'Список слишком длинный. Разделите его на несколько ссылок.');
-	} else {
-		const seen = new Set<string>();
-		for (const email of accounts) {
-			const login = yandexLogin(email);
-			if (!seen.has(login)) params.append('email', email);
-			seen.add(login);
-		}
-	}
+	readAccounts(source, params, errors, false);
 
 	for (const key of ['name', 'timezone']) {
 		const value = read(key);

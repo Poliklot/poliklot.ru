@@ -10,6 +10,14 @@ export interface ArticleSummary {
 
 const articles: readonly ArticleSummary[] = [
 	{
+		slug: 'yandex-webmaster-access',
+		shareImage: {src: '/share/yandex-webmaster-access-2026-12-v1.jpg', alt: 'Яндекс Вебмастер. Как выдать доступ к сайту и выбрать роль для специалиста.'},
+		publishedAt: '2026-12-22',
+		publishedLabel: '22 декабря 2026',
+		title: 'Как выдать доступ к Яндекс Вебмастеру',
+		description: 'Как владельцу сайта добавить пользователя в Яндекс Вебмастер, выбрать роль и проверить права. В конце можно собрать ссылку для клиента с сайтом, почтой и нужными разделами.',
+	},
+	{
 		slug: 'ephemeral-github-actions-part-2',
 		shareImage: {src: '/share/ephemeral-github-actions-part-2-2026-11-v2.jpg', alt: 'GitHub Actions. Настраиваем временные VPS. Практическая часть — от workflow до готовой сборки.'},
 		publishedAt: '2026-11-13',

@@ -1,0 +1,144 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import HandoffShare from '../components/HandoffShare.astro';
+import ScreenshotLightbox from '../components/ScreenshotLightbox.astro';
+import {publishedArticles} from '../data/articles';
+import '../styles/article.css';
+
+interface Props {
+	service: 'metrika' | 'webmaster';
+	slug: string;
+	heading: string;
+	handoffKeys: string[];
+}
+
+const {service, slug, heading, handoffKeys} = Astro.props;
+const article = publishedArticles.find(article => article.slug === slug)!;
+---
+
+<BaseLayout
+	title={`${article.title} — Poliklot`}
+	description={article.description}
+	locale="ru"
+	path={`/articles/${article.slug}/`}
+	pageType="article"
+	datePublished={article.publishedAt}
+	dateModified={article.updatedAt ?? article.publishedAt}
+>
+	<Fragment slot="head">
+		<meta name="referrer" content="no-referrer" />
+		<script is:inline define:vars={{handoffKeys}}>
+			// GoatCounter includes location.search even when the canonical URL is clean.
+			const query = new URLSearchParams(location.search);
+			if (handoffKeys.some(key => query.has(key))) {
+				window.goatcounter = {...window.goatcounter, no_onload: true};
+			}
+		</script>
+	</Fragment>
+	<article class={`guide handoff-guide ${service}-guide`}>
+		<header class="guide-hero page-width">
+			<nav class="guide-breadcrumbs" aria-label="Хлебные крошки">
+				<a href="/">Главная</a><span aria-hidden="true">/</span><a href="/articles/">Материалы</a>
+			</nav>
+			<div class="guide-hero-copy">
+				<p class="guide-kicker">Инструкция для владельца сайта<span data-domain></span></p>
+				<h1>{heading}</h1>
+				<p class="guide-lead"><slot name="lead" /></p>
+				<div class="guide-meta" data-search-ignore>
+					<span>Игорь Майоров / Poliklot</span>
+					<time datetime={article.publishedAt}>{article.publishedLabel}</time>
+					<span>2 минуты</span>
+				</div>
+			</div>
+		</header>
+
+		<div class="guide-body page-width">
+			<div class="guide-content" data-screenshot-gallery>
+				<slot />
+				<HandoffShare service={service} />
+				<span class="copy-status" role="status"></span>
+				<template id="copy-value">
+					<button class="copy-value" type="button">
+						<span></span>
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+							<rect x="2" y="5.5" width="8.5" height="9" rx="1.5" />
+							<path d="M5.5 3.5V3A1.5 1.5 0 0 1 7 1.5h5.5A1.5 1.5 0 0 1 14 3v6a1.5 1.5 0 0 1-1.5 1.5" />
+						</svg>
+					</button>
+				</template>
+				<ScreenshotLightbox />
+			</div>
+		</div>
+	</article>
+</BaseLayout>
+
+<style is:global>
+	.handoff-guide .shot-frame a {
+		border: 0;
+		border-radius: 12px;
+		box-shadow: 0 0 0 1px var(--guide-line), 0 6px 20px rgb(25 38 65 / 6%);
+	}
+	.handoff-guide [data-shot-fields] { inset: 0; }
+	[data-shot-copy] {
+		position: absolute; padding: 0; border: 0; border-radius: 0.3rem; background: transparent;
+		cursor: copy; pointer-events: auto; transition: background-color 0.1s;
+	}
+	[data-shot-copy]:focus-visible { outline-offset: -2px; }
+	@media (hover: hover) and (pointer: fine) {
+		[data-shot-copy]:hover { background-color: rgb(18 105 232 / 7%); }
+	}
+	@media print { [data-shot-copy] { display: none; } }
+
+	.handoff-guide {
+		--guide-hero-copy-gap: 1.75rem;
+		--guide-hero-end: 1.75rem;
+		--guide-section-gap: 2.75rem;
+		--guide-copy-gap: 1.1rem;
+		--guide-end-gap: 2.5rem;
+		--guide-body-end: 4rem;
+	}
+	.handoff-guide .guide-hero-copy,
+	.handoff-guide .guide-content { max-width: 49rem; }
+	.handoff-guide .guide-hero-copy { text-align: left; }
+	.handoff-guide .guide-hero h1 { max-width: 21ch; margin-left: 0; font-size: clamp(2.5rem, 3.7vw, 3.25rem); line-height: 1.05; }
+	.handoff-guide .guide-lead { margin: 1.3rem 0 0; font-size: 1.1rem; text-wrap: initial; }
+	.handoff-guide .guide-meta { justify-content: flex-start; margin-top: 1.25rem; }
+	.handoff-guide a { text-underline-offset: 0.2em; }
+	.handoff-guide .guide-lead a,
+	.handoff-guide .role-heading a,
+	.handoff-guide .section-copy a,
+	.handoff-guide details a { color: var(--guide-blue); }
+	.handoff-guide [hidden] { display: none; }
+	[data-domain], [data-field] { overflow-wrap: anywhere; }
+	.handoff-guide code { padding: 0.12em 0.3em; border-radius: 4px; background: var(--guide-soft); font-size: 0.85em; overflow-wrap: anywhere; }
+	.handoff-guide .role-section,
+	.handoff-guide details,
+	.handoff-guide .guide-end { scroll-margin-top: 6rem; }
+	.handoff-guide .role-heading { grid-template-columns: 2rem 1fr; gap: 0.75rem; padding-top: 1.2rem; border-top-color: var(--guide-line); }
+	.handoff-guide .role-heading h2 { max-width: none; font-size: clamp(1.45rem, 2.3vw, 1.85rem); line-height: 1.2; letter-spacing: -0.035em; }
+	.handoff-guide .section-copy { margin-left: 2.75rem; }
+	.handoff-guide .section-copy > p { font-size: 0.98rem; line-height: 1.65; }
+	.copy-status:not(:empty) {
+		position: fixed; z-index: 110000; bottom: max(1.5rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+		width: max-content; max-width: min(90vw, 36rem); overflow-wrap: anywhere; pointer-events: none;
+		padding: 0.7rem 1rem; border-radius: 0.65rem; background: #1d1d1f; color: white; font-size: 0.9rem;
+	}
+	body:has(.pswp--open) .copy-status:not(:empty) { bottom: 6rem; }
+	.copy-value {
+		display: inline-flex; max-width: 100%; gap: 0.5rem; padding: 0.4rem 0.6rem; align-items: center;
+		border: 0; border-radius: 0.45rem; background: #edf5ff; color: var(--guide-blue);
+		font: inherit; font-weight: 560; text-align: left; vertical-align: middle;
+		overflow-wrap: anywhere; cursor: pointer; transition: background-color 0.1s, color 0.1s;
+	}
+	.copy-value:hover { background: #dcecff; }
+	.copy-value svg { flex: none; pointer-events: none; user-select: none; }
+	.handoff-guide .guide-end > p { max-width: none; font-size: 0.98rem; }
+	@media (max-width: 680px) {
+		.handoff-guide .guide-hero h1 { font-size: clamp(2.1rem, 8.7vw, 3rem); }
+		.handoff-guide .guide-lead { font-size: 1rem; }
+		.handoff-guide .section-copy { margin-left: 0; }
+	}
+	@media print {
+		.copy-value svg { display: none; }
+	}
+</style>

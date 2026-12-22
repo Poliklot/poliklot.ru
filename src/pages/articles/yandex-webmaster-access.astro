@@ -1,0 +1,136 @@
+---
+import HandoffLayout from '../../layouts/HandoffLayout.astro';
+import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
+import site from '../../assets/webmaster/site.png';
+import select from '../../assets/webmaster/select.png';
+import address from '../../assets/webmaster/address.png';
+import menu from '../../assets/webmaster/menu.png';
+import access from '../../assets/webmaster/access.png';
+import view from '../../assets/webmaster/view.png';
+import edit from '../../assets/webmaster/edit.png';
+import partial from '../../assets/webmaster/partial.png';
+import result from '../../assets/webmaster/result.png';
+import {webmasterKeys} from '../../lib/webmaster-access';
+---
+
+<HandoffLayout service="webmaster" slug="yandex-webmaster-access" heading="Как выдать доступ к Яндекс Вебмастеру" handoffKeys={webmasterKeys}>
+	<Fragment slot="lead">Войдите под аккаунтом владельца сайта. Пароль и коды входа никому не сообщайте.</Fragment>
+
+	<section class="role-section" id="site" aria-labelledby="site-title">
+		<div class="role-heading"><span aria-hidden="true">01</span><h2 id="site-title">Выберите сайт в <a href="https://webmaster.yandex.ru/sites/" target="_blank" rel="noopener noreferrer">Вебмастере</a></h2></div>
+		<div class="section-copy">
+			<p>В поле «Выбрать сайт» введите <span id="host">домен</span> и нажмите на <span id="site-url">адрес сайта</span>.</p>
+			<ArticleScreenshot {...site} displayWidth={456} arrows={[[387, 119, 236, 183], [391, 206, 214, 246]]}
+				alt="Вверху слева поле поиска сайта. Под ним раскрыт список с адресом https://example.ru." />
+			<details id="new-site">
+				<summary>Сайта нет в списке</summary>
+				<p>Нажмите <strong>«+»</strong> рядом с полем «Выбрать сайт».</p>
+				<ArticleScreenshot {...select} displayWidth={350} arrows={[[304, 77, 300, 179]]}
+					alt="Кнопка с плюсом справа от поля «Выбрать сайт»." />
+				<p>Введите <span id="new-address">полный адрес сайта</span> и нажмите <strong>«Добавить»</strong>.</p>
+				<div class="shot-address">
+					<ArticleScreenshot {...address} displayWidth={750} arrows={[[327, 175, 219, 148], [559, 56, 628, 110]]}
+						alt="Форма «Адрес сайта» с полным адресом и кнопкой «Добавить»." />
+				</div>
+				<p>Для <a href="https://yandex.ru/support/webmaster/ru/service/rights#how-to" target="_blank" rel="noopener noreferrer">подтверждения прав</a> выберите «Метатег» и пришлите нам строку с <code>yandex-verification</code>. Мы добавим её на сайт и сообщим, когда нажать <strong>«Подтвердить»</strong>.</p>
+			</details>
+		</div>
+	</section>
+
+	<section class="role-section" id="settings" aria-labelledby="settings-title">
+		<div class="role-heading"><span aria-hidden="true">02</span><h2 id="settings-title">Откройте «Настройки» → «Права доступа»</h2></div>
+		<div class="section-copy">
+			<ArticleScreenshot {...menu} displayWidth={680} arrows={[[233, 631, 291, 680], [584, 138, 474, 138]]}
+				alt="Внизу левого меню шестерёнка настроек. Справа в открывшемся меню третий пункт — «Права доступа»." />
+		</div>
+	</section>
+
+	<section class="role-section" id="access" aria-labelledby="access-title">
+		<div class="role-heading"><span aria-hidden="true">03</span><h2 id="access-title">В блоке «Список пользователей» нажмите «Добавить»</h2></div>
+		<div class="section-copy">
+			<ArticleScreenshot {...access} displayWidth={810} arrows={[[534, 184, 655, 184]]}
+				alt="Управление доступом. Кнопка «Добавить» над таблицей пользователей справа." />
+		</div>
+	</section>
+
+	<section class="role-section" id="add-user" aria-labelledby="add-title">
+		<div class="role-heading"><span aria-hidden="true">04</span><h2 id="add-title">Укажите почту и выберите роль</h2></div>
+		<div class="section-copy">
+			<p id="rights">Введите почту специалиста. Для статистики достаточно <a href="https://yandex.ru/support/webmaster/ru/service/rights-management" target="_blank" rel="noopener noreferrer">роли «Просмотр»</a>, как в примере. Для изменения настроек выберите «Редактирование». Нажмите <strong>«Добавить»</strong>.</p>
+			<ul id="sections" hidden></ul>
+			<p id="repeat" hidden>Для каждого следующего адреса повторите шаги 3–4.</p>
+			<div id="recipients">
+				<ArticleScreenshot {...view} displayWidth={432} arrows={[[350, 50, 281, 79], [313, 184, 160, 184], [358, 344, 280, 318]]}
+					alt="Пример окна «Добавить пользователя». Введён адрес demo-team@yandex.ru, выбран «Просмотр», внизу кнопка «Добавить»." />
+			</div>
+			<template id="edit">
+				<ArticleScreenshot {...edit} displayWidth={432} arrows={[[350, 50, 281, 79], [321, 134, 216, 134], [358, 344, 280, 318]]}
+					alt="Окно «Добавить пользователя» с ролью «Редактирование»." />
+			</template>
+			<template id="partial">
+				<ArticleScreenshot {...partial} displayWidth={432} arrows={[[350, 50, 281, 79], [348, 234, 243, 234], [358, 449, 280, 424]]}
+					alt="Окно «Добавить пользователя» с частичным доступом и списком разделов." />
+			</template>
+		</div>
+	</section>
+
+	<section class="role-section" id="check" aria-labelledby="check-title">
+		<div class="role-heading"><span aria-hidden="true">05</span><h2 id="check-title">Сверьте логины и роли в списке пользователей</h2></div>
+		<div class="section-copy">
+			<ArticleScreenshot {...result} displayWidth={810} arrows={[[391, 378, 445, 378]]}
+				alt="В таблице под владельцем появилась строка пользователя demo-team с ролью «Просмотр»." />
+		</div>
+	</section>
+	<footer class="guide-end">
+		<p><strong>Готово.</strong> Мы добавим сайт в свой Вебмастер и проверим доступ.</p>
+	</footer>
+</HandoffLayout>
+
+<script>
+	import {copyValue} from '../../lib/handoff-copy';
+	import {parseWebmaster, siteAddress, webmasterRights, webmasterSections} from '../../lib/webmaster-access';
+	import {personalizeWebmaster} from '../../lib/webmaster-screenshots';
+
+	const {params, errors} = parseWebmaster(new URLSearchParams(location.search));
+	const domain = params.get('domain');
+	if (domain) {
+		const url = siteAddress(domain);
+		const host = url.split('://')[1];
+		document.querySelector('[data-domain]')!.textContent = ' ' + host;
+		document.querySelector('#host')!.replaceChildren(copyValue(host, 'домен'));
+		document.querySelector('#site-url')!.textContent = url;
+		document.querySelector('#new-address')!.replaceChildren(copyValue(url, 'адрес сайта'));
+	}
+	if (!errors.size) {
+		const role = params.get('access') as keyof typeof webmasterRights;
+		const rights = document.querySelector('#rights')!;
+		const sections = document.querySelector<HTMLElement>('#sections')!;
+		const emails = params.getAll('email');
+		const title = document.createElement('strong');
+		title.textContent = `«${webmasterRights[role]}»`;
+		const add = document.createElement('strong');
+		add.textContent = '«Добавить»';
+		rights.replaceChildren('Выберите ', title, role === 'partial' ? ', отметьте разделы и нажмите ' : ' и нажмите ', add, '.');
+		for (const key of params.getAll('section')) {
+			const item = document.createElement('li');
+			item.textContent = webmasterSections[key as keyof typeof webmasterSections];
+			sections.append(item);
+			sections.hidden = false;
+		}
+		document.querySelector<HTMLElement>('#repeat')!.hidden = emails.length === 1;
+		personalizeWebmaster(domain!, {emails, role, sections: params.getAll('section')});
+	} else if (domain) {
+		personalizeWebmaster(domain);
+	}
+</script>
+
+<style>
+	#new-site { margin-top: 1rem; line-height: 1.65; font-size: 0.96rem; }
+	#new-site summary { color: var(--guide-blue); cursor: pointer; }
+	#new-site p { margin-top: 0.9rem; }
+	#site-url { font-weight: 580; overflow-wrap: anywhere; }
+	#sections { margin: 0.6rem 0 0 1.3rem; line-height: 1.6; }
+	#repeat { margin-top: 0.5rem; }
+	#recipients :global(.copy-value) { margin-top: 1.1rem; }
+	#recipients :global(.copy-value + figure) { margin-top: 0.7rem; }
+</style>
