@@ -4,6 +4,8 @@ import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
 import site from '../../assets/webmaster/site.png';
 import select from '../../assets/webmaster/select.png';
 import address from '../../assets/webmaster/address.png';
+import method from '../../assets/webmaster/verification-method.png';
+import metatag from '../../assets/webmaster/verification-metatag.png';
 import menu from '../../assets/webmaster/menu.png';
 import access from '../../assets/webmaster/access.png';
 import view from '../../assets/webmaster/view.png';
@@ -32,7 +34,27 @@ import {webmasterKeys} from '../../lib/webmaster-access';
 					<ArticleScreenshot {...address} displayWidth={750} arrows={[[327, 175, 219, 148], [559, 56, 628, 110]]}
 						alt="Форма «Адрес сайта» с полным адресом и кнопкой «Добавить»." />
 				</div>
-				<p>Для <a href="https://yandex.ru/support/webmaster/ru/service/rights#how-to" target="_blank" rel="noopener noreferrer">подтверждения прав</a> выберите «Метатег» и пришлите нам строку с <code>yandex-verification</code>. Мы добавим её на сайт и сообщим, когда нажать <strong>«Подтвердить»</strong>.</p>
+			</details>
+			<details id="verification">
+				<summary>Как подтвердить права на сайт</summary>
+				<p>После добавления сайта Вебмастер откроет страницу подтверждения. Если сайт уже в списке, нажмите <strong>«Подтвердить права»</strong> рядом с его адресом.</p>
+				<p>Выберите вкладку <strong>«Метатег»</strong>. Скачивать HTML-файл не нужно.</p>
+				<ArticleScreenshot {...method} displayWidth={864} arrows={[[316, 161, 177, 123]]}
+					alt="Страница подтверждения прав. Вкладка «Метатег» находится между «DNS-запись» и «HTML-файл»." />
+				<div id="metatag">
+					<ol>
+						<li>
+							В Вебмастере нажмите значок двух квадратов справа от метатега. Вставьте в наш чат <strong>всю скопированную строку</strong>.
+							<div class="tag-example" translate="no">
+								<span>Пример сообщения</span>
+								<code>&lt;meta name="yandex-verification" content="<mark>ВАШ_КОД</mark>" /&gt;</code>
+							</div>
+						</li>
+						<li>Мы добавим метатег на сайт и напишем вам. После этого нажмите <strong>«Подтвердить»</strong>.</li>
+					</ol>
+					<ArticleScreenshot {...metatag} displayWidth={864} arrows={[[623, 276, 759, 276], [310, 457, 168, 457]]}
+						alt="Вкладка «Метатег». Жёлтым выделена вся строка с yandex-verification. Справа кнопка копирования, внизу — «Подтвердить»." />
+				</div>
 			</details>
 		</div>
 	</section>
@@ -92,6 +114,13 @@ import {webmasterKeys} from '../../lib/webmaster-access';
 	import {personalizeWebmaster} from '../../lib/webmaster-screenshots';
 
 	const {params, errors} = parseWebmaster(new URLSearchParams(location.search));
+	function openVerification() {
+		if (location.hash === '#verification' || location.hash === '#metatag') {
+			document.querySelector<HTMLDetailsElement>('#verification')!.open = true;
+		}
+	}
+	openVerification();
+	window.addEventListener('hashchange', openVerification);
 	const domain = params.get('domain');
 	if (domain) {
 		const url = siteAddress(domain);
@@ -125,9 +154,17 @@ import {webmasterKeys} from '../../lib/webmaster-access';
 </script>
 
 <style>
-	#new-site { margin-top: 1rem; line-height: 1.65; font-size: 0.96rem; }
-	#new-site summary { color: var(--guide-blue); cursor: pointer; }
-	#new-site p { margin-top: 0.9rem; }
+	#site details { margin-top: 1rem; line-height: 1.65; font-size: 0.96rem; }
+	#site summary { color: var(--guide-blue); cursor: pointer; }
+	#site details p { margin-top: 0.9rem; }
+	#metatag { scroll-margin-top: 6rem; }
+	#metatag ol { padding-left: 1.35rem; }
+	#metatag li + li { margin-top: 0.6rem; }
+	#metatag li::marker { font-weight: 600; }
+	.tag-example { margin: 0.75rem 0 1rem; padding: 0.8rem 1rem; border-radius: 0.65rem; background: var(--guide-soft); }
+	.tag-example span { display: block; font-size: 0.82rem; color: #515154; }
+	.tag-example code { padding: 0; font: 0.87rem/1.6 ui-monospace, Menlo, Consolas, monospace; }
+	.tag-example mark { color: inherit; background: #fff2b5; font: inherit; }
 	#site-url { font-weight: 580; overflow-wrap: anywhere; }
 	#sections { margin: 0.6rem 0 0 1.3rem; line-height: 1.6; }
 	#repeat { margin-top: 0.5rem; }

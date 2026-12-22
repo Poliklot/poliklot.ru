@@ -45,11 +45,17 @@ export function personalizeWebmaster(domain: string, access?: Access) {
 	const url = siteAddress(domain);
 	const host = url.split('://')[1];
 	const header = field(url, 192, 126, 505, 'white', 14, '#04c');
+	// Only the site address is known. The owner gets the real tag from Webmaster.
+	const verification = `<rect x="301" y="46" width="515" height="32" fill="white"/>
+		<g font-weight="bold" letter-spacing="-0.35">${text(url, 303, 69, 512, 22, '#232323')}</g>`;
 	const shots = [
 		siteShot('#site', field(host, 64, 205, 169, 'white', 13) + field(url, 76, 261, 336),
 			`Поиск сайта по домену ${host}. Выберите ${url}.`, [{value: host, box: [36, 181, 236, 40]}]),
 		siteShot('#new-site .shot-address', field(url, 61, 135, 480), `Адрес сайта ${url}. Справа кнопка «Добавить».`,
 			[{value: url, box: [48, 110, 530, 40]}]),
+		siteShot('#verification', verification, `Подтверждение прав на ${url}. Выберите вкладку «Метатег».`),
+		siteShot('#metatag', verification + field(url + '.', 532, 388, 283),
+			`Подтверждение прав на ${url}. Скопируйте всю строку с yandex-verification в Вебмастере. После установки нажмите «Подтвердить».`),
 		siteShot('#settings', field(url, 63, 124, 180, '#f2f2f2', 13), `Настройки сайта ${url}. Выберите «Права доступа».`),
 		siteShot('#access', header, `Управление доступом к ${url}. Кнопка «Добавить» над списком пользователей.`),
 	];
