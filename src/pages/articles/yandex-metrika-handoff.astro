@@ -145,20 +145,20 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 							</li>
 							<li>
 								В разделе <strong>«Индивидуальный доступ»</strong> нажмите <strong>«Добавить пользователя»</strong>. Публичный доступ не включайте.
-								<ArticleScreenshot {...grants} displayWidth={664} arrows={[[336, 99, 222, 99], [348, 314, 230, 314]]}
+								<ArticleScreenshot {...grants} displayWidth={776} arrows={[[336, 104, 224, 104], [348, 319, 232, 319]]}
 									alt="Вкладка «Индивидуальный доступ» под заголовком. Ниже переключателя публичного доступа — кнопка «Добавить пользователя»." />
 							</li>
 							<li id="add-user">
-								Введите логин Яндекса, выберите <strong id="metrika-rights"><a href="https://yandex.ru/support/metrica/ru/general/access" target="_blank" rel="noopener noreferrer">права доступа</a></strong> и нажмите <strong>«Сохранить»</strong>.<span id="repeat-access" hidden> Повторите шаги 3–4 для остальных логинов.</span>
+								В окне «Новый пользователь» введите логин Яндекса, выберите <strong id="metrika-rights"><a href="https://yandex.ru/support/metrica/ru/general/access" target="_blank" rel="noopener noreferrer">права доступа</a></strong> и нажмите <strong>«Сохранить»</strong>.<span id="repeat-access" hidden> Повторите шаги 3–4 для остальных логинов.</span>
 								<div id="metrika-accounts" data-personal hidden></div>
 								<ArticleScreenshot {...newUser} displayWidth={520}
 									arrows={[[261, 66, 159, 104], [246, 206, 136, 206], [188, 391, 94, 420]]}
 									alt="Окно «Новый пользователь». Под логином раскрыт список прав. Внизу кнопка «Сохранить»." />
 							</li>
-							<li>
-								Если под списком пользователей активна кнопка <strong>«Сохранить»</strong>, нажмите её.
-								<ArticleScreenshot {...saveAccess} displayWidth={440} arrows={[[265, 22, 141, 68]]}
-									alt="В нижней панели настроек фиолетовая кнопка «Сохранить» слева от «Отмена»." />
+							<li id="save-access">
+								На странице «Настройка доступов» сверьте логины и права. Под таблицей нажмите <strong>«Сохранить»</strong>.
+								<ArticleScreenshot {...saveAccess} displayWidth={776} arrows={[[267, 489, 139, 549]]}
+									alt="На странице «Настройка доступов» под списком пользователей слева находится фиолетовая кнопка «Сохранить»." />
 							</li>
 						</ol>
 					</div>
@@ -308,6 +308,7 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 	.metrika-guide code { padding: 0.12em 0.3em; border-radius: 4px; background: var(--guide-soft); font-size: 0.85em; overflow-wrap: anywhere; }
 	.metrika-guide .role-section,
 	.metrika-extra,
+	#save-access,
 	.metrika-guide .guide-end { scroll-margin-top: 6rem; }
 	.metrika-guide .role-heading { grid-template-columns: 2rem 1fr; gap: 0.75rem; padding-top: 1.2rem; border-top-color: var(--guide-line); }
 	.metrika-guide .role-heading h2 { max-width: none; font-size: clamp(1.45rem, 2.3vw, 1.85rem); line-height: 1.2; letter-spacing: -0.035em; }

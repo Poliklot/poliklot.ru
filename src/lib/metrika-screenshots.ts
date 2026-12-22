@@ -65,14 +65,24 @@ async function background(src: string) {
 	});
 }
 
-function show(figure: HTMLElement, values: Value[], custom: {png: string; overlay: string; alt: string}) {
+function show(figure: HTMLElement, values: Value[], custom: {png: string; overlay: string; alt: string; extraHeight?: number}) {
 	const link = figure.querySelector('a')!;
-	const {width, height} = figure.querySelector<SVGSVGElement>('[data-shot-fields] > svg')!.viewBox.baseVal;
-	copyAreas(figure, values, width, height);
-	const {png, overlay, alt} = custom;
 	const image = link.querySelector('img')!;
+	const viewBox = figure.querySelector<SVGSVGElement>('[data-shot-fields] > svg')!.viewBox.baseVal;
+	const {width, height: originalHeight} = viewBox;
+	const {png, overlay, alt, extraHeight = 0} = custom;
+	const height = originalHeight + extraHeight;
+	if (extraHeight) {
+		// Additional table rows push the footer and its arrow down together.
+		viewBox.y = -extraHeight;
+		viewBox.height = height;
+		const pixels = Math.round(height * Number(link.dataset.pswpWidth) / width);
+		link.dataset.pswpHeight = String(pixels);
+		image.height = pixels;
+	}
+	copyAreas(figure, values, width, height);
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${link.dataset.pswpWidth}" height="${link.dataset.pswpHeight}" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif">
-		<image id="screen" href="${png}" width="${width}" height="${height}"/>${overlay}</svg>`;
+		<image id="screen" href="${png}" width="${width}" height="${originalHeight}"/>${overlay}</svg>`;
 
 	// CSP allows data: images. A blob URL also works for opening a new tab.
 	image.src = link.dataset.pswpSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -122,29 +132,60 @@ async function listShot(params: URLSearchParams) {
 	show(figure, values, {png, overlay, alt: `Счётчик «${name}» для сайта ${domain} в списке доступных счётчиков.`});
 }
 
-async function accessShotsForAccounts(params: URLSearchParams) {
-	const accounts = params.getAll('email');
-	if (!accounts.length) return;
+async function accessShotsForAccounts(logins: string[], role: keyof typeof metrikaRights | null) {
 	const example = document.querySelector<HTMLElement>('#add-user figure')!;
-	const role = params.get('access') as keyof typeof metrikaRights | null;
-	const png = await background(accessShots[role ?? 'view']);
-	if (role) {
-		// Move arrow 2 from the dropdown to the requested row.
-		const row = Object.keys(metrikaRights).indexOf(role);
-		const x = role === 'edit' ? 286 : 250;
-		example.querySelector('[data-arrow="2"]')!.setAttribute('transform', `translate(${x} ${262 + row * 36})`);
+	// Reserve every dialog before the browser scrolls to #save-access.
+	const extra = logins.slice(1).map(() => example.cloneNode(true) as HTMLElement);
+	example.after(...extra);
+	const png = await background(accessShots[role ?? 'view']).catch(() => null);
+	if (!png) {
+		for (const figure of extra) figure.remove();
+		return;
 	}
-	const figures = accounts.map(account => {
-		const figure = example.cloneNode(true) as HTMLElement;
-		const login = yandexLogin(account);
+	[example, ...extra].forEach((figure, index) => {
+		if (role) {
+			// Move arrow 2 from the dropdown to the requested row.
+			const row = Object.keys(metrikaRights).indexOf(role);
+			const x = role === 'edit' ? 286 : 250;
+			figure.querySelector('[data-arrow="2"]')!.setAttribute('transform', `translate(${x} ${262 + row * 36})`);
+		}
+		const login = logins[index];
 		const field: Value = {box: [36, 98, 448, 44], value: login};
 		show(figure, [field], {png, overlay: input(field), alt: `Логин ${login}. Права «${metrikaRights[role ?? 'view']}».`});
-		return figure;
 	});
-	example.replaceWith(...figures);
+}
+
+async function saveAccessShot(logins: string[], rights: string) {
+	const figure = document.querySelector<HTMLElement>('#save-access figure')!;
+	const png = await background(figure.querySelector('img')!.src);
+	const rowTop = 400;
+	const rowHeight = 48;
+	const extraHeight = (logins.length - 1) * rowHeight;
+	const values: Value[] = [];
+	// Repeat the captured row, keeping the rest of the page below the last one.
+	const overlay = logins.map((login, index) => {
+		const y = rowTop + index * rowHeight;
+		values.push({box: [77, y, 200, rowHeight], value: login});
+		const clip = index === logins.length - 1 ? '100%' : rowHeight;
+		return `<svg y="${y}" height="${clip}" overflow="hidden"><use href="#screen" y="-${rowTop}"/></svg>
+			<rect x="28" y="${y + 10}" width="32" height="28" fill="white"/>
+			<text x="44" y="${y + 29}" text-anchor="middle" font-size="14" fill="#717e99">${index + 1}</text>
+			<rect x="86" y="${y + 10}" width="184" height="28" fill="white"/>
+			${text(login, 97, y + 29, 170)}
+			<rect x="288" y="${y + 10}" width="180" height="28" fill="white"/>
+			${text(rights, 298, y + 29, 170)}`;
+	}).join('');
+	const alt = `Настройка доступов. ${logins.join(', ')} — «${rights}». Под таблицей слева кнопка «Сохранить».`;
+	show(figure, values, {png, overlay, alt, extraHeight});
 }
 
 export function personalizeScreenshots(params: URLSearchParams) {
+	const shots = [settingsShot(params), listShot(params)];
+	const logins = params.getAll('email').map(yandexLogin);
+	if (logins.length) {
+		const role = params.get('access') as keyof typeof metrikaRights | null;
+		shots.push(accessShotsForAccounts(logins, role), saveAccessShot(logins, metrikaRights[role ?? 'view']));
+	}
 	// A failed image request leaves that step's original screenshot intact.
-	return Promise.allSettled([settingsShot(params), listShot(params), accessShotsForAccounts(params)]);
+	return Promise.allSettled(shots);
 }
