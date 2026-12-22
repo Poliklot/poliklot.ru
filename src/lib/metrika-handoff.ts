@@ -1,5 +1,4 @@
 export const metrikaRights = {view: 'Просмотр', analytics: 'Аналитика', edit: 'Редактирование'};
-export const webmasterRights = {view: 'Просмотр', edit: 'Редактирование'};
 export const switches = {'1': 'Включить', '0': 'Не включать'};
 // Start with the settings shown on the original Metrika screenshot.
 export const counterDefaults = {
@@ -22,7 +21,7 @@ export function counterField(key: string, value: string) {
 	return {text, copyable: false};
 }
 
-const choices = {access: metrikaRights, webmaster: webmasterRights, webvisor: switches, subdomains: switches};
+const choices = {access: metrikaRights, webvisor: switches, subdomains: switches};
 export const handoffKeys = ['domain', 'email', 'name', 'timezone', 'currency', ...Object.keys(choices)];
 
 function isDomain(value: string) {
@@ -86,7 +85,7 @@ export function parseHandoff(source: URLSearchParams) {
 	for (const [key, options] of Object.entries(choices)) {
 		const value = read(key);
 		if (!value || !Object.hasOwn(options, value)) continue;
-		if ((key === 'access' || key === 'webmaster') && !params.has('email')) {
+		if (key === 'access' && !params.has('email')) {
 			if (!errors.has('email')) errors.set('email', 'Укажите, кому нужен доступ, или уберите выбранные права.');
 		} else {
 			params.set(key, value);

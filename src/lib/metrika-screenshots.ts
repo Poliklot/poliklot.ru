@@ -129,7 +129,7 @@ async function accessShotsForAccounts(params: URLSearchParams) {
 	const role = params.get('access') as keyof typeof metrikaRights | null;
 	const png = await background(accessShots[role ?? 'view']);
 	if (role) {
-		// Move arrow 2 from the field label to the requested row in the open menu.
+		// Move arrow 2 from the dropdown to the requested row.
 		const row = Object.keys(metrikaRights).indexOf(role);
 		const x = role === 'edit' ? 286 : 250;
 		example.querySelector('[data-arrow="2"]')!.setAttribute('transform', `translate(${x} ${262 + row * 36})`);
@@ -138,7 +138,6 @@ async function accessShotsForAccounts(params: URLSearchParams) {
 		const figure = example.cloneNode(true) as HTMLElement;
 		const login = yandexLogin(account);
 		const field: Value = {box: [36, 98, 448, 44], value: login};
-		figure.querySelector('figcaption')!.remove();
 		show(figure, [field], {png, overlay: input(field), alt: `Логин ${login}. Права «${metrikaRights[role ?? 'view']}».`});
 		return figure;
 	});
@@ -146,6 +145,6 @@ async function accessShotsForAccounts(params: URLSearchParams) {
 }
 
 export function personalizeScreenshots(params: URLSearchParams) {
-	// A failed image request leaves that step's original screenshot and caption intact.
+	// A failed image request leaves that step's original screenshot intact.
 	return Promise.allSettled([settingsShot(params), listShot(params), accessShotsForAccounts(params)]);
 }

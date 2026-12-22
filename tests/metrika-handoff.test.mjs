@@ -67,7 +67,7 @@ test('the client gets the normalized domain, every recipient and the exact reque
 	const source = new URLSearchParams({
 		domain: ' https://Пример.РФ/catalog/?token=private#section ',
 		email: 'Test.One@yandex.ru, test.two@ya.ru\ntest.one',
-		access: 'analytics', webmaster: 'view',
+		access: 'analytics',
 		name: 'Интернет-магазин «А & Б»', timezone: 'Москва (UTC+3)', currency: 'rub',
 		webvisor: '0', subdomains: '1',
 	});
@@ -76,7 +76,7 @@ test('the client gets the normalized domain, every recipient and the exact reque
 	assert.equal(params.get('domain'), 'пример.рф');
 	assert.deepEqual(params.getAll('email'), ['test.one@yandex.ru', 'test.two@ya.ru']);
 	assert.equal(params.get('currency'), 'RUB');
-	for (const key of ['name', 'timezone', 'access', 'webmaster', 'webvisor', 'subdomains']) {
+	for (const key of ['name', 'timezone', 'access', 'webvisor', 'subdomains']) {
 		assert.equal(params.get(key), source.get(key));
 	}
 	assert.deepEqual(new Set(params.keys()), new Set(handoffKeys));
@@ -87,22 +87,35 @@ test('email can be repeated or supplied alone without requesting broad permissio
 	const {params} = parseHandoff(new URLSearchParams('email=dev.demo%40yandex.ru&email=seo-demo&email=team%40company.example'));
 	assert.deepEqual(params.getAll('email').map(yandexLogin), ['dev.demo', 'seo-demo', 'team@company.example']);
 	assert.equal(params.has('access'), false);
-	assert.equal(params.has('webmaster'), false);
+});
+
+test('old links retain Metrika settings and never carry Webmaster into a new link', () => {
+	const old = new URLSearchParams('domain=example.org&email=team&email=seo&access=edit&webmaster=view');
+	const guide = guideParams(old);
+	assert.deepEqual(guide.getAll('email'), ['team', 'seo']);
+	assert.equal(guide.get('access'), 'edit');
+	assert.equal(guide.has('webmaster'), false);
+	const shared = prepareShare(guide);
+	assert.equal(shared.errors.size, 0);
+	assert.deepEqual(Object.fromEntries(shared.params), Object.fromEntries(guide));
+	assert.deepEqual(shared.params.getAll('email'), ['team', 'seo']);
+	old.delete('access');
+	assert.equal(guideParams(old).has('access'), false);
 });
 
 test('a bad address does not silently produce a partial list or an access request', () => {
 	for (const email of ['', 'test@yandex.ru, invalid@', 'user@@example.org', '<b>test</b>', 'abc '.repeat(400)]) {
-		const {params, errors} = parseHandoff(new URLSearchParams({email, access: 'edit', webmaster: 'edit', domain: 'example.ru'}));
+		const {params, errors} = parseHandoff(new URLSearchParams({email, access: 'edit', domain: 'example.ru'}));
 		assert.ok(errors.has('email'));
 		assert.deepEqual([...params], [['domain', 'example.ru']]);
 	}
 });
 
-test('rejects malformed or unsafe settings and accepts only known rights for each service', () => {
+test('rejects malformed or unsafe settings and unknown Metrika rights', () => {
 	for (const domain of ['javascript:alert(1)', 'https://owner:pwd@example.ru', 'bad..ru', 'no spaces.ru', 'example.ru:80']) {
 		const {params, errors} = parseHandoff(new URLSearchParams({
 			domain, email: 'demo', name: '<img src=x>', currency: '123', timezone: 'X'.repeat(81),
-			access: '__proto__', webmaster: 'analytics', webvisor: 'on', subdomains: 'constructor',
+			access: '__proto__', webvisor: 'on', subdomains: 'constructor',
 		}));
 		assert.deepEqual([...params], [['email', 'demo']]);
 		assert.deepEqual([...errors.keys()], ['domain', 'name', 'timezone', 'currency']);

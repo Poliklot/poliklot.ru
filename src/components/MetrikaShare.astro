@@ -1,5 +1,5 @@
 ---
-import {metrikaRights, switches, webmasterRights} from '../lib/metrika-handoff';
+import {metrikaRights, switches} from '../lib/metrika-handoff';
 ---
 
 <div class="metrika-share" data-search-ignore hidden>
@@ -9,11 +9,9 @@ import {metrikaRights, switches, webmasterRights} from '../lib/metrika-handoff';
 		</svg>
 		Поделиться
 	</button>
-	<p>Подготовьте для клиента настройки счётчика и права доступа.</p>
 
 	<form id="share-form" autocomplete="off" hidden>
 		<h2>Ссылка для клиента</h2>
-		<p>Укажите сайт и проверьте настройки перед отправкой. Клиент увидит их в тексте и на скриншотах.</p>
 		<div class="fields">
 			<label>Сайт
 				<input name="domain" required inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
@@ -34,31 +32,21 @@ import {metrikaRights, switches, webmasterRights} from '../lib/metrika-handoff';
 					</select>
 				</label>
 			))}
-			<p class="wide hint">Вебвизор записывает действия посетителей. Если запись не нужна, выберите «Не включать».</p>
-		</div>
-		<h3>Доступ к сайту</h3>
-		<div class="fields">
-			<label class="wide">Кому нужен доступ
+			<label>Кому выдать доступ
 				<textarea name="email" placeholder="Логин или почта Яндекса" rows="2" maxlength="1000" autocapitalize="off" spellcheck="false" aria-describedby="email-hint"></textarea>
 			</label>
-			<p class="wide hint" id="email-hint">Разделите адреса запятой или переносом строки. Если клиенту нужно только создать счётчик, оставьте поле пустым.</p>
-			<label>Права в Метрике
+			<label>Права
 				<select name="access">
 					<option value="">Выберите права</option>
 					{Object.entries(metrikaRights).map(([key, text]) => <option value={key}>{text}</option>)}
 				</select>
 			</label>
-			<label>Права в Вебмастере
-				<select name="webmaster">
-					<option value="">Не запрашивать</option>
-					{Object.entries(webmasterRights).map(([key, text]) => <option value={key}>{text}</option>)}
-				</select>
-			</label>
+			<p class="wide hint" id="email-hint">По одному логину на строку. Если доступ не нужен, оставьте оба поля пустыми.</p>
 		</div>
 		<label class="link-field">Ссылка на инструкцию
 			<input id="share-url" type="url" readonly placeholder="Заполните поля выше" spellcheck="false" />
 		</label>
-		<p>Все данные видны в адресе страницы. Не указывайте пароли и коды входа. Отправьте ссылку лично клиенту.</p>
+		<p>Данные видны в ссылке. Отправьте её лично клиенту.</p>
 		<div class="actions">
 			<button type="submit">Скопировать ссылку</button>
 			<a target="_blank" rel="noopener noreferrer" hidden>Посмотреть как клиент</a>
@@ -143,7 +131,7 @@ import {metrikaRights, switches, webmasterRights} from '../lib/metrika-handoff';
 	p { margin-top: 0.65rem; }
 	form { margin-top: 1.25rem; padding: clamp(1rem, 3vw, 2rem); background: var(--guide-soft); border-radius: 1rem; }
 	h2 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.035em; }
-	.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+	.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; margin-top: 1.25rem; }
 	.wide { grid-column: 1 / -1; }
 	label { display: grid; gap: 0.4rem; min-width: 0; font-size: 0.9rem; font-weight: 560; }
 	input, textarea, select {
@@ -155,8 +143,7 @@ import {metrikaRights, switches, webmasterRights} from '../lib/metrika-handoff';
 	input::placeholder, textarea::placeholder { color: var(--guide-muted); opacity: 1; }
 	textarea { resize: vertical; min-width: 100%; max-width: 100%; }
 	.hint { margin-top: -0.6rem; }
-	h3, .link-field { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--guide-line); }
-	h3 { font-size: 1.05rem; }
+	.link-field { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--guide-line); }
 	.actions { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 	.actions a { color: var(--guide-blue); font-size: 0.9rem; }
 	@media (max-width: 620px) {
