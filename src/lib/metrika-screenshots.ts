@@ -134,15 +134,12 @@ async function accessShotsForAccounts(params: URLSearchParams) {
 		const x = role === 'edit' ? 286 : 250;
 		example.querySelector('[data-arrow="2"]')!.setAttribute('transform', `translate(${x} ${262 + row * 36})`);
 	}
-	const figures = accounts.map((account, index) => {
+	const figures = accounts.map(account => {
 		const figure = example.cloneNode(true) as HTMLElement;
 		const login = yandexLogin(account);
 		const field: Value = {box: [36, 98, 448, 44], value: login};
-		const step = accounts.length > 1 ? `${index + 1} из ${accounts.length}. ` : '';
-		const caption = role ? `Выберите «${metrikaRights[role]}» и нажмите «Сохранить».`
-			: '«Просмотр» открывает доступ к отчётам без права менять настройки.';
-		figure.querySelector('figcaption')!.textContent = step + caption;
-		show(figure, [field], {png, overlay: input(field), alt: `Новый пользователь. Логин ${login}. ${caption}`});
+		figure.querySelector('figcaption')!.remove();
+		show(figure, [field], {png, overlay: input(field), alt: `Логин ${login}. Права «${metrikaRights[role ?? 'view']}».`});
 		return figure;
 	});
 	example.replaceWith(...figures);

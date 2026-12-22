@@ -57,7 +57,6 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 
 		<div class="guide-body page-width">
 			<div class="guide-content" data-screenshot-gallery>
-				<p class="metrika-hint">Нажмите на скриншот, чтобы увеличить изображение.</p>
 				<section class="role-section" id="account" aria-labelledby="account-title">
 					<div class="role-heading"><span aria-hidden="true">01</span><h2 id="account-title">Войдите в Яндекс Метрику</h2></div>
 					<div class="section-copy">
@@ -68,10 +67,9 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 				<section class="role-section" id="counter" aria-labelledby="counter-title">
 					<div class="role-heading"><span aria-hidden="true">02</span><h2 id="counter-title">Нажмите «Добавить счётчик»</h2></div>
 					<div class="section-copy">
-						<p>Кнопка находится справа над списком счётчиков, рядом с поиском.</p>
 						<ArticleScreenshot {...addCounter} displayWidth={420} arrows={[[411, 62, 359, 42]]}
 							alt="Кнопка «Добавить счётчик» справа от кнопки «Найти счётчик»."
-							caption="Нажмите фиолетовую кнопку с плюсом." />
+							caption="Справа над списком счётчиков, рядом с поиском." />
 						<p class="note"><strong>Счётчик уже есть?</strong> Не создавайте дубликат. Откройте его и переходите <span data-general>к <a href="#handoff">шагу 5</a></span><span data-personal hidden>к <a href="#access">выдаче доступа</a></span>.</p>
 					</div>
 				</section>
@@ -79,7 +77,6 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 				<section class="role-section" id="settings" aria-labelledby="settings-title">
 					<div class="role-heading"><span aria-hidden="true">03</span><h2 id="settings-title">Заполните данные сайта</h2></div>
 					<div class="section-copy">
-						<p id="settings-hint">Пример настроек для одного сайта.</p>
 						<ul class="metrika-fields">
 							<li><strong>Имя счётчика</strong> — <span data-field="name">любое понятное вам название</span>.</li>
 							<li><strong>Адрес сайта</strong> — <span data-field="domain">ваш домен, например <code>example.ru</code></span>.</li>
@@ -161,10 +158,7 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 							</li>
 							<li id="add-user">
 								Введите логин Яндекса. В поле «Права» выберите <strong id="metrika-rights">нужный уровень доступа</strong>.
-								<div id="metrika-accounts" data-personal hidden>
-									<p id="account-hint"><strong id="recipient-count"></strong> Нажмите на логин в списке или на скриншоте, чтобы скопировать его.</p>
-									<div id="account-list"></div>
-								</div>
+								<div id="metrika-accounts" data-personal hidden></div>
 								<ArticleScreenshot {...newUser} displayWidth={520}
 									arrows={[[261, 66, 159, 104], [201, 168, 91, 168], [188, 391, 94, 420]]}
 									alt="Окно «Новый пользователь». Под логином раскрыт список прав. Внизу кнопка «Сохранить»."
@@ -189,12 +183,6 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 				</footer>
 				<p class="metrika-checked">Скриншоты создания счётчика и выдачи доступа обновлены 22 декабря 2026 года. Названия сайтов и логины в примерах заменены. Шаг «Начать пользоваться» уточнён 6 октября по <a href="https://yandex.ru/blog/metrika-club/gid-po-metrike-kak-sozdat-schetchik-metriki" target="_blank" rel="noopener noreferrer">официальному гайду Яндекса</a>. <a href="https://yandex.ru/support/metrica/ru/general/creating-counter" target="_blank" rel="noopener noreferrer">Актуальная справка</a>.</p>
 				<MetrikaShare />
-				<template id="account-row">
-					<div class="account-row">
-						<div>Логин</div>
-						<div class="account-email">Почта для сверки</div>
-					</div>
-				</template>
 				<span class="copy-status" role="status"></span>
 				<template id="copy-value">
 					<button class="copy-value" type="button">
@@ -248,7 +236,6 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 	const domain = params.get('domain');
 	if (domain) {
 		if (!params.has('name')) params.set('name', domain);
-		document.querySelector('#settings-hint')!.textContent = 'Имя счётчика и адрес сайта можно скопировать из списка или прямо со скриншота.';
 		for (const site of document.querySelectorAll('[data-domain]')) site.textContent = ` ${domain}`;
 		document.querySelector('#counter-domain')!.append(' ', copyValue(domain, 'домен'));
 	}
@@ -285,20 +272,8 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 			document.querySelector('#profile-help')!.textContent = 'Когда вы дадите нам доступ на редактирование счётчика, наши специалисты сами заполнят нужные поля.';
 		}
 		document.querySelector<HTMLElement>('#repeat-access')!.hidden = accounts.length === 1;
-		document.querySelector('#recipient-count')!.textContent = accounts.length === 1
-			? 'Один получатель.'
-			: `Всего получателей — ${accounts.length}.`;
-		const list = document.querySelector('#account-list')!;
-		const accountRow = document.querySelector<HTMLTemplateElement>('#account-row')!;
-		for (const account of accounts) {
-			const login = yandexLogin(account);
-			const row = accountRow.content.cloneNode(true) as DocumentFragment;
-			const [loginField, emailField] = row.querySelectorAll('.account-row > div');
-			loginField.append(copyValue(login, 'логин'));
-			if (login === account) emailField.remove();
-			else emailField.append(' — ', account);
-			list.append(row);
-		}
+		const list = document.querySelector('#metrika-accounts')!;
+		for (const account of accounts) list.append(copyValue(yandexLogin(account), 'логин'));
 
 		const role = params.get('webmaster') as keyof typeof webmasterRights | null;
 		if (role) {
@@ -364,7 +339,6 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 	.metrika-guide .section-copy .note { padding: 0.9rem 1rem; font-size: 0.87rem; }
 	.metrika-guide .metrika-fields { margin: 0; padding-left: 1.1rem; }
 	.metrika-guide .metrika-fields li { padding-block: 0.2rem; }
-	.metrika-hint { margin-bottom: 1.25rem; color: var(--guide-muted); font-size: 0.8rem; }
 	.metrika-extra { margin-top: 2.75rem; border-block: 1px solid var(--guide-line); }
 	.metrika-extra summary { padding: 1.2rem 0; font-size: 1rem; font-weight: 600; cursor: pointer; }
 	.metrika-extra-copy { padding: 0 0 1.5rem; color: #515154; font-size: 0.92rem; line-height: 1.65; }
@@ -376,12 +350,7 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 	.access-warning { padding: 1rem; border-radius: 0.65rem; background: var(--guide-soft); }
 	#webmaster { margin-top: 1.5rem; border-top: 1px solid var(--guide-line); padding-top: 1.5rem; scroll-margin-top: 6rem; }
 	#webmaster h3 { margin-bottom: 0.5rem; color: var(--guide-ink); }
-	#metrika-accounts { margin: 0.8rem 0; scroll-margin-top: 6rem; }
-	#account-hint { font-size: 0.85rem; }
-	.account-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-block: 0.8rem; }
-	.account-row + .account-row { border-top: 1px solid var(--guide-line); }
-	.account-row > div { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.85rem; }
-	.account-email { color: var(--guide-muted); overflow-wrap: anywhere; }
+	#metrika-accounts:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; scroll-margin-top: 6rem; }
 	.copy-status:not(:empty) {
 		position: fixed; z-index: 110000; bottom: max(1.5rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
 		width: max-content; max-width: min(90vw, 36rem); overflow-wrap: anywhere; pointer-events: none;
@@ -405,7 +374,6 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 		.metrika-extra-copy li :global(figure) { margin-left: -1.3rem; width: calc(100% + 1.3rem); }
 	}
 	@media print {
-		.metrika-hint { display: none; }
 		.copy-value svg { display: none; }
 	}
 </style>
