@@ -6,6 +6,22 @@ export const counterDefaults = {
 	timezone: 'Москва (UTC+3)', currency: 'RUB', subdomains: '0', webvisor: '1',
 } as const;
 
+// Both the list and the screenshot use the control type in Metrika.
+export function counterField(key: string, value: string) {
+	if (key === 'name' || key === 'domain') return {text: value, copyable: true};
+
+	let text = value;
+	if (key === 'currency') {
+		const name = new Intl.DisplayNames('ru', {type: 'currency', fallback: 'none'}).of(value);
+		if (name) text = `${value} — ${name[0].toUpperCase()}${name.slice(1)}`;
+	} else if (key === 'timezone' && /^Москва( \(UTC\+3\))?$/i.test(value)) {
+		text = '(GMT+03:00) Москва, Санкт-Петербург';
+	} else if (key === 'subdomains' || key === 'webvisor') {
+		text = value === '1' ? 'поставьте галочку' : 'оставьте поле без галочки';
+	}
+	return {text, copyable: false};
+}
+
 const choices = {access: metrikaRights, webmaster: webmasterRights, webvisor: switches, subdomains: switches};
 export const handoffKeys = ['domain', 'email', 'name', 'timezone', 'currency', ...Object.keys(choices)];
 

@@ -10,7 +10,7 @@ import newUser from '../../assets/metrika/access-empty.png';
 import MetrikaShare from '../../components/MetrikaShare.astro';
 import ScreenshotLightbox from '../../components/ScreenshotLightbox.astro';
 import {publishedArticles} from '../../data/articles';
-import {counterDefaults, handoffKeys, switches} from '../../lib/metrika-handoff';
+import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-handoff';
 import '../../styles/article.css';
 
 const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-handoff')!;
@@ -56,7 +56,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 
 		<div class="guide-body page-width">
 			<div class="guide-content" data-screenshot-gallery>
-				<p class="metrika-hint">Нажмите на значение в поле, чтобы скопировать его. Нажмите в другом месте скриншота, чтобы увеличить изображение.</p>
+				<p class="metrika-hint">Нажмите на скриншот, чтобы увеличить изображение.</p>
 				<section class="role-section" id="account" aria-labelledby="account-title">
 					<div class="role-heading"><span aria-hidden="true">01</span><h2 id="account-title">Войдите в Яндекс Метрику</h2></div>
 					<div class="section-copy">
@@ -78,14 +78,14 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 				<section class="role-section" id="settings" aria-labelledby="settings-title">
 					<div class="role-heading"><span aria-hidden="true">03</span><h2 id="settings-title">Заполните данные сайта</h2></div>
 					<div class="section-copy">
-						<p id="settings-hint">Пример настроек для одного сайта. Нажмите на значение в списке или на скриншоте, чтобы скопировать его.</p>
+						<p id="settings-hint">Пример настроек для одного сайта.</p>
 						<ul class="metrika-fields">
 							<li><strong>Имя счётчика</strong> — <span data-field="name">любое понятное вам название</span>.</li>
 							<li><strong>Адрес сайта</strong> — <span data-field="domain">ваш домен, например <code>example.ru</code></span>.</li>
-							<li><strong>Учёт поддоменов</strong> — <span data-field="subdomains">{switches[counterDefaults.subdomains].toLowerCase()}</span>.</li>
-							<li><strong>Часовой пояс</strong> — <span data-field="timezone">{counterDefaults.timezone}</span>.</li>
-							<li><strong>Валюта</strong> — <span data-field="currency">{counterDefaults.currency}</span>.</li>
-							<li><strong>Вебвизор</strong> — <span data-field="webvisor">{switches[counterDefaults.webvisor].toLowerCase()}</span>.</li>
+							<li><strong>Включая поддомены</strong> — <span data-field="subdomains">{counterField('subdomains', counterDefaults.subdomains).text}</span>.</li>
+							<li><strong>Часовой пояс</strong> — выберите «<span data-field="timezone">{counterField('timezone', counterDefaults.timezone).text}</span>».</li>
+							<li><strong>Валюта</strong> — выберите «<span data-field="currency">{counterField('currency', counterDefaults.currency).text}</span>».</li>
+							<li><strong>Вебвизор</strong> — <span data-field="webvisor">{counterField('webvisor', counterDefaults.webvisor).text}</span>.</li>
 						</ul>
 						<p>Прочитайте условия, примите их, если согласны, и нажмите <strong>«Продолжить»</strong>.</p>
 						<ArticleScreenshot {...settings} displayWidth={560}
@@ -137,7 +137,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 								Войдите в <a href="https://metrika.yandex.ru/list" target="_blank" rel="noopener noreferrer">Метрику</a> под своим аккаунтом. Найдите в списке свой сайт<span id="counter-domain"></span> и нажмите на название счётчика над адресом.
 								<ArticleScreenshot {...counters} displayWidth={570} arrows={[[231, 153, 114, 211]]}
 									alt="Список доступных счётчиков. В первой строке название счётчика, под ним домен и номер."
-									caption="Нажмите на домен на скриншоте, чтобы скопировать его. Номер счётчика показан для примера." />
+									caption="Сверьте домен под названием. Номер счётчика показан для примера." />
 							</li>
 							<li>
 								В левом меню нажмите <strong>«Настройки»</strong> с шестерёнкой. В соседнем столбце выберите <strong>«Доступ»</strong>.
@@ -204,7 +204,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 </BaseLayout>
 
 <script>
-	import {guideParams, metrikaRights, switches, webmasterRights, yandexLogin} from '../../lib/metrika-handoff';
+	import {counterField, guideParams, metrikaRights, webmasterRights, yandexLogin} from '../../lib/metrika-handoff';
 	import {personalizeScreenshots} from '../../lib/metrika-screenshots';
 
 	const params = guideParams(new URLSearchParams(location.search));
@@ -240,7 +240,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 	const domain = params.get('domain');
 	if (domain) {
 		if (!params.has('name')) params.set('name', domain);
-		document.querySelector('#settings-hint')!.textContent = 'Заполните поля как на скриншоте. Чтобы скопировать значение, нажмите на него в списке или на скриншоте.';
+		document.querySelector('#settings-hint')!.textContent = 'Имя счётчика и адрес сайта можно скопировать из списка или прямо со скриншота.';
 		for (const site of document.querySelectorAll('[data-domain]')) site.textContent = ` ${domain}`;
 		document.querySelector('#counter-domain')!.append(' ', copyValue(domain, 'домен'));
 	}
@@ -249,11 +249,8 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 		const key = field.dataset.field!;
 		const value = params.get(key);
 		if (!value) continue;
-		if (key === 'subdomains' || key === 'webvisor') {
-			field.textContent = switches[value as keyof typeof switches].toLowerCase();
-		} else {
-			field.replaceChildren(copyValue(value));
-		}
+		const {text, copyable} = counterField(key, value);
+		field.replaceChildren(copyable ? copyValue(text) : text);
 	}
 
 	const accounts = params.getAll('email');
@@ -328,7 +325,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 	.metrika-extra a,
 	.metrika-checked a { color: var(--guide-blue); }
 	.metrika-guide [hidden] { display: none; }
-	[data-domain] { overflow-wrap: anywhere; }
+	[data-domain], [data-field] { overflow-wrap: anywhere; }
 	.metrika-guide code { padding: 0.12em 0.3em; border-radius: 4px; background: var(--guide-soft); font-size: 0.85em; overflow-wrap: anywhere; }
 	.metrika-guide .role-section,
 	.metrika-extra,

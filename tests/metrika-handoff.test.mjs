@@ -1,6 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {counterDefaults, guideParams, handoffKeys, parseHandoff, prepareShare, yandexLogin} from '../src/lib/metrika-handoff.ts';
+import {counterDefaults, counterField, guideParams, handoffKeys, parseHandoff, prepareShare, yandexLogin} from '../src/lib/metrika-handoff.ts';
+
+test('only typed counter fields can be copied, selects and checkboxes show the intended choice', () => {
+	for (const [key, value] of [['name', 'Магазин'], ['domain', 'example.ru']]) {
+		assert.deepEqual(counterField(key, value), {text: value, copyable: true});
+	}
+	for (const [key, value, text] of [
+		['currency', 'RUB', 'RUB — Российский рубль'],
+		['currency', 'USD', 'USD — Доллар США'],
+		['timezone', counterDefaults.timezone, '(GMT+03:00) Москва, Санкт-Петербург'],
+		['timezone', 'Екатеринбург (UTC+5)', 'Екатеринбург (UTC+5)'],
+		['webvisor', '1', 'поставьте галочку'],
+		['subdomains', '0', 'оставьте поле без галочки'],
+	]) {
+		assert.deepEqual(counterField(key, value), {text, copyable: false});
+	}
+});
 
 test('older links and a fresh form use the choices shown on the Metrika screenshot', () => {
 	for (const query of ['', 'domain=example.ru&email=team&access=edit', 'timezone=&currency=&subdomains=&webvisor=']) {
