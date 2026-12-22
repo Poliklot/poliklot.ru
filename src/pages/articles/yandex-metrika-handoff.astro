@@ -10,7 +10,7 @@ import newUser from '../../assets/metrika/access-empty.png';
 import MetrikaShare from '../../components/MetrikaShare.astro';
 import ScreenshotLightbox from '../../components/ScreenshotLightbox.astro';
 import {publishedArticles} from '../../data/articles';
-import {handoffKeys} from '../../lib/metrika-handoff';
+import {counterDefaults, handoffKeys, switches} from '../../lib/metrika-handoff';
 import '../../styles/article.css';
 
 const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-handoff')!;
@@ -78,20 +78,20 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 				<section class="role-section" id="settings" aria-labelledby="settings-title">
 					<div class="role-heading"><span aria-hidden="true">03</span><h2 id="settings-title">Заполните данные сайта</h2></div>
 					<div class="section-copy">
-						<p id="settings-hint" hidden>Сверьте данные с разработчиком. Нажмите на значение в списке или на скриншоте, чтобы скопировать его.</p>
+						<p id="settings-hint">Пример настроек для одного сайта. Нажмите на значение в списке или на скриншоте, чтобы скопировать его.</p>
 						<ul class="metrika-fields">
 							<li><strong>Имя счётчика</strong> — <span data-field="name">любое понятное вам название</span>.</li>
 							<li><strong>Адрес сайта</strong> — <span data-field="domain">ваш домен, например <code>example.ru</code></span>.</li>
-							<li><strong>Учёт поддоменов</strong> — <span data-field="subdomains">согласуйте с разработчиком</span>.</li>
-							<li><strong>Часовой пояс</strong> — <span data-field="timezone">по местному времени компании</span>.</li>
-							<li><strong>Валюта</strong> — <span data-field="currency">та, в которой вы считаете доход</span>.</li>
-							<li><strong>Вебвизор</strong> — <span data-field="webvisor">согласуйте с разработчиком</span>.</li>
+							<li><strong>Учёт поддоменов</strong> — <span data-field="subdomains">{switches[counterDefaults.subdomains].toLowerCase()}</span>.</li>
+							<li><strong>Часовой пояс</strong> — <span data-field="timezone">{counterDefaults.timezone}</span>.</li>
+							<li><strong>Валюта</strong> — <span data-field="currency">{counterDefaults.currency}</span>.</li>
+							<li><strong>Вебвизор</strong> — <span data-field="webvisor">{switches[counterDefaults.webvisor].toLowerCase()}</span>.</li>
 						</ul>
 						<p>Прочитайте условия, примите их, если согласны, и нажмите <strong>«Продолжить»</strong>.</p>
 						<ArticleScreenshot {...settings} displayWidth={560}
 							arrows={[[264, 87, 181, 136], [264, 191, 181, 240], [418, 362, 490, 405], [418, 462, 490, 505], [19, 644, 42, 695], [260, 762, 162, 762]]}
 							alt="Окно «Новый счётчик» с примером названия и домена. Внизу — согласие с условиями и кнопка «Продолжить»."
-							caption="Данные для примера. Вебвизор записывает действия посетителей. Включайте его осознанно." />
+							caption="Вебвизор записывает действия посетителей. На скриншоте его настройка находится в разделе «Дополнительные настройки»." />
 					</div>
 				</section>
 
@@ -131,7 +131,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					<summary>Как выдать доступ к счётчику</summary>
 					<div class="metrika-extra-copy">
 						<p data-general>Для установки готового кода доступ обычно не нужен. Если специалисту нужен доступ, попросите его логин Яндекса.</p>
-						<p class="access-warning" data-personal hidden><strong>Эту ссылку может составить любой.</strong> Сверьте сайт, логины и права с исполнителем в привычном чате. Пароль и коды входа никому не сообщайте.</p>
+						<p class="access-warning" data-personal hidden><strong>Эту ссылку может составить любой.</strong> Проверьте отправителя, сайт, логины и права перед выдачей доступа. Пароль и коды входа никому не сообщайте.</p>
 						<ol>
 							<li id="select-counter">
 								Войдите в <a href="https://metrika.yandex.ru/list" target="_blank" rel="noopener noreferrer">Метрику</a> под своим аккаунтом. Найдите в списке свой сайт<span id="counter-domain"></span> и нажмите на название счётчика над адресом.
@@ -152,7 +152,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 									caption="Оставьте публичный доступ к статистике выключенным." />
 							</li>
 							<li id="add-user">
-								Введите логин Яндекса. В поле «Права» выберите <strong id="metrika-rights">согласованный уровень доступа</strong>.
+								Введите логин Яндекса. В поле «Права» выберите <strong id="metrika-rights">нужный уровень доступа</strong>.
 								<div id="metrika-accounts" data-personal hidden>
 									<p id="account-hint"><strong id="recipient-count"></strong> Нажмите на логин в списке или на скриншоте, чтобы скопировать его.</p>
 									<div id="account-list"></div>
@@ -204,10 +204,10 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 </BaseLayout>
 
 <script>
-	import {metrikaRights, parseHandoff, switches, webmasterRights, yandexLogin} from '../../lib/metrika-handoff';
+	import {guideParams, metrikaRights, switches, webmasterRights, yandexLogin} from '../../lib/metrika-handoff';
 	import {personalizeScreenshots} from '../../lib/metrika-screenshots';
 
-	const {params} = parseHandoff(new URLSearchParams(location.search));
+	const params = guideParams(new URLSearchParams(location.search));
 	const template = document.querySelector<HTMLTemplateElement>('#copy-value')!;
 	const copyStatus = document.querySelector('.copy-status')!;
 
@@ -232,7 +232,6 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 		return button;
 	}
 
-	personalizeScreenshots(params);
 	document.addEventListener('click', event => {
 		const button = (event.target as Element).closest<HTMLElement>('[data-shot-copy]');
 		if (button?.dataset.shotCopy) void copy(button.dataset.shotCopy);
@@ -240,9 +239,12 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 
 	const domain = params.get('domain');
 	if (domain) {
+		if (!params.has('name')) params.set('name', domain);
+		document.querySelector('#settings-hint')!.textContent = 'Заполните поля как на скриншоте. Чтобы скопировать значение, нажмите на него в списке или на скриншоте.';
 		for (const site of document.querySelectorAll('[data-domain]')) site.textContent = ` ${domain}`;
 		document.querySelector('#counter-domain')!.append(' ', copyValue(domain, 'домен'));
 	}
+	personalizeScreenshots(params);
 	for (const field of document.querySelectorAll<HTMLElement>('[data-field]')) {
 		const key = field.dataset.field!;
 		const value = params.get(key);
@@ -251,7 +253,6 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 			field.textContent = switches[value as keyof typeof switches].toLowerCase();
 		} else {
 			field.replaceChildren(copyValue(value));
-			document.querySelector<HTMLElement>('#settings-hint')!.hidden = false;
 		}
 	}
 

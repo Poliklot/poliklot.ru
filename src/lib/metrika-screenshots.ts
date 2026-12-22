@@ -111,7 +111,6 @@ async function settingsShot(params: URLSearchParams) {
 	}
 	if (!overlay) return show(figure, values);
 	const png = await background(figure.querySelector('img')!.src);
-	figure.querySelector('figcaption')!.textContent = 'Для настроек, которых нет в ссылке, показан пример. Вебвизор записывает действия посетителей. Включайте его осознанно.';
 	show(figure, values, {png, overlay, alt: 'Новый счётчик с данными из списка выше. Внизу — согласие с условиями и кнопка «Продолжить».'});
 }
 
@@ -154,7 +153,7 @@ async function accessShotsForAccounts(params: URLSearchParams) {
 		const field: Value = {box: [36, 98, 448, 44], value: login};
 		const step = accounts.length > 1 ? `${index + 1} из ${accounts.length}. ` : '';
 		const caption = role ? `Выберите «${metrikaRights[role]}» и нажмите «Сохранить».`
-			: '«Просмотр» выбран по умолчанию. Уточните права у исполнителя.';
+			: '«Просмотр» открывает доступ к отчётам без права менять настройки.';
 		figure.querySelector('figcaption')!.textContent = step + caption;
 		show(figure, [field, ...options], {png, overlay: input(field), alt: `Новый пользователь. Логин ${login}. ${caption}`});
 		return figure;

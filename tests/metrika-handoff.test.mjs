@@ -1,6 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {handoffKeys, parseHandoff, yandexLogin} from '../src/lib/metrika-handoff.ts';
+import {counterDefaults, guideParams, handoffKeys, parseHandoff, prepareShare, yandexLogin} from '../src/lib/metrika-handoff.ts';
+
+test('older links and a fresh form use the choices shown on the Metrika screenshot', () => {
+	for (const query of ['', 'domain=example.ru&email=team&access=edit', 'timezone=&currency=&subdomains=&webvisor=']) {
+		const params = guideParams(new URLSearchParams(query));
+		assert.equal(params.get('timezone'), 'Москва (UTC+3)');
+		assert.equal(params.get('currency'), 'RUB');
+		assert.equal(params.get('subdomains'), '0');
+		assert.equal(params.get('webvisor'), '1');
+	}
+});
+
+test('a developer can only share complete counter settings, including an explicit role for recipients', () => {
+	const form = new URLSearchParams({domain: 'example.ru', ...counterDefaults});
+	assert.equal(prepareShare(form).errors.size, 0);
+	form.set('email', 'team');
+	assert.ok(prepareShare(form).errors.has('access'));
+	form.set('access', 'analytics');
+	for (const key of ['domain', ...Object.keys(counterDefaults)]) {
+		for (const value of ['', '  ', '<invalid>']) {
+			const missing = new URLSearchParams(form);
+			missing.set(key, value);
+			assert.ok(prepareShare(missing).errors.has(key));
+		}
+	}
+});
+
+test('custom counter settings survive opening and re-sharing without falling back to defaults', () => {
+	const form = new URLSearchParams({
+		domain: 'example.org', timezone: 'Екатеринбург (UTC+5)', currency: 'usd', webvisor: '0', subdomains: '1',
+	});
+	const {params, errors} = prepareShare(form);
+	assert.equal(errors.size, 0);
+	const received = guideParams(new URLSearchParams(params.toString()));
+	assert.equal(received.get('currency'), 'USD');
+	for (const key of ['timezone', 'webvisor', 'subdomains']) assert.equal(received.get(key), form.get(key));
+	assert.equal(prepareShare(received).params.toString(), params.toString());
+});
 
 test('a generic guide stays generic and re-sharing drops unrelated query data', () => {
 	for (const query of ['', 'utm_source=chat&token=private&redirect=https://example.org']) {

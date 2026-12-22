@@ -1,6 +1,10 @@
 export const metrikaRights = {view: 'Просмотр', analytics: 'Аналитика', edit: 'Редактирование'};
 export const webmasterRights = {view: 'Просмотр', edit: 'Редактирование'};
 export const switches = {'1': 'Включить', '0': 'Не включать'};
+// Start with the settings shown on the original Metrika screenshot.
+export const counterDefaults = {
+	timezone: 'Москва (UTC+3)', currency: 'RUB', subdomains: '0', webvisor: '1',
+} as const;
 
 const choices = {access: metrikaRights, webmaster: webmasterRights, webvisor: switches, subdomains: switches};
 export const handoffKeys = ['domain', 'email', 'name', 'timezone', 'currency', ...Object.keys(choices)];
@@ -71,6 +75,26 @@ export function parseHandoff(source: URLSearchParams) {
 		} else {
 			params.set(key, value);
 		}
+	}
+	return {params, errors};
+}
+
+// Links sent before the form required all four settings still open with
+// the same choices in the instructions, screenshots and sharing form.
+export function guideParams(source: URLSearchParams) {
+	const {params} = parseHandoff(source);
+	for (const [key, value] of Object.entries(counterDefaults)) {
+		if (!params.has(key)) params.set(key, value);
+	}
+	return params;
+}
+
+export function prepareShare(source: URLSearchParams) {
+	const {params, errors} = parseHandoff(source);
+	if (!params.has('domain')) errors.set('domain', 'Укажите домен сайта, например example.ru.');
+	if (params.has('email') && !params.has('access')) errors.set('access', 'Выберите права в Метрике.');
+	for (const key of Object.keys(counterDefaults)) {
+		if (!params.has(key) && !errors.has(key)) errors.set(key, 'Заполните настройку для клиента.');
 	}
 	return {params, errors};
 }
