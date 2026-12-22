@@ -23,6 +23,10 @@ const description = 'Статьи и практические инструкци
 		</nav>
 
 		<header class="articles-hero">
+			<div class="articles-book" aria-hidden="true">
+				<img src="/scenes/archive.webp" width="1536" height="1024" alt="" aria-hidden="true" draggable="false" />
+				<canvas width="1536" height="1024" aria-hidden="true"></canvas>
+			</div>
 			<h1>Материалы</h1>
 			<p>Пишу о том, как разрабатывать, тестировать и выпускать продукты. Делюсь кодом и пошаговыми инструкциями.</p>
 		</header>
@@ -44,3 +48,9 @@ const description = 'Статьи и практические инструкци
 		</div>
 	</section>
 </BaseLayout>
+
+<script>
+	import { animateBook } from '../../lib/archive';
+	const book = document.querySelector<HTMLElement>('.articles-book');
+	if (book) animateBook(book);
+</script>
