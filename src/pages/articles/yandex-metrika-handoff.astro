@@ -44,8 +44,8 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 			<div class="guide-hero-copy">
 				<p class="guide-kicker">Инструкция для владельца сайта<span data-domain></span></p>
 				<h1>Создать Метрику.<br />Передать разработчикам.</h1>
-				<p class="guide-lead" data-general>Шесть коротких шагов со скриншотами. Счётчик — в вашем аккаунте, разработчикам — код, а не пароль.</p>
-				<p class="guide-lead" data-personal hidden>Счётчик уже есть? <a href="#access">Перейдите к выдаче доступа</a>. Если счётчика ещё нет, сначала пройдите шесть шагов ниже.<span id="webmaster-hint" hidden> Затем <a href="#webmaster">выдайте доступ в Вебмастере</a>.</span></p>
+				<p class="guide-lead" data-general>Создайте счётчик в своём аккаунте. Если вы дадите разработчикам доступ на редактирование, они сами возьмут код в Метрике. Пароль от Яндекса передавать не нужно.</p>
+				<p class="guide-lead" data-personal hidden>Счётчик уже есть? <a href="#access">Перейдите к выдаче доступа</a>. Если счётчика ещё нет, создайте его по инструкции ниже.<span id="webmaster-hint" hidden> Затем <a href="#webmaster">выдайте доступ в Вебмастере</a>.</span></p>
 				<div class="guide-meta" data-search-ignore>
 					<span>Игорь Майоров / Poliklot</span>
 					<time datetime={article.publishedAt}>{article.publishedLabel}</time>
@@ -106,10 +106,11 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					</div>
 				</section>
 
-				<section class="role-section" id="handoff" aria-labelledby="handoff-title">
-					<div class="role-heading"><span aria-hidden="true">05</span><h2 id="handoff-title">Скопируйте код и отправьте разработчику</h2></div>
+				<section class="role-section" id="handoff" data-send-code aria-labelledby="handoff-title">
+					<div class="role-heading"><span aria-hidden="true">05</span><h2 id="handoff-title">Передача кода без доступа на редактирование</h2></div>
 					<div class="section-copy">
-						<p>На шаге установки найдите <strong>«Код счётчика»</strong> и нажмите кнопку копирования. У уже созданного счётчика: <strong>«Настройки» → «Счётчик»</strong>, ниже на странице.</p>
+						<p class="note" data-general>Даёте доступ на редактирование? Пропустите этот шаг. Для нового счётчика <a href="#finish">завершите создание</a>, для уже созданного <a href="#access">выдайте доступ</a>.</p>
+						<p>На шаге установки найдите <strong>«Код счётчика»</strong> и нажмите кнопку копирования. Если счётчик уже создан, откройте <strong>«Настройки» → «Счётчик»</strong> и прокрутите страницу вниз.</p>
 						<ArticleScreenshot src={`${screenshotsPath}/04-code.jpg`} width={628} height={240} arrows={[[343, 32, 468, 32]]}
 							alt="Блок «Код счётчика» в настройках Метрики. Справа вверху — жёлтая кнопка «Скопировать код»."
 							caption="Кнопка копирует весь код. На скриншоте показана только верхняя часть блока." />
@@ -120,11 +121,11 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 				</section>
 
 				<section class="role-section" id="finish" aria-labelledby="finish-title">
-					<div class="role-heading"><span aria-hidden="true">06</span><h2 id="finish-title">Нажмите «Начать пользоваться»</h2></div>
+					<div class="role-heading"><span id="finish-number" aria-hidden="true">06</span><h2 id="finish-title">Нажмите «Начать пользоваться»</h2></div>
 					<div class="section-copy">
 						<p><strong>Обязательный последний шаг при создании нового счётчика.</strong> Прокрутите страницу установки кода в Метрике до самого низа и нажмите <strong>«Начать пользоваться»</strong>.</p>
-						<p>Откроется список с вашим счётчиком. <span data-general>Теперь вкладку можно закрыть.</span><span data-personal hidden>Откройте счётчик и <a href="#access">выдайте доступ</a>.</span> Ждать установки кода не нужно.</p>
-						<p class="note">Если вы копировали код уже созданного счётчика в настройках, этот шаг не требуется.</p>
+						<p>Откроется список счётчиков. <span data-general>Если разработчику нужен доступ, <a href="#access">выдайте его сейчас</a>. Иначе вкладку можно закрыть.</span><span data-personal hidden>Откройте свой счётчик и <a href="#access">выдайте доступ</a>.</span></p>
+						<p class="note" data-send-code>Если вы копировали код уже созданного счётчика в настройках, этот шаг не требуется.</p>
 					</div>
 				</section>
 
@@ -132,6 +133,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					<summary>Как выдать доступ к счётчику</summary>
 					<div class="metrika-extra-copy">
 						<p data-general>Для установки готового кода доступ обычно не нужен. Если специалисту нужен доступ, попросите его логин Яндекса.</p>
+						<p id="edit-hint" hidden><strong>Код счётчика отправлять не нужно.</strong> Когда вы дадите нам доступ на редактирование, мы сами возьмём код в Метрике.</p>
 						<p class="access-warning" data-personal hidden><strong>Эту ссылку может составить любой.</strong> Проверьте отправителя, сайт, логины и права перед выдачей доступа. Пароль и коды входа никому не сообщайте.</p>
 						<ol>
 							<li id="select-counter">
@@ -178,7 +180,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 				</details>
 
 				<footer class="guide-end" id="check">
-					<p><strong>Готово.</strong> <span data-general>После установки попросите разработчика подтвердить, что визиты поступают в ваш счётчик.</span><span data-personal hidden>Попросите исполнителя проверить, что у него есть доступ к нужному сайту.</span></p>
+					<p><strong>Готово.</strong> <span data-general>После установки попросите разработчика подтвердить, что визиты поступают в ваш счётчик.</span><span id="access-result" data-personal hidden>Попросите исполнителя проверить, что у него есть доступ к нужному сайту.</span></p>
 				</footer>
 				<p class="metrika-checked">Скриншоты создания счётчика и выдачи доступа обновлены 22 декабря 2026 года. Названия сайтов и логины в примерах заменены. Шаг «Начать пользоваться» уточнён 6 октября по <a href="https://yandex.ru/blog/metrika-club/gid-po-metrike-kak-sozdat-schetchik-metriki" target="_blank" rel="noopener noreferrer">официальному гайду Яндекса</a>. <a href="https://yandex.ru/support/metrica/ru/general/creating-counter" target="_blank" rel="noopener noreferrer">Актуальная справка</a>.</p>
 				<MetrikaShare />
@@ -257,11 +259,11 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 	const accounts = params.getAll('email');
 	const access = document.querySelector<HTMLDetailsElement>('#access')!;
 	if (location.hash === '#access') access.open = true;
+	for (const link of document.querySelectorAll('a[href="#access"], a[href="#webmaster"]')) {
+		link.addEventListener('click', () => { access.open = true; });
+	}
 	if (accounts.length) {
 		access.open = true;
-		for (const link of document.querySelectorAll('a[href="#access"], a[href="#webmaster"]')) {
-			link.addEventListener('click', () => { access.open = true; });
-		}
 		document.querySelector('.metrika-guide h1')!.textContent = 'Как выдать доступ к Яндекс Метрике';
 		for (const item of document.querySelectorAll<HTMLElement>('[data-general]')) item.hidden = true;
 		for (const item of document.querySelectorAll<HTMLElement>('[data-personal]')) item.hidden = false;
@@ -269,6 +271,12 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 		const rights = params.get('access') as keyof typeof metrikaRights | null;
 		if (rights) document.querySelector('#metrika-rights')!.textContent = `«${metrikaRights[rights]}»`;
 		if (rights === 'edit') {
+			// Remove the code screenshot from PhotoSwipe's list as well as the page.
+			for (const item of document.querySelectorAll('[data-send-code]')) item.remove();
+			document.querySelector('#finish-number')!.textContent = '05';
+			document.querySelector<HTMLElement>('#edit-hint')!.hidden = false;
+			document.querySelector('#access-result')!.textContent = 'Дальше мы сами проверим доступ, при необходимости установим счётчик и убедимся, что Метрика учитывает визиты.';
+			if (location.hash === '#handoff') document.querySelector('#finish')!.scrollIntoView();
 			document.querySelector('#profile-help')!.textContent = 'Когда вы дадите нам доступ на редактирование счётчика, наши специалисты сами заполнят нужные поля.';
 		}
 		document.querySelector<HTMLElement>('#repeat-access')!.hidden = accounts.length === 1;
