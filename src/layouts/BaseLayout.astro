@@ -130,6 +130,7 @@ const structuredData = [
 <html lang={locale} prefix="og: https://ogp.me/ns#">
 	<head>
 		<meta charset="UTF-8" />
+		<slot name="head" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="theme-color" content={portfolio ? '#060607' : '#ffffff'} />

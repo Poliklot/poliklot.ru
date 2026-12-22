@@ -1,7 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
+import addCounter from '../../assets/metrika/add-counter.png';
+import settings from '../../assets/metrika/counter-settings.png';
+import counters from '../../assets/metrika/counters.png';
+import accessMenu from '../../assets/metrika/access-menu.png';
+import grants from '../../assets/metrika/access-grants.png';
+import newUser from '../../assets/metrika/access-empty.png';
+import MetrikaShare from '../../components/MetrikaShare.astro';
 import ScreenshotLightbox from '../../components/ScreenshotLightbox.astro';
 import {publishedArticles} from '../../data/articles';
+import {handoffKeys} from '../../lib/metrika-handoff';
 import '../../styles/article.css';
 
 const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-handoff')!;
@@ -17,15 +26,26 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 	datePublished={article.publishedAt}
 	dateModified={article.updatedAt ?? article.publishedAt}
 >
+	<Fragment slot="head">
+		<meta name="referrer" content="no-referrer" />
+		<script is:inline define:vars={{handoffKeys}}>
+			// GoatCounter includes location.search even when the canonical URL is clean.
+			const query = new URLSearchParams(location.search);
+			if (handoffKeys.some(key => query.has(key))) {
+				window.goatcounter = {...window.goatcounter, no_onload: true};
+			}
+		</script>
+	</Fragment>
 	<article class="guide metrika-guide">
 		<header class="guide-hero page-width">
 			<nav class="guide-breadcrumbs" aria-label="Хлебные крошки">
 				<a href="/">Главная</a><span aria-hidden="true">/</span><a href="/articles/">Материалы</a>
 			</nav>
 			<div class="guide-hero-copy">
-				<p class="guide-kicker">Инструкция для владельца сайта</p>
+				<p class="guide-kicker">Инструкция для владельца сайта<span data-domain></span></p>
 				<h1>Создать Метрику.<br />Передать разработчикам.</h1>
-				<p class="guide-lead">Шесть коротких шагов со скриншотами. Счётчик — в вашем аккаунте, разработчикам — код, а не пароль.</p>
+				<p class="guide-lead" data-general>Шесть коротких шагов со скриншотами. Счётчик — в вашем аккаунте, разработчикам — код, а не пароль.</p>
+				<p class="guide-lead" data-personal hidden>Счётчик уже есть? <a href="#access">Перейдите к выдаче доступа</a>. Если счётчика ещё нет, сначала пройдите шесть шагов ниже.<span id="webmaster-hint" hidden> Затем <a href="#webmaster">выдайте доступ в Вебмастере</a>.</span></p>
 				<div class="guide-meta" data-search-ignore>
 					<span>Игорь Майоров / Poliklot</span>
 					<time datetime={article.publishedAt}>{article.publishedLabel}</time>
@@ -36,7 +56,7 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 
 		<div class="guide-body page-width">
 			<div class="guide-content" data-screenshot-gallery>
-				<p class="metrika-hint">Нажмите на скриншот, чтобы увеличить.</p>
+				<p class="metrika-hint">Нажмите на значение в поле, чтобы скопировать его. Нажмите в другом месте скриншота, чтобы увеличить изображение.</p>
 				<section class="role-section" id="account" aria-labelledby="account-title">
 					<div class="role-heading"><span aria-hidden="true">01</span><h2 id="account-title">Войдите в Яндекс Метрику</h2></div>
 					<div class="section-copy">
@@ -47,31 +67,31 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 				<section class="role-section" id="counter" aria-labelledby="counter-title">
 					<div class="role-heading"><span aria-hidden="true">02</span><h2 id="counter-title">Нажмите «Добавить счётчик»</h2></div>
 					<div class="section-copy">
-						<p>Кнопка находится слева над списком счётчиков.</p>
-						<figure class="metrika-shot" style="--shot-width: 460px">
-							<a href={`${screenshotsPath}/01-add-counter.jpg`} data-pswp-width="460" data-pswp-height="116" target="_blank" rel="noopener noreferrer" aria-label="Увеличить скриншот: кнопка Добавить счётчик">
-								<img draggable="false" src={`${screenshotsPath}/01-add-counter.jpg`} width="460" height="116" alt="Слева под логотипом Метрики — жёлтая кнопка «Добавить счётчик»." decoding="async" />
-							</a>
-						</figure>
-						<p class="note"><strong>Счётчик уже есть?</strong> Не создавайте дубликат. Откройте его и переходите к <a href="#handoff">шагу 5</a>.</p>
+						<p>Кнопка находится справа над списком счётчиков, рядом с поиском.</p>
+						<ArticleScreenshot {...addCounter} displayWidth={420} arrows={[[411, 62, 359, 42]]}
+							alt="Кнопка «Добавить счётчик» справа от кнопки «Найти счётчик»."
+							caption="Нажмите фиолетовую кнопку с плюсом." />
+						<p class="note"><strong>Счётчик уже есть?</strong> Не создавайте дубликат. Откройте его и переходите <span data-general>к <a href="#handoff">шагу 5</a></span><span data-personal hidden>к <a href="#access">выдаче доступа</a></span>.</p>
 					</div>
 				</section>
 
 				<section class="role-section" id="settings" aria-labelledby="settings-title">
 					<div class="role-heading"><span aria-hidden="true">03</span><h2 id="settings-title">Заполните данные сайта</h2></div>
 					<div class="section-copy">
+						<p id="settings-hint" hidden>Сверьте данные с разработчиком. Нажмите на значение в списке или на скриншоте, чтобы скопировать его.</p>
 						<ul class="metrika-fields">
-							<li><strong>Имя счётчика</strong> — любое понятное вам название.</li>
-							<li><strong>Адрес сайта</strong> — ваш домен, например <code>example.ru</code>.</li>
-							<li><strong>Часовой пояс и валюта</strong> — подходящие вашему бизнесу.</li>
+							<li><strong>Имя счётчика</strong> — <span data-field="name">любое понятное вам название</span>.</li>
+							<li><strong>Адрес сайта</strong> — <span data-field="domain">ваш домен, например <code>example.ru</code></span>.</li>
+							<li><strong>Учёт поддоменов</strong> — <span data-field="subdomains">согласуйте с разработчиком</span>.</li>
+							<li><strong>Часовой пояс</strong> — <span data-field="timezone">по местному времени компании</span>.</li>
+							<li><strong>Валюта</strong> — <span data-field="currency">та, в которой вы считаете доход</span>.</li>
+							<li><strong>Вебвизор</strong> — <span data-field="webvisor">согласуйте с разработчиком</span>.</li>
 						</ul>
-						<p>Вебвизор и поддомены согласуйте с разработчиком. Прочитайте условия, примите их, если согласны, и нажмите <strong>«Продолжить»</strong>.</p>
-						<figure class="metrika-shot" style="--shot-width: 560px">
-							<a href={`${screenshotsPath}/02-settings.jpg`} data-pswp-width="560" data-pswp-height="816" target="_blank" rel="noopener noreferrer" aria-label="Увеличить скриншот: форма создания счётчика">
-								<img draggable="false" src={`${screenshotsPath}/02-settings.jpg`} width="560" height="816" alt="Форма «Новый счётчик»: имя «Мой сайт», пример домена example.ru, часовой пояс, валюта и дополнительные настройки. Внизу — согласие с условиями и кнопка «Продолжить»." loading="lazy" decoding="async" />
-							</a>
-							<figcaption>Данные — для примера. Вебвизор записывает действия посетителей: включайте его осознанно.</figcaption>
-						</figure>
+						<p>Прочитайте условия, примите их, если согласны, и нажмите <strong>«Продолжить»</strong>.</p>
+						<ArticleScreenshot {...settings} displayWidth={560}
+							arrows={[[264, 87, 181, 136], [264, 191, 181, 240], [418, 362, 490, 405], [418, 462, 490, 505], [19, 644, 42, 695], [260, 762, 162, 762]]}
+							alt="Окно «Новый счётчик» с примером названия и домена. Внизу — согласие с условиями и кнопка «Продолжить»."
+							caption="Данные для примера. Вебвизор записывает действия посетителей. Включайте его осознанно." />
 					</div>
 				</section>
 
@@ -79,12 +99,9 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					<div class="role-heading"><span aria-hidden="true">04</span><h2 id="profile-title">Профиль можно заполнить позже</h2></div>
 					<div class="section-copy">
 						<p>Если появится экран профиля, заполните известные поля или перейдите дальше без заполнения. Не знаете CMS или CRM — ничего не выбирайте наугад.</p>
-						<figure class="metrika-shot" style="--shot-width: 560px">
-							<a href={`${screenshotsPath}/03-profile.jpg`} data-pswp-width="695" data-pswp-height="674" target="_blank" rel="noopener noreferrer" aria-label="Увеличить скриншот: необязательный профиль">
-								<img draggable="false" src={`${screenshotsPath}/03-profile.jpg`} width="695" height="674" alt="Пустой профиль: тип сайта, индустрия, CMS, CRM и роль в проекте. Стрелка указывает на кнопку «Продолжить», рядом написано «Можно заполнить позже в настройках»." loading="lazy" decoding="async" />
-							</a>
-							<figcaption>Пример из предыдущей версии интерфейса. Кнопка может называться «Продолжить» или «Пропустить».</figcaption>
-						</figure>
+						<ArticleScreenshot src={`${screenshotsPath}/03-profile.jpg`} width={695} height={674} displayWidth={560}
+							alt="Пустой профиль. Стрелка указывает на кнопку «Продолжить», рядом написано «Можно заполнить позже в настройках»."
+							caption="Пример из предыдущей версии интерфейса. Кнопка может называться «Продолжить» или «Пропустить»." />
 					</div>
 				</section>
 
@@ -92,13 +109,10 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					<div class="role-heading"><span aria-hidden="true">05</span><h2 id="handoff-title">Скопируйте код и отправьте разработчику</h2></div>
 					<div class="section-copy">
 						<p>На шаге установки найдите <strong>«Код счётчика»</strong> и нажмите кнопку копирования. У уже созданного счётчика: <strong>«Настройки» → «Счётчик»</strong>, ниже на странице.</p>
-						<figure class="metrika-shot" style="--shot-width: 628px">
-							<a href={`${screenshotsPath}/04-code.jpg`} data-pswp-width="628" data-pswp-height="240" target="_blank" rel="noopener noreferrer" aria-label="Увеличить скриншот: копирование кода счётчика">
-								<img draggable="false" src={`${screenshotsPath}/04-code.jpg`} width="628" height="240" alt="Блок «Код счётчика» в настройках Метрики. Справа вверху — жёлтая кнопка «Скопировать код»." loading="lazy" decoding="async" />
-							</a>
-							<figcaption>Кнопка копирует весь код. На скриншоте показана только верхняя часть блока.</figcaption>
-						</figure>
-						<p>Отправьте <strong>весь скопированный код текстом или файлом <code>.txt</code></strong>, вместе с адресом сайта. Не скриншотом: разработчику нужно вставить код на сайт.</p>
+						<ArticleScreenshot src={`${screenshotsPath}/04-code.jpg`} width={628} height={240} arrows={[[343, 32, 468, 32]]}
+							alt="Блок «Код счётчика» в настройках Метрики. Справа вверху — жёлтая кнопка «Скопировать код»."
+							caption="Кнопка копирует весь код. На скриншоте показана только верхняя часть блока." />
+						<p>Отправьте <strong>весь скопированный код текстом или файлом <code>.txt</code></strong> вместе с адресом сайта<span data-domain></span>. Разработчику нужно вставить код на сайт.</p>
 						<p class="note"><strong>Пароль от Яндекса и коды входа передавать не нужно.</strong></p>
 						<p><strong>Код отправили? Не закрывайте страницу Метрики</strong> — остался <a href="#finish">обязательный шаг 6</a>.</p>
 					</div>
@@ -108,40 +122,189 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 					<div class="role-heading"><span aria-hidden="true">06</span><h2 id="finish-title">Нажмите «Начать пользоваться»</h2></div>
 					<div class="section-copy">
 						<p><strong>Обязательный последний шаг при создании нового счётчика.</strong> Прокрутите страницу установки кода в Метрике до самого низа и нажмите <strong>«Начать пользоваться»</strong>.</p>
-						<p>Откроется список с вашим счётчиком — теперь вкладку можно закрыть. Ждать установки кода не нужно: кнопка завершает мастер, а код на сайт устанавливает разработчик.</p>
+						<p>Откроется список с вашим счётчиком. <span data-general>Теперь вкладку можно закрыть.</span><span data-personal hidden>Откройте счётчик и <a href="#access">выдайте доступ</a>.</span> Ждать установки кода не нужно.</p>
 						<p class="note">Если вы копировали код уже созданного счётчика в настройках, этот шаг не требуется.</p>
 					</div>
 				</section>
 
 				<details class="metrika-extra" id="access">
-					<summary>Разработчик просит доступ к настройкам?</summary>
+					<summary>Как выдать доступ к счётчику</summary>
 					<div class="metrika-extra-copy">
-						<p>Для установки готового кода доступ обычно не нужен. Для настройки целей или счётчика выдайте <strong>индивидуальный доступ</strong>:</p>
+						<p data-general>Для установки готового кода доступ обычно не нужен. Если специалисту нужен доступ, попросите его логин Яндекса.</p>
+						<p class="access-warning" data-personal hidden><strong>Эту ссылку может составить любой.</strong> Сверьте сайт, логины и права с исполнителем в привычном чате. Пароль и коды входа никому не сообщайте.</p>
 						<ol>
-							<li>Попросите логин Яндекса разработчика.</li>
-							<li>Откройте <strong>«Настройки» → «Доступ» → «Добавить пользователя»</strong>.</li>
-							<li>Введите логин. Для изменения настроек выберите <strong>«Редактирование»</strong> — только для доверенного исполнителя.</li>
-							<li>Нажмите <strong>«Добавить»</strong>, затем <strong>«Сохранить»</strong>.</li>
+							<li id="select-counter">
+								Войдите в <a href="https://metrika.yandex.ru/list" target="_blank" rel="noopener noreferrer">Метрику</a> под своим аккаунтом. Найдите в списке свой сайт<span id="counter-domain"></span> и нажмите на название счётчика над адресом.
+								<ArticleScreenshot {...counters} displayWidth={570} arrows={[[231, 153, 114, 211]]}
+									alt="Список доступных счётчиков. В первой строке название счётчика, под ним домен и номер."
+									caption="Нажмите на домен на скриншоте, чтобы скопировать его. Номер счётчика показан для примера." />
+							</li>
+							<li>
+								В левом меню нажмите <strong>«Настройки»</strong> с шестерёнкой. В соседнем столбце выберите <strong>«Доступ»</strong>.
+								<ArticleScreenshot {...accessMenu} displayWidth={408} arrows={[[244, 497, 136, 497], [366, 274, 282, 274]]}
+									alt="В левом столбце внизу выбраны «Настройки», в правом — «Доступ»."
+									caption="«Доступ» находится под пунктом «Загрузка данных»." />
+							</li>
+							<li>
+								На вкладке <strong>«Индивидуальный доступ»</strong> нажмите <strong>«Добавить пользователя»</strong>.
+								<ArticleScreenshot {...grants} displayWidth={664} arrows={[[365, 314, 230, 314]]}
+									alt="В разделе «Настройка доступов» под выключенным переключателем публичного доступа видна кнопка «Добавить пользователя»."
+									caption="Оставьте публичный доступ к статистике выключенным." />
+							</li>
+							<li id="add-user">
+								Введите логин Яндекса. В поле «Права» выберите <strong id="metrika-rights">согласованный уровень доступа</strong>.
+								<div id="metrika-accounts" data-personal hidden>
+									<p id="account-hint"><strong id="recipient-count"></strong> Нажмите на логин в списке или на скриншоте, чтобы скопировать его.</p>
+									<div id="account-list"></div>
+								</div>
+								<ArticleScreenshot {...newUser} displayWidth={520}
+									arrows={[[261, 70, 159, 108], [201, 168, 91, 168], [188, 391, 94, 420]]}
+									alt="Окно «Новый пользователь». Под логином раскрыт список прав. Внизу кнопка «Сохранить»."
+									caption="Комментарий можно оставить пустым." />
+							</li>
+							<li>Нажмите <strong>«Сохранить»</strong> в окне «Новый пользователь». <span id="repeat-access" hidden>Повторите шаги 3–5 для остальных логинов.</span> Если внизу страницы настроек активна ещё одна кнопка «Сохранить», нажмите и её.</li>
 						</ol>
-						<figure class="metrika-shot" style="--shot-width: 570px">
-							<a href={`${screenshotsPath}/05-access.jpg`} data-pswp-width="570" data-pswp-height="284" target="_blank" rel="noopener noreferrer" aria-label="Увеличить скриншот: индивидуальный доступ">
-								<img draggable="false" src={`${screenshotsPath}/05-access.jpg`} width="570" height="284" alt="Окно «Новый пользователь» с пустым логином и раскрытым списком прав: «Просмотр», «Аналитика», «Редактирование». Внизу — кнопка «Добавить»." loading="lazy" decoding="async" />
-							</a>
-						</figure>
-						<p>«Просмотр» — отчёты, «Аналитика» — создание целей без изменения настроек, «Редактирование» — широкие права на настройки и доступы. Публичный доступ не включайте; после работ уберите лишние права.</p>
+						<p>«Просмотр» открывает отчёты, «Аналитика» позволяет создавать цели и сегменты, «Редактирование» даёт право менять настройки и управлять доступом. После работы уберите лишние права.</p>
+						<p>Для одного сайта не добавляйте представителя аккаунта. Он получит доступ ко всем счётчикам, включая право их удалять.</p>
 						<a class="source-link" href="https://yandex.ru/support/metrica/ru/general/access" target="_blank" rel="noopener noreferrer">Подробнее о правах в справке Яндекса</a>
+						<section id="webmaster" hidden>
+							<h3>Доступ к Яндекс Вебмастеру</h3>
+							<p>В <a href="https://webmaster.yandex.ru/" target="_blank" rel="noopener noreferrer">Вебмастере</a> права выдаются отдельно. Выберите сайт<strong data-domain></strong>. Если его нет в списке, <a href="https://yandex.ru/support/webmaster/ru/service/quick-start" target="_blank" rel="noopener noreferrer">добавьте сайт и подтвердите права</a>.</p>
+							<p>Откройте <strong>«Настройки» → «Права доступа»</strong>. В списке пользователей введите <a href="#metrika-accounts">логин из инструкции выше</a>, выберите роль <strong id="webmaster-rights"></strong> и нажмите «Добавить». Повторите для каждого получателя.</p>
+							<a class="source-link" href="https://yandex.ru/support/webmaster/ru/service/rights-management" target="_blank" rel="noopener noreferrer">Роли и права в Вебмастере</a>
+						</section>
 					</div>
 				</details>
 
 				<footer class="guide-end" id="check">
-					<p><strong>Готово.</strong> После установки попросите разработчика подтвердить, что визиты поступают в ваш счётчик.</p>
+					<p><strong>Готово.</strong> <span data-general>После установки попросите разработчика подтвердить, что визиты поступают в ваш счётчик.</span><span data-personal hidden>Попросите исполнителя проверить, что у него есть доступ к нужному сайту.</span></p>
 				</footer>
-				<p class="metrika-checked">Скриншоты интерфейса — от 5 октября 2026, личные данные исключены. Шаг «Начать пользоваться» уточнён 6 октября по <a href="https://yandex.ru/blog/metrika-club/gid-po-metrike-kak-sozdat-schetchik-metriki" target="_blank" rel="noopener noreferrer">официальному гайду Яндекса</a>. <a href="https://yandex.ru/support/metrica/ru/general/creating-counter" target="_blank" rel="noopener noreferrer">Актуальная справка</a>.</p>
+				<p class="metrika-checked">Скриншоты создания счётчика и выдачи доступа обновлены 22 декабря 2026 года. Названия сайтов и логины в примерах заменены. Шаг «Начать пользоваться» уточнён 6 октября по <a href="https://yandex.ru/blog/metrika-club/gid-po-metrike-kak-sozdat-schetchik-metriki" target="_blank" rel="noopener noreferrer">официальному гайду Яндекса</a>. <a href="https://yandex.ru/support/metrica/ru/general/creating-counter" target="_blank" rel="noopener noreferrer">Актуальная справка</a>.</p>
+				<MetrikaShare />
+				<template id="account-row">
+					<div class="account-row">
+						<div>Логин</div>
+						<div>Почта</div>
+					</div>
+				</template>
+				<span class="copy-status" role="status"></span>
+				<template id="copy-value">
+					<button class="copy-value" type="button">
+						<span></span>
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+							<rect x="2" y="5.5" width="8.5" height="9" rx="1.5" />
+							<path d="M5.5 3.5V3A1.5 1.5 0 0 1 7 1.5h5.5A1.5 1.5 0 0 1 14 3v6a1.5 1.5 0 0 1-1.5 1.5" />
+						</svg>
+					</button>
+				</template>
 				<ScreenshotLightbox />
 			</div>
 		</div>
 	</article>
 </BaseLayout>
+
+<script>
+	import {metrikaRights, parseHandoff, switches, webmasterRights, yandexLogin} from '../../lib/metrika-handoff';
+	import {personalizeScreenshots} from '../../lib/metrika-screenshots';
+
+	const {params} = parseHandoff(new URLSearchParams(location.search));
+	const template = document.querySelector<HTMLTemplateElement>('#copy-value')!;
+	const copyStatus = document.querySelector('.copy-status')!;
+
+	let timer: number;
+	async function copy(value: string) {
+		try {
+			await navigator.clipboard.writeText(value);
+			window.clearTimeout(timer);
+			copyStatus.textContent = `Скопировано — ${value}`;
+			timer = window.setTimeout(() => { copyStatus.textContent = ''; }, 2000);
+		} catch {
+			window.prompt('Скопируйте значение', value);
+		}
+	}
+
+	function copyValue(value: string, label = 'значение') {
+		const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+		button.querySelector('span')!.textContent = value;
+		button.title = `Скопировать ${label}`;
+		button.setAttribute('aria-label', `${button.title} ${value}`);
+		button.addEventListener('click', () => copy(value));
+		return button;
+	}
+
+	personalizeScreenshots(params);
+	document.addEventListener('click', event => {
+		const button = (event.target as Element).closest<HTMLElement>('[data-shot-copy]');
+		if (button?.dataset.shotCopy) void copy(button.dataset.shotCopy);
+	});
+
+	const domain = params.get('domain');
+	if (domain) {
+		for (const site of document.querySelectorAll('[data-domain]')) site.textContent = ` ${domain}`;
+		document.querySelector('#counter-domain')!.append(' ', copyValue(domain, 'домен'));
+	}
+	for (const field of document.querySelectorAll<HTMLElement>('[data-field]')) {
+		const key = field.dataset.field!;
+		const value = params.get(key);
+		if (!value) continue;
+		if (key === 'subdomains' || key === 'webvisor') {
+			field.textContent = switches[value as keyof typeof switches].toLowerCase();
+		} else {
+			field.replaceChildren(copyValue(value));
+			document.querySelector<HTMLElement>('#settings-hint')!.hidden = false;
+		}
+	}
+
+	const accounts = params.getAll('email');
+	const access = document.querySelector<HTMLDetailsElement>('#access')!;
+	if (location.hash === '#access') access.open = true;
+	if (accounts.length) {
+		access.open = true;
+		for (const link of document.querySelectorAll('a[href="#access"], a[href="#webmaster"]')) {
+			link.addEventListener('click', () => { access.open = true; });
+		}
+		document.querySelector('.metrika-guide h1')!.textContent = 'Как выдать доступ к Яндекс Метрике';
+		for (const item of document.querySelectorAll<HTMLElement>('[data-general]')) item.hidden = true;
+		for (const item of document.querySelectorAll<HTMLElement>('[data-personal]')) item.hidden = false;
+
+		const rights = params.get('access') as keyof typeof metrikaRights | null;
+		if (rights) document.querySelector('#metrika-rights')!.textContent = `«${metrikaRights[rights]}»`;
+		document.querySelector<HTMLElement>('#repeat-access')!.hidden = accounts.length === 1;
+		document.querySelector('#recipient-count')!.textContent = accounts.length === 1
+			? 'Один получатель.'
+			: `Всего получателей — ${accounts.length}.`;
+		const list = document.querySelector('#account-list')!;
+		const accountRow = document.querySelector<HTMLTemplateElement>('#account-row')!;
+		for (const account of accounts) {
+			const login = yandexLogin(account);
+			const row = accountRow.content.cloneNode(true) as DocumentFragment;
+			const [loginField, emailField] = row.querySelectorAll('.account-row > div');
+			loginField.append(copyValue(login, 'логин'));
+			if (login === account) emailField.remove();
+			else emailField.append(copyValue(account, 'почту'));
+			list.append(row);
+		}
+
+		const role = params.get('webmaster') as keyof typeof webmasterRights | null;
+		if (role) {
+			document.querySelector<HTMLElement>('#webmaster-hint')!.hidden = false;
+			document.querySelector<HTMLElement>('#webmaster')!.hidden = false;
+			document.querySelector('#webmaster-rights')!.textContent = `«${webmasterRights[role]}»`;
+		}
+	}
+</script>
+
+<style is:global>
+	[data-shot-copy] {
+		position: absolute; padding: 0; border: 0; border-radius: 0.3rem; background: transparent;
+		cursor: copy; pointer-events: auto; transition: background-color 0.1s;
+	}
+	[data-shot-copy]:focus-visible { outline-offset: -2px; }
+	@media (hover: hover) and (pointer: fine) {
+		[data-shot-copy]:hover { background-color: rgb(18 105 232 / 7%); }
+	}
+	@media print { [data-shot-copy] { display: none; } }
+</style>
 
 <style>
 	.metrika-guide {
@@ -159,11 +322,12 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 	.metrika-guide .guide-lead { margin: 1.3rem 0 0; font-size: 1.1rem; text-wrap: initial; }
 	.metrika-guide .guide-meta { justify-content: flex-start; margin-top: 1.25rem; }
 	.metrika-guide a { text-underline-offset: 0.2em; }
+	.metrika-guide .guide-lead a,
 	.metrika-guide .section-copy a,
 	.metrika-extra a,
 	.metrika-checked a { color: var(--guide-blue); }
-	.metrika-guide a:focus-visible,
-	.metrika-extra summary:focus-visible { outline: 2px solid var(--guide-blue); outline-offset: 4px; }
+	.metrika-guide [hidden] { display: none; }
+	[data-domain] { overflow-wrap: anywhere; }
 	.metrika-guide code { padding: 0.12em 0.3em; border-radius: 4px; background: var(--guide-soft); font-size: 0.85em; overflow-wrap: anywhere; }
 	.metrika-guide .role-section,
 	.metrika-extra,
@@ -176,16 +340,36 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 	.metrika-guide .metrika-fields { margin: 0; padding-left: 1.1rem; }
 	.metrika-guide .metrika-fields li { padding-block: 0.2rem; }
 	.metrika-hint { margin-bottom: 1.25rem; color: var(--guide-muted); font-size: 0.8rem; }
-	.metrika-shot { width: 100%; max-width: var(--shot-width); margin: 1.25rem 0 0; }
-	.metrika-shot a { display: block; overflow: hidden; border: 1px solid var(--guide-line); border-radius: 0.65rem; cursor: zoom-in; }
-	.metrika-shot img { display: block; width: 100%; height: auto; }
-	.metrika-shot figcaption { margin-top: 0.6rem; color: var(--guide-muted); font-size: 0.78rem; line-height: 1.55; }
 	.metrika-extra { margin-top: 2.75rem; border-block: 1px solid var(--guide-line); }
 	.metrika-extra summary { padding: 1.2rem 0; font-size: 1rem; font-weight: 600; cursor: pointer; }
 	.metrika-extra-copy { padding: 0 0 1.5rem; color: #515154; font-size: 0.92rem; line-height: 1.65; }
 	.metrika-extra-copy ol { margin: 1rem 0 0; padding-left: 1.3rem; }
 	.metrika-extra-copy li { padding-block: 0.2rem; }
-	.metrika-extra-copy .metrika-shot + p { margin-top: 1rem; }
+	.metrika-extra-copy li + li { margin-top: 1.4rem; }
+	.metrika-extra-copy ol + p { margin-top: 1.25rem; }
+	.metrika-extra-copy p + p { margin-top: 0.75rem; }
+	.access-warning { padding: 1rem; border-radius: 0.65rem; background: var(--guide-soft); }
+	#webmaster { margin-top: 1.5rem; border-top: 1px solid var(--guide-line); padding-top: 1.5rem; scroll-margin-top: 6rem; }
+	#webmaster h3 { margin-bottom: 0.5rem; color: var(--guide-ink); }
+	#metrika-accounts { margin: 0.8rem 0; scroll-margin-top: 6rem; }
+	#account-hint { font-size: 0.85rem; }
+	.account-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-block: 0.8rem; }
+	.account-row + .account-row { border-top: 1px solid var(--guide-line); }
+	.account-row > div { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.85rem; }
+	.copy-status:not(:empty) {
+		position: fixed; z-index: 110000; bottom: max(1.5rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+		width: max-content; max-width: min(90vw, 36rem); overflow-wrap: anywhere; pointer-events: none;
+		padding: 0.7rem 1rem; border-radius: 0.65rem; background: #1d1d1f; color: white; font-size: 0.9rem;
+	}
+	:global(body:has(.pswp--open)) .copy-status:not(:empty) { bottom: 6rem; }
+	.copy-value {
+		display: inline-flex; max-width: 100%; gap: 0.5rem; padding: 0.4rem 0.6rem; align-items: center;
+		border: 0; border-radius: 0.45rem; background: #edf5ff; color: var(--guide-blue);
+		font: inherit; font-weight: 560; text-align: left; vertical-align: middle;
+		overflow-wrap: anywhere; cursor: pointer; transition: background-color 0.1s, color 0.1s;
+	}
+	.copy-value:hover { background: #dcecff; }
+	.copy-value svg { flex: none; pointer-events: none; user-select: none; }
 	.metrika-guide .guide-end > p { max-width: none; font-size: 0.98rem; }
 	.metrika-checked { margin-top: 1.2rem; color: var(--guide-muted); font-size: 0.75rem; line-height: 1.6; }
 	@media (max-width: 680px) {
@@ -195,6 +379,6 @@ const screenshotsPath = '/articles/yandex-metrika-handoff';
 	}
 	@media print {
 		.metrika-hint { display: none; }
-		.metrika-shot { break-inside: avoid; }
+		.copy-value svg { display: none; }
 	}
 </style>

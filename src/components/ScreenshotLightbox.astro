@@ -42,6 +42,31 @@
 		} finally { loading = false; }
 	}
 	gallery?.addEventListener('click', openScreenshot);
+	// Browsers can send a click after a drag that ends on the same button.
+	let dragged = false;
+	lightbox.on('pointerUp', () => {
+		const gestures = lightbox.pswp!.gestures;
+		dragged = gestures.isDragging || gestures.isMultitouch;
+	});
+	// PhotoSwipe transforms the zoom wrapper. Keep the same percentage-based
+	// controls inside it so they follow the image during pan, zoom and resize.
+	lightbox.on('imageSizeChange', ({slide, width, height}) => {
+		const fields = slide.data.element?.parentElement?.querySelector<HTMLElement>('[data-shot-fields]');
+		if (!fields) return;
+		let overlay = slide.container.querySelector<HTMLElement>('[data-shot-fields]');
+		if (!overlay) {
+			overlay = fields.cloneNode(true) as HTMLElement;
+			overlay.addEventListener('click', event => {
+				if (dragged && event.detail) event.stopPropagation();
+			});
+			slide.container.append(overlay);
+		}
+		overlay.style.width = `${width}px`;
+		overlay.style.height = `${height}px`;
+	});
+	lightbox.on('tapAction', event => {
+		if ((event.originalEvent.target as Element).closest('[data-shot-copy]')) event.preventDefault();
+	});
 	lightbox.on('uiRegister', () => {
 		lightbox.pswp?.ui?.registerElement({
 			name: 'screenshot-caption', order: 9, isButton: false, appendTo: 'root',

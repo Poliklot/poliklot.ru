@@ -1,0 +1,177 @@
+---
+import {metrikaRights, switches, webmasterRights} from '../lib/metrika-handoff';
+---
+
+<div class="metrika-share" data-search-ignore hidden>
+	<button id="share-toggle" type="button" aria-controls="share-form" aria-expanded="false">
+		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+			<path d="M10 12V2m-4 4 4-4 4 4M5 9H4a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 4 18h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 16 9h-1" />
+		</svg>
+		Поделиться
+	</button>
+	<p>Соберите инструкцию для клиента с доменом, логинами и правами.</p>
+
+	<form id="share-form" autocomplete="off" hidden>
+		<h2>Ссылка для клиента</h2>
+		<p>Заполните только нужные поля. Клиент сможет скопировать данные из текста или прямо со скриншота.</p>
+		<div class="fields">
+			<label class="wide">Сайт
+				<input name="domain" inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
+			</label>
+			<label class="wide">Кому нужен доступ
+				<textarea name="email" placeholder="Логин или почта Яндекса" rows="2" maxlength="1000" autocapitalize="off" spellcheck="false" aria-describedby="email-hint"></textarea>
+			</label>
+			<p class="wide" id="email-hint">Укажите один или несколько адресов через запятую или с новой строки. Права общие для всех в списке.</p>
+			<label>Права в Метрике
+				<select name="access">
+					<option value="">Уточнить у исполнителя</option>
+					{Object.entries(metrikaRights).map(([key, text]) => <option value={key}>{text}</option>)}
+				</select>
+			</label>
+			<label>Права в Вебмастере
+				<select name="webmaster">
+					<option value="">Не запрашивать</option>
+					{Object.entries(webmasterRights).map(([key, text]) => <option value={key}>{text}</option>)}
+				</select>
+			</label>
+		</div>
+		<details>
+			<summary>Настройки нового счётчика</summary>
+			<div class="fields">
+				<label class="wide">Имя счётчика
+					<input name="name" maxlength="80" placeholder="Например, название компании" />
+				</label>
+				<label>Часовой пояс
+					<input name="timezone" maxlength="80" placeholder="Москва (UTC+3)" />
+				</label>
+				<label>Валюта
+					<input name="currency" maxlength="3" placeholder="RUB" autocapitalize="characters" spellcheck="false" />
+				</label>
+				{[['webvisor', 'Вебвизор'], ['subdomains', 'Включая поддомены']].map(([name, text]) => (
+					<label>{text}
+						<select name={name}>
+							<option value="">Не указывать</option>
+							{Object.entries(switches).map(([key, label]) => <option value={key}>{label}</option>)}
+						</select>
+					</label>
+				))}
+			</div>
+		</details>
+		<label>Ссылка на инструкцию
+			<input id="share-url" type="url" readonly spellcheck="false" />
+		</label>
+		<p>Все данные видны в адресе страницы. Не указывайте пароли и коды входа. Отправьте ссылку лично клиенту.</p>
+		<div class="actions">
+			<button type="submit">Скопировать ссылку</button>
+			<a target="_blank" rel="noopener noreferrer" hidden>Посмотреть как клиент</a>
+			<span role="status"></span>
+		</div>
+	</form>
+</div>
+
+<script>
+	import {parseHandoff} from '../lib/metrika-handoff';
+
+	const share = document.querySelector<HTMLElement>('.metrika-share')!;
+	const toggle = share.querySelector('button')!;
+	const form = share.querySelector('form')!;
+	const advanced = form.querySelector('details')!;
+	const link = form.querySelector<HTMLInputElement>('#share-url')!;
+	const preview = form.querySelector('a')!;
+	const status = form.querySelector('[role=status]')!;
+	const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name]');
+	const initial = parseHandoff(new URLSearchParams(location.search)).params;
+
+	for (const field of fields) {
+		field.value = initial.getAll(field.name).join('\n');
+		if (field.value && advanced.contains(field)) advanced.open = true;
+	}
+
+	function updateLink() {
+		const input = new URLSearchParams();
+		for (const field of fields) input.set(field.name, field.value);
+		const {params, errors} = parseHandoff(input);
+		for (const field of fields) field.setCustomValidity(errors.get(field.name) ?? '');
+		const url = new URL(location.pathname, location.origin);
+		url.search = params.toString();
+		link.value = errors.size ? '' : url.href;
+		preview.hidden = !link.value || !params.size;
+		if (preview.hidden) preview.removeAttribute('href');
+		else preview.href = link.value;
+		status.textContent = '';
+	}
+
+	toggle.addEventListener('click', () => {
+		form.hidden = !form.hidden;
+		toggle.setAttribute('aria-expanded', String(!form.hidden));
+		if (!form.hidden) {
+			updateLink();
+			share.scrollIntoView({block: 'start'});
+		}
+	});
+	form.addEventListener('input', updateLink);
+	advanced.addEventListener('invalid', () => { advanced.open = true; }, true);
+	link.addEventListener('click', () => link.select());
+	form.addEventListener('submit', async event => {
+		event.preventDefault();
+		const value = link.value;
+		try {
+			await navigator.clipboard.writeText(value);
+			if (link.value === value) status.textContent = 'Ссылка скопирована';
+		} catch {
+			link.focus();
+			link.select();
+			status.textContent = 'Скопируйте выделенную ссылку вручную.';
+		}
+	});
+	share.hidden = false;
+</script>
+
+<style>
+	.metrika-share {
+		margin-top: 2rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--guide-line);
+		scroll-margin-top: 5rem;
+	}
+	[hidden] { display: none; }
+	button {
+		display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+		padding: 0 1.15rem; min-height: 46px; border: 0; border-radius: 0.65rem; cursor: pointer;
+		color: white; background: var(--guide-blue); font: inherit; font-size: 0.95rem; line-height: 1;
+		font-weight: 580; transition: background-color 0.1s;
+	}
+	button:hover { background: #004e9d; }
+	button svg { pointer-events: none; user-select: none; }
+	button[aria-expanded=true] { color: var(--guide-blue); background: #edf5ff; }
+	p, [role=status] { font-size: 0.85rem; line-height: 1.55; color: #515154; }
+	p { margin-top: 0.65rem; }
+	form { margin-top: 1.25rem; padding: clamp(1rem, 3vw, 2rem); background: var(--guide-soft); border-radius: 1rem; }
+	h2 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.035em; }
+	.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+	.wide { grid-column: 1 / -1; }
+	label { display: grid; gap: 0.4rem; min-width: 0; font-size: 0.9rem; font-weight: 560; }
+	input, textarea, select {
+		width: 100%; min-width: 0; padding: 0.65rem 0.8rem; min-height: 46px;
+		border: 1px solid #87878e; border-radius: 0.55rem; background: white; color: var(--guide-ink);
+		font: 400 1rem/1.4 var(--font); transition: border-color 0.1s, box-shadow 0.1s;
+	}
+	input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+	input::placeholder, textarea::placeholder { color: var(--guide-muted); opacity: 1; }
+	textarea { resize: vertical; min-width: 100%; max-width: 100%; }
+	#email-hint { margin-top: -0.6rem; }
+	details { margin: 1.25rem 0; border-block: 1px solid var(--guide-line); }
+	details[open] { padding-bottom: 1.25rem; }
+	details .fields { margin-top: 0; }
+	summary { padding: 0.9rem 0; color: var(--guide-blue); font-size: 0.95rem; font-weight: 560; cursor: pointer; }
+	.actions { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+	.actions a { color: var(--guide-blue); font-size: 0.9rem; }
+	@media (max-width: 620px) {
+		.fields { grid-template-columns: minmax(0, 1fr); }
+		button { width: 100%; }
+	}
+	@media (forced-colors: active) {
+		textarea:focus { border-color: Highlight; forced-color-adjust: none; background-color: Canvas; color: CanvasText; }
+	}
+	@media print { .metrika-share { display: none; } }
+</style>
