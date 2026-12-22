@@ -4,7 +4,7 @@ interface Props {
 	width: number;
 	height: number;
 	alt: string;
-	caption: string;
+	caption?: string;
 	displayWidth?: number;
 	mobile?: {src: string; width: number; height: number};
 	// Coordinates in the displayed image at displayWidth, before responsive scaling.
@@ -39,7 +39,7 @@ const {src, width, height, alt, caption, displayWidth = width, mobile, arrows} =
 			</svg>
 		</div>}
 	</div>
-	<figcaption>{caption}</figcaption>
+	{caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>

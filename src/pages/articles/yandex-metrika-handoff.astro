@@ -45,7 +45,7 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 			<div class="guide-hero-copy">
 				<p class="guide-kicker">Инструкция для владельца сайта<span data-domain></span></p>
 				<h1>Создать Метрику.<br />Передать разработчикам.</h1>
-				<p class="guide-lead" data-general>Создайте счётчик в своём аккаунте. Если вы дадите разработчикам доступ на редактирование, они сами возьмут код в Метрике. Пароль от Яндекса передавать не нужно.</p>
+				<p class="guide-lead" data-general>Если счётчик уже создан, <a href="#handoff">перейдите к шагу 5</a>. При доступе на редактирование разработчики сами возьмут код в Метрике. Пароль от Яндекса передавать не нужно.</p>
 				<p class="guide-lead" data-personal hidden>Счётчик уже есть? <a href="#access">Перейдите к выдаче доступа</a>. Если счётчика ещё нет, создайте его по инструкции ниже.<span id="webmaster-hint" hidden> Затем <a href="#webmaster">выдайте доступ в Вебмастере</a>.</span></p>
 				<div class="guide-meta" data-search-ignore>
 					<span>Игорь Майоров / Poliklot</span>
@@ -67,10 +67,8 @@ const article = publishedArticles.find(({slug}) => slug === 'yandex-metrika-hand
 				<section class="role-section" id="counter" aria-labelledby="counter-title">
 					<div class="role-heading"><span aria-hidden="true">02</span><h2 id="counter-title">Нажмите «Добавить счётчик»</h2></div>
 					<div class="section-copy">
-						<ArticleScreenshot {...addCounter} displayWidth={420} arrows={[[411, 62, 359, 42]]}
-							alt="Кнопка «Добавить счётчик» справа от кнопки «Найти счётчик»."
-							caption="Справа над списком счётчиков, рядом с поиском." />
-						<p class="note"><strong>Счётчик уже есть?</strong> Не создавайте дубликат. Откройте его и переходите <span data-general>к <a href="#handoff">шагу 5</a></span><span data-personal hidden>к <a href="#access">выдаче доступа</a></span>.</p>
+						<ArticleScreenshot {...addCounter} displayWidth={740} arrows={[[502, 111, 598, 73]]}
+							alt="Вверху списка доступных счётчиков стрелка указывает на фиолетовую кнопку «Добавить счётчик» справа от поиска." />
 					</div>
 				</section>
 

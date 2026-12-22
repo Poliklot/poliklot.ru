@@ -73,7 +73,8 @@
 			onInit: (element, pswp) => {
 				const update = () => {
 					const source = pswp.currSlide?.data.element;
-					element.textContent = source?.closest('figure')?.querySelector('figcaption')?.textContent ?? pswp.currSlide?.data.alt ?? '';
+					element.textContent = source?.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+					element.hidden = !element.textContent;
 				};
 				pswp.on('change', update);
 				update();
