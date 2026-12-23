@@ -10,6 +10,14 @@ export interface ArticleSummary {
 
 const articles: readonly ArticleSummary[] = [
 	{
+		slug: 'mytracker-access',
+		shareImage: {src: '/share/mytracker-access-2026-12-v1.jpg', alt: 'MyTracker. Как пригласить специалиста с ролью «Владелец».'},
+		publishedAt: '2026-12-23',
+		publishedLabel: '23 декабря 2026',
+		title: 'Как дать полный доступ к MyTracker',
+		description: 'Как пригласить специалиста в MyTracker с ролью «Владелец», изменить права существующего пользователя и проверить доступ.',
+	},
+	{
 		slug: 'yandex-webmaster-access',
 		shareImage: {src: '/share/yandex-webmaster-access-2026-12-v1.jpg', alt: 'Яндекс Вебмастер. Как выдать доступ к сайту и выбрать роль для специалиста.'},
 		publishedAt: '2026-12-22',

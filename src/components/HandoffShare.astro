@@ -2,7 +2,7 @@
 import {metrikaRights, switches} from '../lib/metrika-handoff';
 import {webmasterRights, webmasterSections} from '../lib/webmaster-access';
 
-interface Props { service: 'metrika' | 'webmaster' }
+interface Props { service: 'metrika' | 'webmaster' | 'mytracker' }
 const {service} = Astro.props;
 const webmaster = service === 'webmaster';
 ---
@@ -18,43 +18,53 @@ const webmaster = service === 'webmaster';
 	<form id="share-form" autocomplete="off" hidden>
 		<h2>Ссылка для клиента</h2>
 		<div class="fields">
-			<label class:list={{wide: webmaster}}>Сайт
-				<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
-			</label>
-			{!webmaster && <>
-				<label>Имя счётчика
-					<input name="name" maxlength="80" placeholder="По умолчанию — домен" />
+			{service === 'mytracker' ? <>
+				<label>Почта для приглашения
+					<input type="email" name="email" required maxlength="254" placeholder="name@example.com" autocapitalize="off" spellcheck="false" />
 				</label>
-				<label>Часовой пояс
-					<input name="timezone" required maxlength="80" />
+				<label>Название аккаунта
+					<input name="account" maxlength="80" placeholder="Необязательно" />
 				</label>
-				<label>Валюта
-					<input name="currency" required maxlength="3" autocapitalize="characters" spellcheck="false" />
+				<p class="wide hint">Роль «Владелец» даёт полный доступ ко всем проектам аккаунта.</p>
+			</> : <>
+				<label class:list={{wide: webmaster}}>Сайт
+					<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
 				</label>
-				{[['subdomains', 'Учёт поддоменов'], ['webvisor', 'Вебвизор']].map(([name, text]) => (
-					<label>{text}
-						<select name={name} required>
-							{Object.entries(switches).map(([key, label]) => <option value={key}>{label}</option>)}
-						</select>
+				{service === 'metrika' && <>
+					<label>Имя счётчика
+						<input name="name" maxlength="80" placeholder="По умолчанию — домен" />
 					</label>
-				))}
+					<label>Часовой пояс
+						<input name="timezone" required maxlength="80" />
+					</label>
+					<label>Валюта
+						<input name="currency" required maxlength="3" autocapitalize="characters" spellcheck="false" />
+					</label>
+					{[['subdomains', 'Учёт поддоменов'], ['webvisor', 'Вебвизор']].map(([name, text]) => (
+						<label>{text}
+							<select name={name} required>
+								{Object.entries(switches).map(([key, label]) => <option value={key}>{label}</option>)}
+							</select>
+						</label>
+					))}
+				</>}
+				<label>Кому выдать доступ
+					<textarea name="email" placeholder={webmaster ? 'name@yandex.ru' : 'Логин или почта Яндекса'} required={webmaster} rows="2" maxlength="1000" autocapitalize="off" spellcheck="false" aria-describedby="email-hint"></textarea>
+				</label>
+				<label>{webmaster ? 'Роль' : 'Права'}
+					<select name="access" required={webmaster}>
+						<option value="">{webmaster ? 'Выберите роль' : 'Выберите права'}</option>
+						{Object.entries(webmaster ? webmasterRights : metrikaRights).map(([key, text]) => <option value={key}>{text}</option>)}
+					</select>
+				</label>
+				<p class="wide hint" id="email-hint">{webmaster ? 'По одному адресу Яндекс Почты на строку.' : 'По одному логину на строку. Если доступ не нужен, оставьте оба поля пустыми.'}</p>
+				{webmaster && <fieldset class="wide" hidden disabled>
+					<legend>Разделы для частичного доступа</legend>
+					{Object.entries(webmasterSections).map(([key, title]) => (
+						<label><input name="section" value={key} type="checkbox" />{title}</label>
+					))}
+				</fieldset>}
 			</>}
-			<label>Кому выдать доступ
-				<textarea name="email" placeholder={webmaster ? 'name@yandex.ru' : 'Логин или почта Яндекса'} required={webmaster} rows="2" maxlength="1000" autocapitalize="off" spellcheck="false" aria-describedby="email-hint"></textarea>
-			</label>
-			<label>{webmaster ? 'Роль' : 'Права'}
-				<select name="access" required={webmaster}>
-					<option value="">{webmaster ? 'Выберите роль' : 'Выберите права'}</option>
-					{Object.entries(webmaster ? webmasterRights : metrikaRights).map(([key, text]) => <option value={key}>{text}</option>)}
-				</select>
-			</label>
-			<p class="wide hint" id="email-hint">{webmaster ? 'По одному адресу Яндекс Почты на строку.' : 'По одному логину на строку. Если доступ не нужен, оставьте оба поля пустыми.'}</p>
-			{webmaster && <fieldset class="wide" hidden disabled>
-				<legend>Разделы для частичного доступа</legend>
-				{Object.entries(webmasterSections).map(([key, title]) => (
-					<label><input name="section" value={key} type="checkbox" />{title}</label>
-				))}
-			</fieldset>}
 		</div>
 		<label class="link-field">Ссылка на инструкцию
 			<input id="share-url" type="url" readonly placeholder="Заполните поля выше" spellcheck="false" />
@@ -70,6 +80,7 @@ const webmaster = service === 'webmaster';
 
 <script>
 	import {guideParams, prepareShare} from '../lib/metrika-handoff';
+	import {parseMyTracker} from '../lib/mytracker-access';
 	import {parseWebmaster} from '../lib/webmaster-access';
 
 	const share = document.querySelector<HTMLElement>('.handoff-share')!;
@@ -79,10 +90,11 @@ const webmaster = service === 'webmaster';
 	const preview = form.querySelector('a')!;
 	const status = form.querySelector('[role=status]')!;
 	const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name]');
-	const webmaster = share.dataset.service === 'webmaster';
+	const service = share.dataset.service;
+	const prepare = service === 'mytracker' ? parseMyTracker : service === 'webmaster' ? parseWebmaster : prepareShare;
 	const sections = form.querySelector('fieldset');
 	const query = new URLSearchParams(location.search);
-	const initial = webmaster ? parseWebmaster(query).params : guideParams(query);
+	const initial = service === 'metrika' ? guideParams(query) : prepare(query).params;
 
 	for (const field of fields) {
 		if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = initial.has(field.name, field.value);
@@ -93,7 +105,7 @@ const webmaster = service === 'webmaster';
 		if (sections) sections.hidden = sections.disabled = form.querySelector<HTMLSelectElement>('[name=access]')!.value !== 'partial';
 		const input = new URLSearchParams();
 		for (const [key, value] of new FormData(form)) input.append(key, String(value));
-		const {params, errors} = webmaster ? parseWebmaster(input) : prepareShare(input);
+		const {params, errors} = prepare(input);
 		for (const field of fields) field.setCustomValidity(errors.get(field.name) ?? '');
 		const url = new URL(location.pathname, location.origin);
 		url.search = params.toString();

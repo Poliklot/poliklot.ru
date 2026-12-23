@@ -1,0 +1,86 @@
+---
+import HandoffLayout from '../../layouts/HandoffLayout.astro';
+import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
+import account from '../../assets/mytracker/account.png';
+import users from '../../assets/mytracker/users.png';
+import change from '../../assets/mytracker/change.png';
+import edit from '../../assets/mytracker/edit.png';
+import invite from '../../assets/mytracker/invite.png';
+import result from '../../assets/mytracker/result.png';
+import {myTrackerKeys} from '../../lib/mytracker-access';
+---
+
+<HandoffLayout service="mytracker" slug="mytracker-access" heading="Как дать полный доступ к MyTracker" handoffKeys={myTrackerKeys}>
+	<Fragment slot="lead">Специалист с <a href="https://docs.tracker.my.com/ru/environment/account#rights_managment" target="_blank" rel="noopener noreferrer">ролью «Владелец»</a> сможет управлять всеми проектами и приложениями аккаунта и менять права других пользователей.</Fragment>
+
+	<section class="role-section" id="account" aria-labelledby="account-title">
+		<div class="role-heading"><span aria-hidden="true">01</span><h2 id="account-title">Откройте <a href="https://app.tracker.my.com/account/list/" target="_blank" rel="noopener noreferrer">список аккаунтов MyTracker</a></h2></div>
+		<div class="section-copy">
+			<p>Войдите как владелец. В строке <span id="account-name">нужного аккаунта</span> нажмите <strong>«•••» → «Список пользователей»</strong>.</p>
+			<ArticleScreenshot {...account} displayWidth={740} arrows={[[628, 127, 682, 199], [350, 263, 475, 263]]}
+				alt="Список аккаунтов. Меню с тремя точками справа от названия, в нём пункт «Список пользователей»." />
+		</div>
+	</section>
+
+	<section class="role-section" id="users" aria-labelledby="users-title">
+		<div class="role-heading"><span aria-hidden="true">02</span><h2 id="users-title">Нажмите «Приглашение»</h2></div>
+		<div class="section-copy">
+			<ArticleScreenshot {...users} displayWidth={820} arrows={[[304, 416, 162, 416]]}
+				alt="На вкладке «Пользователи» под таблицей слева кнопка «Приглашение»." />
+			<details>
+				<summary>Специалист уже есть в списке</summary>
+				<div id="change">
+					<p>В строке <span id="existing-email">специалиста</span> нажмите <strong>«•••» → «Редактировать доступ»</strong>.</p>
+					<ArticleScreenshot {...change} displayWidth={820} arrows={[[648, 471, 748, 407], [610, 189, 595, 296]]}
+						alt="В строке пользователя с ролью «Только чтение» открыто меню «Редактировать доступ»." />
+				</div>
+				<div id="edit">
+					<p>Выберите <strong>«Владелец»</strong> и нажмите <strong>«Сохранить»</strong>. Повторно приглашать специалиста не нужно.</p>
+					<ArticleScreenshot {...edit} displayWidth={760} arrows={[[589, 242, 451, 242], [288, 640, 111, 670]]}
+						alt="Редактирование доступа. В строке «Роль» выбран «Владелец», внизу кнопка «Сохранить»." />
+				</div>
+			</details>
+		</div>
+	</section>
+
+	<section class="role-section" id="invite" aria-labelledby="invite-title">
+		<div class="role-heading"><span aria-hidden="true">03</span><h2 id="invite-title">Отправьте приглашение</h2></div>
+		<div class="section-copy">
+			<p>Укажите <span id="recipient">почту специалиста</span> и выберите <strong>«Владелец»</strong>. MyTracker сам отметит все разрешения. Нажмите <strong>«Отправить»</strong>.</p>
+			<ArticleScreenshot {...invite} displayWidth={760} arrows={[[547, 187, 432, 204], [589, 257, 451, 257], [288, 691, 111, 721]]}
+				alt="Новое приглашение. Под полем почты выбрана роль «Владелец». Все разрешения включены. Внизу кнопка «Отправить»." />
+		</div>
+	</section>
+
+	<section class="role-section" id="result" aria-labelledby="result-title">
+		<div class="role-heading"><span aria-hidden="true">04</span><h2 id="result-title">Проверьте доступ</h2></div>
+		<div class="section-copy">
+			<p>Мы примем приглашение из письма. После этого на вкладке <strong>«Пользователи»</strong> рядом с нашей почтой появится роль <strong>«Владелец»</strong>.</p>
+			<ArticleScreenshot {...result} displayWidth={820} arrows={[[444, 159, 360, 125], [621, 477, 541, 410]]}
+				alt="В списке пользователей у приглашённого специалиста появилась роль «Владелец»." />
+		</div>
+	</section>
+</HandoffLayout>
+
+<script>
+	import {copyValue} from '../../lib/handoff-copy';
+	import {parseMyTracker} from '../../lib/mytracker-access';
+	import {personalizeMyTracker} from '../../lib/mytracker-screenshots';
+
+	const {params, errors} = parseMyTracker(new URLSearchParams(location.search));
+	const email = params.get('email');
+	const account = params.get('account');
+	if (email && !errors.size) {
+		if (account) document.querySelector('#account-name')!.textContent = 'аккаунта «' + account + '»';
+		document.querySelector('#existing-email')!.textContent = email;
+		document.querySelector('#recipient')!.replaceChildren(copyValue(email, 'почту'));
+		personalizeMyTracker(email, account);
+	}
+</script>
+
+<style>
+	#account-name, #existing-email { overflow-wrap: anywhere; }
+	details { margin-top: 1rem; line-height: 1.65; font-size: 0.96rem; }
+	summary { color: var(--guide-blue); cursor: pointer; }
+	details p { margin-top: 0.9rem; }
+</style>
