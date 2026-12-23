@@ -6,7 +6,7 @@ import WorkStory from './WorkStory.astro';
 import Projects from './Projects.astro';
 import StackField from './StackField.astro';
 import {GravityIcon, LinkArrow} from './GravityUI';
-import {homepageArticles} from '../data/articles';
+import MaterialList from './MaterialList.astro';
 import {copy, GITHUB_URL, HH_URL, TELEGRAM_URL, profileUpdatedAt, type Locale} from '../data/site';
 import '../styles/portfolio.css';
 
@@ -85,15 +85,7 @@ const ru = locale === 'ru';
 				<h2>Материалы</h2>
 				<a href="/articles/">Все материалы <LinkArrow /></a>
 			</div>
-			<div class="materials-list">
-				{homepageArticles.map((article) => (
-					<a href={`/articles/${article.slug}/`}>
-						<time datetime={article.publishedAt}>{article.publishedLabel}</time>
-						<h3>{article.title}</h3>
-						<LinkArrow />
-					</a>
-				))}
-			</div>
+			<MaterialList compact />
 		</section>
 	)}
 

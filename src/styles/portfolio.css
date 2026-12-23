@@ -145,14 +145,10 @@ details[open] > summary .expand { color: var(--accent); border-color: currentCol
 .proof-grid li { display: flex; flex-direction: column; gap: .25rem; }
 .proof-grid strong { font-size: clamp(4rem, 7.5vw, 8rem); font-weight: 780; letter-spacing: -.045em; line-height: 1; margin-bottom: .7rem; }
 .proof-grid small { color: var(--muted); }
-.experience-list, .materials-list { border-top: 1px solid var(--line); }
-.experience-list article, .materials-list a { display: grid; grid-template-columns: 1fr 2fr 2.5fr; gap: 2rem; align-items: baseline; border-bottom: 1px solid var(--line); padding-block: 2rem; }
+.experience-list { border-top: 1px solid var(--line); }
+.experience-list article { display: grid; grid-template-columns: 1fr 2fr 2.5fr; gap: 2rem; align-items: baseline; border-bottom: 1px solid var(--line); padding-block: 2rem; }
 .experience-list span { display: block; margin-top: .75rem; color: #e2dfdc; }
-.experience-period, .materials-list time { font-size: .9rem; color: var(--muted); }
-.materials-list { margin-top: 3rem; }
-.materials-list a { grid-template-columns: 1fr 4fr auto; text-decoration: none; }
-.materials-list a:hover { color: var(--accent); }
-.materials-list .link-arrow { font-size: 1.5rem; }
+.experience-period { font-size: .9rem; color: var(--muted); }
 .contact-stage { position: relative; isolation: isolate; overflow: clip; background: var(--paper); }
 .flight {
 	position: absolute; z-index: -1;
@@ -185,8 +181,6 @@ details[open] > summary .expand { color: var(--accent); border-color: currentCol
 	.proof-grid { margin-block: clamp(1.125rem, 10svh - 3rem, 4rem); }
 	.proof-grid strong { font-size: clamp(4rem, min(7.5vw, 13svh), 8rem); }
 	.experience-list article { padding-block: clamp(.65rem, 5svh - 1.5rem, 2rem); }
-	.materials-list { margin-top: var(--heading-gap); }
-	.materials-list a { padding-block: clamp(1rem, 3svh, 2rem); }
 	.portfolio main > .contact-stage {
 		display: grid;
 		align-items: center;
@@ -225,9 +219,6 @@ details[open] > summary .expand { color: var(--accent); border-color: currentCol
 	.proof-grid strong { font-size: 3.5rem; }
 	.proof-grid li:last-child { grid-column: 1 / -1; }
 	.experience-list article { grid-template-columns: 1fr; gap: 1rem; }
-	.materials-list a { grid-template-columns: 1fr auto; gap: .75rem; padding-block: 1.5rem; }
-	.materials-list time { grid-column: 1 / -1; }
-	.materials-list .link-arrow { font-size: 1.1rem; }
 	.flight { position: relative; inset: auto; translate: none; width: 100%; margin-bottom: -2rem; }
 	.contact-stage h2, .contact-stage:lang(en) h2 { font-size: 13vw; }
 	.contact-stage .page-width { padding-block: 2rem; }

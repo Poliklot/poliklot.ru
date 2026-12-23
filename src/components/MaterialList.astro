@@ -1,0 +1,124 @@
+---
+import {accessGuides, editorialArticles} from '../data/articles';
+import {LinkArrow} from './GravityUI';
+
+interface Props { compact?: boolean }
+const {compact = false} = Astro.props;
+const articles = compact ? editorialArticles.slice(0, 10) : editorialArticles;
+const Heading = compact ? 'h3' : 'h2';
+const Title = compact ? 'h4' : 'h3';
+---
+
+<div id="articles-list" class:list={['material-list', {compact}]}>
+	<section class="reading" aria-labelledby="reading-title">
+		<div class="reading-head">
+			<Heading class="group-title" id="reading-title">Статьи</Heading>
+			<a href="#access" class="jump-access">
+				Как выдать доступ
+				<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<path d="M8 2v12m-5-5 5 5 5-5" />
+				</svg>
+			</a>
+		</div>
+		{articles.map(article => (
+			<a class="articles-item story" href={`/articles/${article.slug}/`}>
+				<time datetime={article.publishedAt}>{article.publishedLabel}</time>
+				<Title class="story-title">{article.title}</Title>
+				{!compact && <p>{article.description}</p>}
+				<LinkArrow />
+			</a>
+		))}
+	</section>
+	<section class="guides" id="access" aria-labelledby="access-title">
+		<Heading class="group-title" id="access-title">
+			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+				<path d="M14 13a5.5 5.5 0 1 0-3-3L2 19v3h4v-3h3v-3h2Z" />
+				<circle cx="17" cy="7" r="1" />
+			</svg>
+			Как выдать доступ
+		</Heading>
+		{accessGuides.map(guide => (
+			<a class="articles-item service" href={`/articles/${guide.slug}/`}
+				data-search-title={!compact ? guide.title : undefined}
+				data-search-description={!compact ? guide.description : undefined}>
+				{guide.accessService}
+				<LinkArrow />
+			</a>
+		))}
+	</section>
+</div>
+
+<style>
+	.material-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(21rem, 32%, 29rem);
+		align-items: start;
+		gap: clamp(2rem, 6vw, 7rem);
+		margin-top: var(--heading-gap, 2.5rem);
+	}
+	.material-list [hidden] { display: none; }
+	.group-title {
+		font-size: clamp(1.6rem, 2.35vw, 2.35rem);
+		line-height: 1.15;
+		font-weight: 650;
+		letter-spacing: -.035em;
+	}
+	.reading-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-bottom: 1.35rem; }
+	.jump-access { display: none; gap: .35rem; align-items: center; color: var(--accent); font-size: .9rem; line-height: 1; min-height: 44px; text-decoration: none; }
+	.material-list svg { pointer-events: none; user-select: none; -webkit-user-drag: none; flex: none; }
+	.articles-item {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		column-gap: 1.5rem;
+		border-top: 1px solid var(--line);
+		text-decoration: none;
+		transition: color .1s;
+	}
+	.articles-item:is(:hover, :focus-visible) { color: var(--accent); }
+	.articles-item :global(.link-arrow) { color: var(--accent); font-size: 1.25rem; }
+	.story { padding-block: 1.6rem 1.85rem; }
+	.story:last-child { padding-bottom: 0; }
+	.story time { color: var(--muted); font-size: .88rem; }
+	.story-title {
+		grid-column: 1;
+		margin: .6rem 0 0;
+		max-width: 32ch;
+		font-size: clamp(1.55rem, 2.3vw, 2.25rem);
+		line-height: 1.12;
+		letter-spacing: -.035em;
+		font-weight: 600;
+		text-wrap: balance;
+	}
+	.story p { grid-column: 1; margin-top: .8rem; color: var(--muted); font-size: .95rem; line-height: 1.55; }
+	.story :global(.link-arrow) { grid-column: 2; grid-row: 2; align-self: start; margin-top: .65rem; font-size: 1.55rem; }
+	.compact .story { padding-block: 1.3rem; }
+	.compact .story-title { font-size: clamp(1.25rem, 1.75vw, 2rem); max-width: none; }
+	.guides {
+		padding: 1.6rem clamp(1.35rem, 2.1vw, 2.2rem) .5rem;
+		border-radius: 1.25rem;
+		background: #141416;
+		scroll-margin-top: 6rem;
+	}
+	.guides .group-title { display: flex; align-items: center; gap: .7rem; font-size: clamp(1.35rem, 1.85vw, 1.8rem); padding-bottom: 1.4rem; }
+	.guides .group-title svg { color: var(--accent); }
+	.service { padding-block: 1.15rem; font-size: clamp(1.05rem, 1.32vw, 1.3rem); line-height: 1.3; font-weight: 520; }
+	.service :global(.link-arrow) { color: var(--muted); font-size: 1.05rem; }
+	.service:is(:hover, :focus-visible) :global(.link-arrow) { color: inherit; }
+	.material-list:has(.reading[hidden]) { grid-template-columns: minmax(0, 46rem); }
+	.material-list:has(.guides[hidden]) .jump-access { display: none; }
+
+	@media (max-width: 55rem) {
+		.material-list { grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-top: 1.65rem; }
+		.reading-head { padding-bottom: .8rem; flex-wrap: wrap; gap: 0 .75rem; }
+		.jump-access { display: inline-flex; }
+		.story { padding-block: 1.3rem 1.6rem; column-gap: .75rem; }
+		.story :global(.link-arrow) { grid-row: 1; font-size: 1.15rem; margin: 0; }
+		.story-title, .story p { grid-column: 1 / -1; }
+		.story p { font-size: .9rem; }
+		.guides { padding: 1.4rem 1.3rem .4rem; }
+		.service { padding-block: 1rem; }
+	}
+	@media (forced-colors: active) { .guides { border: 1px solid CanvasText; } }
+	@media print { .material-list { display: block; } .jump-access { display: none; } }
+</style>

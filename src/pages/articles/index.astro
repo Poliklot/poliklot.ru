@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleSearch from '../../components/ArticleSearch.astro';
-import {LinkArrow} from '../../components/GravityUI';
-import {articlesUpdatedAt, publishedArticles} from '../../data/articles';
+import MaterialList from '../../components/MaterialList.astro';
+import {articlesUpdatedAt} from '../../data/articles';
 import '../../styles/articles.css';
 
 const title = 'Материалы — Игорь Майоров / Poliklot';
-const description = 'Статьи и практические инструкции Игоря Майорова / Poliklot о разработке, тестировании и выпуске цифровых продуктов.';
+const description = 'Статьи Игоря Майорова о разработке, тестировании и выпуске продуктов. Инструкции по выдаче доступа к сервисам и компьютеру.';
 ---
 
 <BaseLayout
@@ -28,24 +28,11 @@ const description = 'Статьи и практические инструкци
 				<canvas width="1536" height="1024" aria-hidden="true"></canvas>
 			</div>
 			<h1>Материалы</h1>
-			<p>Пишу о том, как разрабатывать, тестировать и выпускать продукты. Делюсь кодом и пошаговыми инструкциями.</p>
+			<p>Статьи о разработке и выпуске продуктов, инструкции по выдаче доступа специалистам.</p>
 		</header>
 
 		<ArticleSearch />
-		<p class="articles-subscribe"><a href="/rss.xml">Подписаться через RSS</a></p>
-
-		<div class="articles-list" id="articles-list" aria-label="Статьи">
-			{publishedArticles.map((article) => (
-				<a class="articles-item" href={`/articles/${article.slug}/`}>
-					<time datetime={article.publishedAt}>{article.publishedLabel}</time>
-					<div>
-						<h2>{article.title}</h2>
-						<p>{article.description}</p>
-					</div>
-					<span>Читать <LinkArrow /></span>
-				</a>
-			))}
-		</div>
+		<MaterialList />
 	</section>
 </BaseLayout>
 

@@ -1,10 +1,17 @@
-<search class="article-search" id="search" aria-label="Поиск по статьям">
-	<label class="article-search-label" for="article-search-input">Поиск по статьям</label>
+<search class="article-search" id="search" aria-label="Поиск по статьям и инструкциям">
+	<label class="article-search-label" for="article-search-input">Поиск по статьям и инструкциям</label>
 	<div class="article-search-field">
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7" /><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
-		<input id="article-search-input" type="search" placeholder="Поиск по статьям" autocomplete="off" spellcheck="false" maxlength="160" aria-controls="articles-list" />
+		<input id="article-search-input" type="search" placeholder="Найти материал" autocomplete="off" spellcheck="false" maxlength="160" aria-controls="articles-list" />
 		<button type="button" aria-label="Очистить поиск" data-search-clear hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg></button>
 	</div>
+	<a class="subscribe" href="/rss.xml" aria-label="Подписаться через RSS">
+		<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+			<path d="M3 3a14 14 0 0 1 14 14M3 9a8 8 0 0 1 8 8" />
+			<circle cx="4" cy="16" r="1" fill="currentColor" />
+		</svg>
+		RSS
+	</a>
 	<p class="article-search-status" role="status" data-search-status hidden></p>
 	<noscript>Для поиска нужен JavaScript. Все материалы доступны в списке ниже.</noscript>
 </search>
@@ -15,11 +22,13 @@
 	const clear = document.querySelector<HTMLButtonElement>('[data-search-clear]');
 	const status = document.querySelector<HTMLElement>('[data-search-status]');
 	const list = document.querySelector<HTMLElement>('#articles-list');
+	const groups = list?.querySelectorAll('section') ?? [];
 	const cards = Array.from(list?.querySelectorAll<HTMLAnchorElement>('.articles-item') ?? []);
 	const articles: SearchArticle[] = cards.map((card) => ({
 		url: card.pathname,
-		title: card.querySelector('h2')?.textContent ?? '',
-		description: card.querySelector('p')?.textContent ?? '',
+		accessService: card.matches('.service') ? card.textContent?.trim() : undefined,
+		title: card.dataset.searchTitle ?? card.querySelector('.story-title')?.textContent ?? '',
+		description: card.dataset.searchDescription ?? card.querySelector('p')?.textContent ?? '',
 	}));
 	let contentPromise: Promise<boolean> | undefined;
 	let request = 0;
@@ -47,6 +56,7 @@
 	function render(query: string) {
 		const matches = new Set(searchArticles(articles, query));
 		cards.forEach((card) => { card.hidden = !matches.has(card.pathname); });
+		for (const group of groups) group.hidden = !group.querySelector('.articles-item:not([hidden])');
 		return matches.size;
 	}
 
@@ -64,8 +74,8 @@
 		if (current !== request) return;
 		const count = render(query);
 		list.removeAttribute('aria-busy');
-		status.textContent = count ? `Найдено статей: ${count}` : 'Ничего не найдено. Попробуйте другое слово.';
-		if (!complete) status.textContent += ' Полный текст некоторых статей не загрузился; поиск по названиям и описаниям работает.';
+		status.textContent = count ? `Результатов — ${count}` : 'Ничего не найдено. Попробуйте другое слово.';
+		if (!complete) status.textContent += ' Часть материалов доступна для поиска только по заголовку и описанию.';
 	}
 	input?.addEventListener('input', () => { void updateSearch(); });
 	input?.addEventListener('search', () => { void updateSearch(); });
@@ -79,7 +89,10 @@
 </script>
 
 <style>
-	.article-search { margin: 2.5rem 0 0; scroll-margin-top: 6rem; }
+	.article-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1.75rem; scroll-margin-top: 6rem; }
+	.subscribe { display: flex; align-items: center; gap: .5rem; min-height: 44px; text-decoration: none; font-weight: 540; font-size: .95rem; line-height: 1; }
+	.subscribe svg { color: var(--accent); pointer-events: none; user-select: none; -webkit-user-drag: none; }
+	.subscribe:hover { color: var(--accent); }
 	.article-search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 	.article-search-field { position: relative; display: flex; align-items: center; }
 	.article-search-field > svg { position: absolute; left: 1.1rem; color: var(--muted); pointer-events: none; }
@@ -90,7 +103,15 @@
 	button { position: absolute; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; transition: color .1s, background-color .1s; }
 	button:hover { background: var(--soft); color: var(--ink); }
 	button:focus-visible { outline-offset: -3px; }
-	.article-search-status, noscript { margin: .85rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.6; }
+	.article-search-status, noscript { grid-column: 1 / -1; margin: .85rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.6; }
 	[hidden] { display: none; }
+	@media (max-width: 32rem) {
+		.article-search { column-gap: 1rem; }
+		.subscribe { font-size: .87rem; gap: .35rem; }
+		input { height: 50px; padding: 0 2.5rem 0 2.35rem; }
+		input:placeholder-shown { padding-right: .5rem; }
+		.article-search-field > svg { left: .7rem; }
+		button { right: 2px; }
+	}
 	@media print { .article-search { display: none; } }
 </style>

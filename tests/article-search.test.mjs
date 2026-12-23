@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchArticles } from '../src/lib/article-search.ts';
-import { publishedArticles } from '../src/data/articles.ts';
+import { accessGuides, editorialArticles, publishedArticles } from '../src/data/articles.ts';
 
 const articles = publishedArticles.map((article) => ({
 	url: `/articles/${article.slug}/`, title: article.title, description: article.description,
+	accessService: article.accessService,
 	body: article.slug === 'ephemeral-github-actions' ? 'Одноразовый runner. Kubernetes и Flutter.' : '',
 }));
 
@@ -43,4 +44,27 @@ test('the practical CI sequel is discoverable without replacing the first part',
 	const matches = searchArticles(articles, 'github');
 	assert.ok(matches.includes('/articles/ephemeral-github-actions/'));
 	assert.ok(matches.includes('/articles/ephemeral-github-actions-part-2/'));
+});
+
+test('the reading list and the service directory cover every publication once', () => {
+	for (const slug of ['mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'yandex-metrika-handoff', 'yandex-webmaster-access']) {
+		assert.ok(accessGuides.some(guide => guide.slug === slug), slug);
+	}
+	for (const slug of ['ephemeral-github-actions-part-2', 'ephemeral-github-actions', 'mobile-app-testing']) {
+		assert.ok(editorialArticles.some(article => article.slug === slug), slug);
+	}
+	assert.deepEqual([...accessGuides, ...editorialArticles].map(item => item.slug).sort(), publishedArticles.map(item => item.slug).sort());
+});
+
+test('section queries ignore incidental mentions in full text, while service searches retain the full title', () => {
+	const catalog = articles.map(article => ({...article, body: 'Статьи, инструкции и доступы'}));
+	const urls = items => items.map(item => `/articles/${item.slug}/`);
+	for (const query of ['доступ', 'Доступы', 'как выдать доступ?', 'Инструкции']) {
+		assert.deepEqual(searchArticles(catalog, query).sort(), urls(accessGuides).sort());
+	}
+	assert.deepEqual(searchArticles(catalog, 'Статьи'), urls(editorialArticles));
+	for (const guide of accessGuides) {
+		assert.ok(searchArticles(catalog, guide.accessService).includes(`/articles/${guide.slug}/`));
+	}
+	assert.deepEqual(searchArticles(catalog, 'выдать доступ Mac'), ['/articles/tailscale-mac/']);
 });

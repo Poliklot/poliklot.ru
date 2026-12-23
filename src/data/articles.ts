@@ -1,5 +1,6 @@
 export interface ArticleSummary {
 	slug: string;
+	accessService?: string;
 	publishedAt: string;
 	publishedLabel: string;
 	updatedAt?: string;
@@ -11,6 +12,7 @@ export interface ArticleSummary {
 const articles: readonly ArticleSummary[] = [
 	{
 		slug: 'mytracker-access',
+		accessService: 'MyTracker',
 		shareImage: {src: '/share/mytracker-access-2026-12-v2.jpg', alt: 'MyTracker. Как пригласить специалиста, выбрать роль и настроить разрешения.'},
 		publishedAt: '2026-12-23',
 		publishedLabel: '23 декабря 2026',
@@ -19,6 +21,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'yandex-webmaster-access',
+		accessService: 'Яндекс Вебмастер',
 		shareImage: {src: '/share/yandex-webmaster-access-2026-12-v1.jpg', alt: 'Яндекс Вебмастер. Как выдать доступ к сайту и выбрать роль для специалиста.'},
 		publishedAt: '2026-12-22',
 		publishedLabel: '22 декабря 2026',
@@ -35,6 +38,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'timeweb-developer-access',
+		accessService: 'Timeweb Cloud',
 		shareImage: {src: '/share/timeweb-developer-access-2026-11-v2.jpg', alt: 'Timeweb Cloud. Доступ разработчику. Настройка прав.'},
 		publishedAt: '2026-11-04',
 		publishedLabel: '4 ноября 2026',
@@ -43,6 +47,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'tailscale-mac',
+		accessService: 'Mac через Tailscale',
 		shareImage: {src: '/share/tailscale-mac-2026-11-v1.jpg', alt: 'Tailscale. Ваш Mac — разработчик на связи. Удалённый доступ без передачи аккаунта.'},
 		publishedAt: '2026-10-31',
 		publishedLabel: '31 октября 2026',
@@ -52,6 +57,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'yandex-metrika-handoff',
+		accessService: 'Яндекс Метрика',
 		shareImage: {src: '/share/yandex-metrika-handoff-2026-11-v1.jpg', alt: 'Яндекс Метрика. Создать счётчик. Передать код. Не пароль.'},
 		publishedAt: '2026-10-05',
 		publishedLabel: '5 октября 2026',
@@ -79,7 +85,10 @@ const articles: readonly ArticleSummary[] = [
 ];
 
 export const publishedArticles = [...articles].sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
-export const homepageArticles = publishedArticles.slice(0, 10);
+export const editorialArticles = publishedArticles.filter(article => !article.accessService);
+export const accessGuides = publishedArticles
+	.filter((article): article is ArticleSummary & {accessService: string} => Boolean(article.accessService))
+	.sort((left, right) => left.accessService.localeCompare(right.accessService, 'ru'));
 
 export const articlesUpdatedAt = publishedArticles.reduce((latest, article) => {
 	const modifiedAt = article.updatedAt ?? article.publishedAt;
