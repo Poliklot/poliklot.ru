@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {yandexRecipients} from '../src/lib/yandex-accounts.ts';
 import {counterDefaults, counterField, guideParams, handoffKeys, parseHandoff, prepareShare, yandexLogin} from '../src/lib/metrika-handoff.ts';
 
 test('only typed counter fields can be copied, selects and checkboxes show the intended choice', () => {
@@ -79,7 +80,7 @@ test('the client gets the normalized domain, every recipient and the exact reque
 	for (const key of ['name', 'timezone', 'access', 'webvisor', 'subdomains']) {
 		assert.equal(params.get(key), source.get(key));
 	}
-	assert.deepEqual(new Set(params.keys()), new Set(handoffKeys));
+	assert.deepEqual(new Set([...params.keys(), 'invite']), new Set(handoffKeys));
 	assert.deepEqual([...parseHandoff(new URLSearchParams(params.toString())).params], [...params]);
 });
 
@@ -119,5 +120,49 @@ test('rejects malformed or unsafe settings and unknown Metrika rights', () => {
 		}));
 		assert.deepEqual([...params], [['email', 'demo']]);
 		assert.deepEqual([...errors.keys()], ['domain', 'name', 'timezone', 'currency']);
+	}
+});
+
+test('Metrika shares one role per login and keeps the counter settings common', () => {
+	const settings = new URLSearchParams({...counterDefaults, domain: 'example.org', currency: 'USD'});
+	const rows = [
+		{email: 'dev@ya.ru', role: 'edit', permissions: []},
+		{email: 'seo', role: 'analytics', permissions: []},
+		{email: 'pm@company.example', role: 'view', permissions: []},
+	];
+	const {params, errors} = prepareShare(settings, rows);
+	assert.equal(errors.size, 0);
+	assert.deepEqual(params.getAll('invite'), ['dev@ya.ru,edit', 'seo,analytics', 'pm@company.example,view']);
+	assert.ok(!params.has('email') && !params.has('access'));
+	const received = guideParams(new URLSearchParams(params.toString()));
+	assert.deepEqual(yandexRecipients(received), rows);
+	assert.equal(received.get('currency'), 'USD');
+	assert.deepEqual([...prepareShare(received).params], [...params]);
+
+	const legacy = guideParams(new URLSearchParams('email=dev@ya.ru&email=seo&access=view'));
+	assert.deepEqual(yandexRecipients(legacy), rows.slice(0, 2).map(row => ({...row, role: 'view'})));
+	const single = prepareShare(settings, [rows[1]]).params;
+	assert.equal(single.get('email'), 'seo');
+	assert.equal(single.get('access'), 'analytics');
+	assert.equal(single.has('invite'), false);
+});
+
+test('only a single blank Metrika row can be omitted and a login cannot request conflicting roles', () => {
+	const form = new URLSearchParams({...counterDefaults, domain: 'example.org'});
+	const blank = {email: '', role: '', permissions: []};
+	const first = {...blank, email: 'dev', role: 'edit'};
+	assert.equal(prepareShare(form, [blank]).errors.size, 0);
+	for (const [changes, field] of [
+		[blank, 'email2'], [{email: 'DEV@yandex.ru'}, 'email2'], [{email: 'a,b'}, 'email2'],
+		[{role: ''}, 'access2'], [{role: 'partial'}, 'access2'], [{permissions: ['feeds']}, 'access2'],
+	]) {
+		const {params, errors} = prepareShare(form, [first, {...blank, email: 'seo', role: 'view', ...changes}]);
+		assert.ok(errors.has(field));
+		assert.deepEqual(yandexRecipients(params), []);
+	}
+	for (const extra of ['email=seo', 'access=edit', 'invite=seo', 'invite=seo,owner', 'invite=dev@ya.ru,view']) {
+		const {errors, params} = parseHandoff(new URLSearchParams('invite=dev,view&' + extra));
+		assert.ok(errors.size);
+		assert.deepEqual(yandexRecipients(params), []);
 	}
 });

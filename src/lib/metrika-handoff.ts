@@ -1,4 +1,5 @@
-import {isDomain, readAccounts} from './yandex-accounts.ts';
+import type {Invitation} from './handoff-invitations.ts';
+import {isDomain, readYandexAccess} from './yandex-accounts.ts';
 export {yandexLogin} from './yandex-accounts.ts';
 
 export const metrikaRights = {view: 'Просмотр', analytics: 'Аналитика', edit: 'Редактирование'};
@@ -24,22 +25,18 @@ export function counterField(key: string, value: string) {
 	return {text, copyable: false};
 }
 
-const choices = {access: metrikaRights, webvisor: switches, subdomains: switches};
-export const handoffKeys = ['domain', 'email', 'name', 'timezone', 'currency', ...Object.keys(choices)];
+const switchKeys = ['webvisor', 'subdomains'];
+export const handoffKeys = ['domain', 'email', 'invite', 'name', 'timezone', 'currency', 'access', ...switchKeys];
 
 // Use the same allowlist for links opened by clients and links built with the form.
-export function parseHandoff(source: URLSearchParams) {
+export function parseHandoff(source: URLSearchParams, rows?: Invitation[]) {
 	const params = new URLSearchParams();
-	const errors = new Map<string, string>();
 	const read = (key: string) => source.get(key)?.trim() ?? '';
 
 	const domain = read('domain').replace(/^https?:\/\//i, '').split(/[/?#]/)[0].toLowerCase();
-	if (read('domain')) {
-		if (isDomain(domain)) params.set('domain', domain);
-		else errors.set('domain', 'Укажите домен сайта, например example.ru.');
-	}
-
-	readAccounts(source, params, errors, false);
+	if (isDomain(domain)) params.set('domain', domain);
+	const errors = readYandexAccess(source, params, rows, metrikaRights);
+	if (read('domain') && !params.has('domain')) errors.set('domain', 'Укажите домен сайта, например example.ru.');
 
 	for (const key of ['name', 'timezone']) {
 		const value = read(key);
@@ -54,14 +51,9 @@ export function parseHandoff(source: URLSearchParams) {
 		else errors.set('currency', 'Введите три латинские буквы, например RUB.');
 	}
 
-	for (const [key, options] of Object.entries(choices)) {
+	for (const key of switchKeys) {
 		const value = read(key);
-		if (!value || !Object.hasOwn(options, value)) continue;
-		if (key === 'access' && !params.has('email')) {
-			if (!errors.has('email')) errors.set('email', 'Укажите, кому нужен доступ, или уберите выбранные права.');
-		} else {
-			params.set(key, value);
-		}
+		if (Object.hasOwn(switches, value)) params.set(key, value);
 	}
 	return {params, errors};
 }
@@ -76,8 +68,10 @@ export function guideParams(source: URLSearchParams) {
 	return params;
 }
 
-export function prepareShare(source: URLSearchParams) {
-	const {params, errors} = parseHandoff(source);
+export function prepareShare(source: URLSearchParams, rows?: Invitation[]) {
+	// Metrika also supports sharing just the counter settings.
+	if (rows?.length === 1 && !rows[0].email.trim() && !rows[0].role && !rows[0].permissions.length) rows = undefined;
+	const {params, errors} = parseHandoff(source, rows);
 	if (!params.has('domain')) errors.set('domain', 'Укажите домен сайта, например example.ru.');
 	if (params.has('email') && !params.has('access')) errors.set('access', 'Выберите права в Метрике.');
 	for (const key of Object.keys(counterDefaults)) {

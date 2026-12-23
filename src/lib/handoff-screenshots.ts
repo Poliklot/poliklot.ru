@@ -30,7 +30,15 @@ function copyAreas(figure: HTMLElement, values: Value[], width: number, height: 
 	}
 }
 
-export async function background(src: string) {
+// All dialogs for the same role share a single download and PNG conversion.
+const pending = new Map<string, Promise<string>>();
+export function background(src: string) {
+	const capture = pending.get(src) ?? loadBackground(src).finally(() => pending.delete(src));
+	pending.set(src, capture);
+	return capture;
+}
+
+async function loadBackground(src: string) {
 	const response = await fetch(src);
 	if (!response.ok) throw new Error('Screenshot unavailable');
 	const png = await response.blob();

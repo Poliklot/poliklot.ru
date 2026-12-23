@@ -1,3 +1,4 @@
+import {appendInvitations, readInvitations, type Invitation} from './handoff-invitations.ts';
 import {isDomain} from './yandex-accounts.ts';
 
 export const myTrackerKeys = ['email', 'account', 'access', 'permission', 'invite'];
@@ -14,7 +15,6 @@ export type MyTrackerRole = keyof typeof myTrackerRoles;
 export type MyTrackerPermission = keyof typeof myTrackerPermissions;
 
 export type MyTrackerRecipient = {email: string; role: MyTrackerRole; permissions: MyTrackerPermission[]};
-type Invitation = {email: string; role: string; permissions: string[]};
 
 // The original owner-only article shared just the email and optional account.
 // Only recognize that exact link format. New forms must supply an explicit role.
@@ -34,10 +34,7 @@ export function parseMyTracker(source: URLSearchParams) {
 		if (['email', 'access', 'permission'].some(key => source.has(key))) {
 			return prepareMyTracker(account, []);
 		}
-		return prepareMyTracker(account, source.getAll('invite').map(value => {
-			const [email, role = '', ...permissions] = value.split(',');
-			return {email, role, permissions};
-		}));
+		return prepareMyTracker(account, readInvitations(source));
 	}
 
 	const emails = source.getAll('email');
@@ -86,8 +83,7 @@ export function prepareMyTracker(name: string | null, invitations: Invitation[])
 		});
 	});
 
-	// Never share a partial list. Each repeated parameter is one complete invitation.
-	// Commas cannot occur in a validated mailbox, role or permission.
+	// Never share a partial list.
 	if (errors.size) return {params, errors, recipients: []};
 	if (recipients.length === 1) {
 		const {email, role, permissions} = recipients[0];
@@ -97,9 +93,7 @@ export function prepareMyTracker(name: string | null, invitations: Invitation[])
 		for (const key of permissions) params.append('permission', key);
 	} else {
 		if (account) params.set('account', account);
-		for (const {email, role, permissions} of recipients) {
-			params.append('invite', [email, role, ...permissions].join(','));
-		}
+		appendInvitations(params, recipients);
 	}
 	return {params, errors, recipients};
 }

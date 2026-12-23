@@ -79,8 +79,6 @@ import {webmasterKeys} from '../../lib/webmaster-access';
 		<div class="role-heading"><span aria-hidden="true">04</span><h2 id="add-title">Укажите почту и выберите роль</h2></div>
 		<div class="section-copy">
 			<p id="rights">Введите почту специалиста. Для статистики достаточно <a href="https://yandex.ru/support/webmaster/ru/service/rights-management" target="_blank" rel="noopener noreferrer">роли «Просмотр»</a>, как в примере. Для изменения настроек выберите «Редактирование». Нажмите <strong>«Добавить»</strong>.</p>
-			<ul id="sections" hidden></ul>
-			<p id="repeat" hidden>Для каждого следующего адреса повторите шаги 3–4.</p>
 			<div id="recipients">
 				<ArticleScreenshot {...view} displayWidth={432} arrows={[[350, 50, 281, 79], [313, 184, 160, 184], [358, 344, 280, 318]]}
 					alt="Пример окна «Добавить пользователя». Введён адрес demo-team@yandex.ru, выбран «Просмотр», внизу кнопка «Добавить»." />
@@ -110,7 +108,8 @@ import {webmasterKeys} from '../../lib/webmaster-access';
 
 <script>
 	import {copyValue} from '../../lib/handoff-copy';
-	import {parseWebmaster, siteAddress, webmasterRights, webmasterSections} from '../../lib/webmaster-access';
+	import {parseWebmaster, siteAddress} from '../../lib/webmaster-access';
+	import {yandexRecipients} from '../../lib/yandex-accounts';
 	import {personalizeWebmaster} from '../../lib/webmaster-screenshots';
 
 	const {params, errors} = parseWebmaster(new URLSearchParams(location.search));
@@ -129,27 +128,17 @@ import {webmasterKeys} from '../../lib/webmaster-access';
 		document.querySelector('#host')!.replaceChildren(copyValue(host, 'домен'));
 		document.querySelector('#site-url')!.textContent = url;
 		document.querySelector('#new-address')!.replaceChildren(copyValue(url, 'адрес сайта'));
-	}
-	if (!errors.size) {
-		const role = params.get('access') as keyof typeof webmasterRights;
-		const rights = document.querySelector('#rights')!;
-		const sections = document.querySelector<HTMLElement>('#sections')!;
-		const emails = params.getAll('email');
-		const title = document.createElement('strong');
-		title.textContent = `«${webmasterRights[role]}»`;
-		const add = document.createElement('strong');
-		add.textContent = '«Добавить»';
-		rights.replaceChildren('Выберите ', title, role === 'partial' ? ', отметьте разделы и нажмите ' : ' и нажмите ', add, '.');
-		for (const key of params.getAll('section')) {
-			const item = document.createElement('li');
-			item.textContent = webmasterSections[key as keyof typeof webmasterSections];
-			sections.append(item);
-			sections.hidden = false;
+
+		const recipients = errors.size ? [] : yandexRecipients(params);
+		if (recipients.length) {
+			const rights = document.querySelector('#rights')!;
+			const add = document.createElement('strong');
+			add.textContent = '«Добавить»';
+			const partial = recipients.some(person => person.role === 'partial');
+			rights.replaceChildren(partial ? 'Для частичного доступа отметьте указанные разделы. ' : '', 'Нажмите ', add, '.');
+			if (recipients.length > 1) rights.append(' Повторите шаги 3–4 для остальных адресов.');
 		}
-		document.querySelector<HTMLElement>('#repeat')!.hidden = emails.length === 1;
-		personalizeWebmaster(domain!, {emails, role, sections: params.getAll('section')});
-	} else if (domain) {
-		personalizeWebmaster(domain);
+		personalizeWebmaster(domain, recipients);
 	}
 </script>
 
@@ -166,8 +155,4 @@ import {webmasterKeys} from '../../lib/webmaster-access';
 	.tag-example code { padding: 0; font: 0.87rem/1.6 ui-monospace, Menlo, Consolas, monospace; }
 	.tag-example mark { color: inherit; background: #fff2b5; font: inherit; }
 	#site-url { font-weight: 580; overflow-wrap: anywhere; }
-	#sections { margin: 0.6rem 0 0 1.3rem; line-height: 1.6; }
-	#repeat { margin-top: 0.5rem; }
-	#recipients :global(.copy-value) { margin-top: 1.1rem; }
-	#recipients :global(.copy-value + figure) { margin-top: 0.7rem; }
 </style>

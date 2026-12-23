@@ -11,14 +11,11 @@ export type InvitationExample = {person: MyTrackerRecipient; invite: HTMLElement
 export function personalizeMyTracker(examples: InvitationExample[], account: string | null) {
 	const title = account ? `<rect x="151" y="21" width="590" height="40" fill="white"/>
 		<g font-weight="bold">${text(account, 154, 50, 580, 30, '#333')}</g>` : '';
-	const captures = new Map<string, Promise<string>>();
 
 	async function shot(section: HTMLElement, overlay: string, values: Value[] = [], description = '', extraHeight = 0) {
 		const figure = section.querySelector('figure')!;
 		const image = figure.querySelector('img')!;
-		const capture = captures.get(image.src) ?? background(image.src);
-		captures.set(image.src, capture);
-		const png = await capture;
+		const png = await background(image.src);
 		const alt = (account ? 'Аккаунт «' + account + '». ' : '') + image.alt + description;
 		show(figure, values, {png, overlay, alt, extraHeight});
 		if (extraHeight) {

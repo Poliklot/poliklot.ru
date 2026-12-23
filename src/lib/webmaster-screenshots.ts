@@ -1,9 +1,10 @@
-import {copyValue} from './handoff-copy';
+import {recipientLabel} from './handoff-copy';
+import type {Invitation} from './handoff-invitations';
 import {background, show, tableRow, text, type Value} from './handoff-screenshots';
 import {siteAddress, webmasterRights, webmasterSections} from './webmaster-access';
 import {yandexLogin} from './yandex-accounts';
 
-type Access = {emails: string[]; role: keyof typeof webmasterRights; sections: string[]};
+type Access = {email: string; role: keyof typeof webmasterRights; permissions: string[]};
 
 function field(value: string, x: number, y: number, width: number, fill = 'white', size = 14, color = '#222') {
 	return `<rect x="${x - 1}" y="${y - 16}" width="${width + 1}" height="22" fill="${fill}"/>${text(value, x, y, width, size, color)}`;
@@ -15,33 +16,34 @@ async function siteShot(selector: string, overlay: string, alt: string, values: 
 	show(figure, values, {png, overlay, alt, extraHeight});
 }
 
-async function userShots({emails, role, sections}: Access) {
+function userShots(recipients: Access[]) {
 	const container = document.querySelector('#recipients')!;
-	const source = role === 'view' ? container : document.querySelector<HTMLTemplateElement>('#' + role)!.content;
-	const example = source.querySelector('figure')!;
-	const figures = emails.map(() => document.importNode(example, true));
-	// Keep the copyable addresses visible even if the image request fails.
-	container.replaceChildren(...figures.flatMap((figure, i) => [copyValue(emails[i], 'почту'), figure]));
-	const png = await background(figures[0].querySelector('img')!.src);
-	let boxes = '';
-	if (role === 'partial') {
-		// The native capture has all four boxes checked. Clear only unrequested sections.
-		Object.keys(webmasterSections).forEach((key, index) => {
-			if (sections.includes(key)) return;
-			const y = 293 + 23.6 * index;
-			boxes += `<rect x="62" y="${y - 1}" width="20" height="19.5" fill="white"/>
-				<rect x="64" y="${y + 0.5}" width="16" height="16" rx="4" fill="white" stroke="#d9d9d9"/>`;
-		});
-	}
-	figures.forEach((figure, index) => {
-		const value = emails[index];
-		const overlay = field(value, 49, 98, 330, 'white', 13) + boxes;
-		const alt = `Добавить пользователя ${value}. Роль «${webmasterRights[role]}».`;
-		show(figure, [{value, box: [40, 78, 352, 32]}], {png, overlay, alt});
+	const view = container.querySelector('figure')!;
+	container.replaceChildren();
+	return recipients.map(async ({email, role, permissions}) => {
+		const source = role === 'view' ? view : document.querySelector<HTMLTemplateElement>('#' + role)!.content.querySelector('figure')!;
+		const figure = document.importNode(source, true);
+		const sections = permissions.map(key => webmasterSections[key as keyof typeof webmasterSections]);
+		container.append(recipientLabel(email, 'почту', webmasterRights[role], sections), figure);
+		const src = figure.querySelector('img')!.src;
+		const png = await background(src).catch(() => null);
+		if (!png) return figure.remove();
+		let overlay = field(email, 49, 98, 330, 'white', 13);
+		if (role === 'partial') {
+			// The native capture has all four boxes checked. Clear only unrequested sections.
+			Object.keys(webmasterSections).forEach((key, index) => {
+				if (permissions.includes(key)) return;
+				const y = 293 + 23.6 * index;
+				overlay += `<rect x="62" y="${y - 1}" width="20" height="19.5" fill="white"/>
+					<rect x="64" y="${y + 0.5}" width="16" height="16" rx="4" fill="white" stroke="#d9d9d9"/>`;
+			});
+		}
+		const alt = `Добавить пользователя ${email}. Роль «${webmasterRights[role]}». ${sections.join(', ')}`;
+		show(figure, [{value: email, box: [40, 78, 352, 32]}], {png, overlay, alt});
 	});
 }
 
-export function personalizeWebmaster(domain: string, access?: Access) {
+export function personalizeWebmaster(domain: string, recipients: Invitation[]) {
 	const url = siteAddress(domain);
 	const host = url.split('://')[1];
 	const header = field(url, 192, 126, 505, 'white', 14, '#04c');
@@ -62,19 +64,26 @@ export function personalizeWebmaster(domain: string, access?: Access) {
 	let rows = '';
 	let extraHeight = 0;
 	let alt = `Список пользователей сайта ${url}.`;
-	if (access) {
-		shots.push(userShots(access));
-		const logins = access.emails.map(yandexLogin);
-		const role = webmasterRights[access.role];
+	if (recipients.length) {
+		const accounts = recipients as Access[];
+		shots.push(...userShots(accounts));
 		const rowHeight = 67;
-		extraHeight = (logins.length - 1) * rowHeight;
-		rows = logins.map((login, i) => {
+		extraHeight = (accounts.length - 1) * rowHeight;
+		// The original arrow follows the last row as the table grows.
+		const arrow = document.querySelector('#check [data-arrow]')!;
+		for (let i = 1; i < accounts.length; i++) {
+			const copy = arrow.cloneNode(true) as SVGElement;
+			copy.setAttribute('transform', `translate(0 ${-i * rowHeight}) ` + arrow.getAttribute('transform'));
+			arrow.after(copy);
+		}
+		rows = accounts.map(({email, role}, i) => {
 			const offset = i * rowHeight;
-			return tableRow(345, rowHeight, i, logins.length)
+			const login = yandexLogin(email);
+			alt += ` ${login} — «${webmasterRights[role]}».`;
+			return tableRow(345, rowHeight, i, accounts.length)
 				+ field(login, 110, 380 + offset, 147)
-				+ field(role, 464, 382 + offset, 120, '#f2f2f2', 13);
+				+ field(webmasterRights[role], 464, 382 + offset, 120, '#f2f2f2', 13);
 		}).join('');
-		alt += ` ${logins.join(', ')} — «${role}».`;
 	}
 	shots.push(siteShot('#check', header + rows, alt, [], extraHeight));
 	return Promise.allSettled(shots);

@@ -125,6 +125,12 @@ const article = publishedArticles.find(article => article.slug === slug)!;
 		padding: 0.7rem 1rem; border-radius: 0.65rem; background: #1d1d1f; color: white; font-size: 0.9rem;
 	}
 	body:has(.pswp--open) .copy-status:not(:empty) { bottom: 6rem; }
+	.recipient-label {
+		display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+		margin-top: 1.15rem; line-height: 1.6; break-after: avoid;
+	}
+	.recipient-label ul { flex-basis: 100%; padding-left: 1.35rem; }
+	.recipient-label + figure { margin-top: 0.75rem; }
 	.copy-value {
 		display: inline-flex; max-width: 100%; gap: 0.5rem; padding: 0.4rem 0.6rem; align-items: center;
 		border: 0; border-radius: 0.45rem; background: #edf5ff; color: var(--guide-blue);

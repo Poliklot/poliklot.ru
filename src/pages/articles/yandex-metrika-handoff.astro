@@ -129,7 +129,8 @@ import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-hand
 
 <script>
 	import {copyValue} from '../../lib/handoff-copy';
-	import {counterField, guideParams, metrikaRights, yandexLogin} from '../../lib/metrika-handoff';
+	import {counterField, guideParams, metrikaRights} from '../../lib/metrika-handoff';
+	import {yandexRecipients} from '../../lib/yandex-accounts';
 	import {personalizeScreenshots} from '../../lib/metrika-screenshots';
 
 	const params = guideParams(new URLSearchParams(location.search));
@@ -139,7 +140,8 @@ import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-hand
 		for (const site of document.querySelectorAll('[data-domain]')) site.textContent = ` ${domain}`;
 		document.querySelector('#counter-domain')!.append(' ', copyValue(domain, 'домен'));
 	}
-	personalizeScreenshots(params);
+	const accounts = yandexRecipients(params);
+	personalizeScreenshots(params, accounts);
 	for (const field of document.querySelectorAll<HTMLElement>('[data-field]')) {
 		const key = field.dataset.field!;
 		const value = params.get(key);
@@ -148,7 +150,6 @@ import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-hand
 		field.replaceChildren(copyable ? copyValue(text) : text);
 	}
 
-	const accounts = params.getAll('email');
 	for (const [hash, selector] of [['#access', '#access'], ['#handoff', '#existing-code']]) {
 		const details = document.querySelector<HTMLDetailsElement>(selector)!;
 		if (location.hash === hash || (hash === '#access' && accounts.length)) details.open = true;
@@ -159,9 +160,9 @@ import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-hand
 		for (const item of document.querySelectorAll<HTMLElement>('[data-general]')) item.hidden = true;
 		for (const item of document.querySelectorAll<HTMLElement>('[data-personal]')) item.hidden = false;
 
-		const rights = params.get('access') as keyof typeof metrikaRights | null;
-		if (rights) document.querySelector('#metrika-rights')!.textContent = `«${metrikaRights[rights]}»`;
-		if (rights === 'edit') {
+		const rights = accounts[0].role as keyof typeof metrikaRights;
+		if (rights) document.querySelector('#metrika-rights')!.textContent = accounts.length > 1 ? 'указанные права' : `«${metrikaRights[rights]}»`;
+		if (accounts.some(person => person.role === 'edit')) {
 			// Keep the code instructions out of the gallery too.
 			document.querySelector('#handoff')!.remove();
 			document.querySelector('#finish-number')!.textContent = '05';
@@ -171,8 +172,6 @@ import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-hand
 			document.querySelector('#profile-help')!.textContent = 'Нужные поля мы заполним сами после выдачи доступа.';
 		}
 		document.querySelector<HTMLElement>('#repeat-access')!.hidden = accounts.length === 1;
-		const list = document.querySelector('#metrika-accounts')!;
-		for (const account of accounts) list.append(copyValue(yandexLogin(account), 'логин'));
 	}
 </script>
 
@@ -197,7 +196,7 @@ import {counterDefaults, counterField, handoffKeys} from '../../lib/metrika-hand
 	.metrika-extra-copy li { padding-block: 0.2rem; }
 	.metrika-extra-copy li + li { margin-top: 1.4rem; }
 	.access-warning { padding: 1rem; border-radius: 0.65rem; background: var(--guide-soft); }
-	#metrika-accounts:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; scroll-margin-top: 6rem; }
+	#metrika-accounts { scroll-margin-top: 6rem; }
 	@media (max-width: 680px) {
 		.metrika-extra-copy li :global(figure) { margin-left: -1.3rem; width: calc(100% + 1.3rem); }
 	}

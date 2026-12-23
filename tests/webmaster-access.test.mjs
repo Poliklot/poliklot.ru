@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseWebmaster, siteAddress, webmasterSections} from '../src/lib/webmaster-access.ts';
+import {yandexRecipients} from '../src/lib/yandex-accounts.ts';
+import {parseWebmaster, siteAddress, webmasterKeys, webmasterSections} from '../src/lib/webmaster-access.ts';
 
 const sample = {domain: 'example.org', email: 'demo@yandex.ru', access: 'view'};
 
@@ -56,4 +57,46 @@ test('only explicit Webmaster roles can be shared, with valid sections for parti
 	}
 	form.append('section', 'unknown');
 	assert.ok(parseWebmaster(form).errors.has('section'));
+});
+
+test('Webmaster keeps each partial scope separate when sharing, reopening and removing specialists', () => {
+	const site = new URLSearchParams({domain: 'http://www.example.org'});
+	const rows = [
+		{email: 'seo@yandex.ru', role: 'partial', permissions: ['indexing', 'appearance']},
+		{email: 'dev@ya.ru', role: 'edit', permissions: []},
+		{email: 'shop@company.example', role: 'partial', permissions: ['feeds', 'reviews']},
+	];
+	const {params, errors} = parseWebmaster(site, rows);
+	assert.equal(errors.size, 0);
+	assert.ok(webmasterKeys.includes('invite'));
+	assert.deepEqual(params.getAll('invite'), [
+		'seo@yandex.ru,partial,indexing,appearance', 'dev@ya.ru,edit', 'shop@company.example,partial,feeds,reviews',
+	]);
+	assert.ok(!params.has('section') && !params.has('email') && !params.has('access'));
+	const received = parseWebmaster(new URLSearchParams(params.toString()));
+	assert.deepEqual(yandexRecipients(received.params), rows);
+	assert.equal(received.params.get('domain'), 'http://www.example.org');
+	const single = parseWebmaster(site, rows.slice(2)).params;
+	assert.deepEqual(single.getAll('section'), rows[2].permissions);
+	assert.equal(single.get('email'), rows[2].email);
+	assert.equal(single.has('invite'), false);
+	const legacy = parseWebmaster(new URLSearchParams('domain=example.org&email=seo@yandex.ru,dev@ya.ru&access=partial&section=feeds'));
+	assert.deepEqual(yandexRecipients(legacy.params), rows.slice(0, 2).map(({email}) => ({email, role: 'partial', permissions: ['feeds']})));
+});
+
+test('Webmaster rejects the whole list on ambiguous, duplicate or incomplete per-user permissions', () => {
+	for (const extra of [
+		'section=feeds', 'email=team@ya.ru', 'access=edit', 'invite=DEV@ya.ru,view', 'invite=team,edit',
+		'invite=team@ya.ru,analytics', 'invite=team@ya.ru,partial', 'invite=team@ya.ru,view,feeds',
+		'invite=team@ya.ru,partial,constructor', 'invite=team@ya.ru,partial,feeds,bad',
+	]) {
+		const {params, errors} = parseWebmaster(new URLSearchParams('domain=example.org&invite=dev@yandex.ru,edit&' + extra));
+		assert.ok(errors.size, extra);
+		assert.deepEqual(yandexRecipients(params), []);
+	}
+	const {errors} = parseWebmaster(new URLSearchParams({domain: 'example.org'}), [
+		{email: 'dev@ya.ru', role: 'partial', permissions: ['feeds']},
+		{email: 'seo@ya.ru', role: 'partial', permissions: []},
+	]);
+	assert.deepEqual([...errors.keys()], ['section2']);
 });

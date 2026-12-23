@@ -1,3 +1,5 @@
+import {recipientLabel} from './handoff-copy';
+import type {Invitation} from './handoff-invitations';
 import {background, show, tableRow, text, type Value} from './handoff-screenshots';
 import view from '../assets/metrika/access-view.png?url';
 import analytics from '../assets/metrika/access-analytics.png?url';
@@ -63,41 +65,41 @@ async function listShot(params: URLSearchParams) {
 	show(figure, values, {png, overlay, alt: `Счётчик «${name}» для сайта ${domain} в списке доступных счётчиков.`});
 }
 
-async function accessShotsForAccounts(logins: string[], role: keyof typeof metrikaRights | null) {
+type Access = {login: string; role: keyof typeof metrikaRights | ''; rights: string};
+
+function accessShotsForAccounts(accounts: Access[]) {
+	const container = document.querySelector('#metrika-accounts')!;
 	const example = document.querySelector<HTMLElement>('#add-user figure')!;
-	// Reserve every dialog before the browser scrolls to #save-access.
-	const extra = logins.slice(1).map(() => example.cloneNode(true) as HTMLElement);
-	example.after(...extra);
-	const png = await background(accessShots[role ?? 'view']).catch(() => null);
-	if (!png) {
-		for (const figure of extra) figure.remove();
-		return;
-	}
-	[example, ...extra].forEach((figure, index) => {
+	example.remove();
+	return accounts.map(async ({login, role, rights}) => {
+		const figure = example.cloneNode(true) as HTMLElement;
+		container.append(recipientLabel(login, 'логин', accounts.length > 1 && role ? rights : ''), figure);
+		const src = accessShots[role || 'view'];
+		const png = await background(src).catch(() => null);
+		if (!png) return figure.remove();
 		if (role) {
 			// Move arrow 2 from the dropdown to the requested row.
 			const row = Object.keys(metrikaRights).indexOf(role);
 			const x = role === 'edit' ? 286 : 250;
 			figure.querySelector('[data-arrow="2"]')!.setAttribute('transform', `translate(${x} ${262 + row * 36})`);
 		}
-		const login = logins[index];
 		const field: Value = {box: [36, 98, 448, 44], value: login};
-		show(figure, [field], {png, overlay: input(field), alt: `Логин ${login}. Права «${metrikaRights[role ?? 'view']}».`});
+		show(figure, [field], {png, overlay: input(field), alt: `Логин ${login}. Права «${rights}».`});
 	});
 }
 
-async function saveAccessShot(logins: string[], rights: string) {
+async function saveAccessShot(accounts: Access[]) {
 	const figure = document.querySelector<HTMLElement>('#save-access figure')!;
 	const png = await background(figure.querySelector('img')!.src);
 	const rowTop = 400;
 	const rowHeight = 48;
-	const extraHeight = (logins.length - 1) * rowHeight;
+	const extraHeight = (accounts.length - 1) * rowHeight;
 	const values: Value[] = [];
 	// Repeat the captured row, keeping the rest of the page below the last one.
-	const overlay = logins.map((login, index) => {
+	const overlay = accounts.map(({login, rights}, index) => {
 		const y = rowTop + index * rowHeight;
 		values.push({box: [77, y, 200, rowHeight], value: login});
-		return `${tableRow(rowTop, rowHeight, index, logins.length)}
+		return `${tableRow(rowTop, rowHeight, index, accounts.length)}
 			<rect x="28" y="${y + 10}" width="32" height="28" fill="white"/>
 			<text x="44" y="${y + 29}" text-anchor="middle" font-size="14" fill="#717e99">${index + 1}</text>
 			<rect x="86" y="${y + 10}" width="184" height="28" fill="white"/>
@@ -105,17 +107,19 @@ async function saveAccessShot(logins: string[], rights: string) {
 			<rect x="288" y="${y + 10}" width="180" height="28" fill="white"/>
 			${text(rights, 298, y + 29, 170)}`;
 	}).join('');
-	const alt = `Настройка доступов. ${logins.join(', ')} — «${rights}». Под таблицей слева кнопка «Сохранить».`;
+	const summary = accounts.map(({login, rights}) => `${login} — «${rights}»`).join(', ');
+	const alt = `Настройка доступов. ${summary}. Под таблицей слева кнопка «Сохранить».`;
 	show(figure, values, {png, overlay, alt, extraHeight});
 }
 
-export function personalizeScreenshots(params: URLSearchParams) {
+export function personalizeScreenshots(params: URLSearchParams, recipients: Invitation[]) {
 	const shots = [settingsShot(params), listShot(params)];
-	const logins = params.getAll('email').map(yandexLogin);
-	if (logins.length) {
-		const role = params.get('access') as keyof typeof metrikaRights | null;
-		shots.push(accessShotsForAccounts(logins, role), saveAccessShot(logins, metrikaRights[role ?? 'view']));
+	if (recipients.length) {
+		const accounts = recipients.map(person => {
+			const role = person.role as Access['role'];
+			return {login: yandexLogin(person.email), role, rights: metrikaRights[role || 'view']};
+		});
+		shots.push(...accessShotsForAccounts(accounts), saveAccessShot(accounts));
 	}
-	// A failed image request leaves that step's original screenshot intact.
 	return Promise.allSettled(shots);
 }
