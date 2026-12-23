@@ -4,14 +4,18 @@ import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
 import account from '../../assets/mytracker/account.png';
 import users from '../../assets/mytracker/users.png';
 import change from '../../assets/mytracker/change.png';
-import edit from '../../assets/mytracker/edit.png';
-import invite from '../../assets/mytracker/invite.png';
+import editOwner from '../../assets/mytracker/edit.png';
+import editManager from '../../assets/mytracker/edit-manager.png';
+import editView from '../../assets/mytracker/edit-view.png';
+import inviteOwner from '../../assets/mytracker/invite.png';
+import inviteManager from '../../assets/mytracker/invite-manager.png';
+import inviteView from '../../assets/mytracker/invite-view.png';
 import result from '../../assets/mytracker/result.png';
 import {myTrackerKeys} from '../../lib/mytracker-access';
 ---
 
-<HandoffLayout service="mytracker" slug="mytracker-access" heading="Как дать полный доступ к MyTracker" handoffKeys={myTrackerKeys}>
-	<Fragment slot="lead">Специалист с <a href="https://docs.tracker.my.com/ru/environment/account#rights_managment" target="_blank" rel="noopener noreferrer">ролью «Владелец»</a> сможет управлять всеми проектами и приложениями аккаунта и менять права других пользователей.</Fragment>
+<HandoffLayout service="mytracker" slug="mytracker-access" heading="Как выдать доступ к MyTracker" handoffKeys={myTrackerKeys}>
+	<Fragment slot="lead"><span id="role-intro">Для отчётов достаточно роли «Только чтение». Для управления кампаниями выберите «Менеджер». <a href="https://docs.tracker.my.com/ru/environment/account#rights_managment" target="_blank" rel="noopener noreferrer">Роль «Владелец»</a> даёт полный доступ ко всем проектам аккаунта.</span></Fragment>
 
 	<section class="role-section" id="account" aria-labelledby="account-title">
 		<div class="role-heading"><span aria-hidden="true">01</span><h2 id="account-title">Откройте <a href="https://app.tracker.my.com/account/list/" target="_blank" rel="noopener noreferrer">список аккаунтов MyTracker</a></h2></div>
@@ -32,12 +36,20 @@ import {myTrackerKeys} from '../../lib/mytracker-access';
 				<div id="change">
 					<p>В строке <span id="existing-email">специалиста</span> нажмите <strong>«•••» → «Редактировать доступ»</strong>.</p>
 					<ArticleScreenshot {...change} displayWidth={820} arrows={[[648, 471, 748, 407], [610, 189, 595, 296]]}
-						alt="В строке пользователя с ролью «Только чтение» открыто меню «Редактировать доступ»." />
+						alt="В строке специалиста открыто меню «Редактировать доступ»." />
 				</div>
 				<div id="edit">
-					<p>Выберите <strong>«Владелец»</strong> и нажмите <strong>«Сохранить»</strong>. Повторно приглашать специалиста не нужно.</p>
-					<ArticleScreenshot {...edit} displayWidth={760} arrows={[[589, 242, 451, 242], [288, 640, 111, 670]]}
-						alt="Редактирование доступа. В строке «Роль» выбран «Владелец», внизу кнопка «Сохранить»." />
+					<p>Выберите <strong data-role-name>нужную роль</strong>. <span data-permissions></span>Нажмите <strong>«Сохранить»</strong>. Повторно приглашать специалиста не нужно.</p>
+					<ArticleScreenshot {...editView} displayWidth={760} arrows={[[252, 330, 186, 267], [288, 640, 111, 670]]}
+						alt="Редактирование доступа. Выбрана роль «Только чтение», внизу кнопка «Сохранить»." />
+					<template data-role="manager">
+						<ArticleScreenshot {...editManager} displayWidth={760} arrows={[[419, 332, 316, 267], [288, 640, 111, 670]]}
+							alt="Редактирование доступа. Выбрана роль «Менеджер», внизу кнопка «Сохранить»." />
+					</template>
+					<template data-role="owner">
+						<ArticleScreenshot {...editOwner} displayWidth={760} arrows={[[589, 242, 451, 242], [288, 640, 111, 670]]}
+							alt="Редактирование доступа. Выбрана роль «Владелец». Все разрешения включены. Внизу кнопка «Сохранить»." />
+					</template>
 				</div>
 			</details>
 		</div>
@@ -46,35 +58,60 @@ import {myTrackerKeys} from '../../lib/mytracker-access';
 	<section class="role-section" id="invite" aria-labelledby="invite-title">
 		<div class="role-heading"><span aria-hidden="true">03</span><h2 id="invite-title">Отправьте приглашение</h2></div>
 		<div class="section-copy">
-			<p>Укажите <span id="recipient">почту специалиста</span> и выберите <strong>«Владелец»</strong>. MyTracker сам отметит все разрешения. Нажмите <strong>«Отправить»</strong>.</p>
-			<ArticleScreenshot {...invite} displayWidth={760} arrows={[[547, 187, 432, 204], [589, 257, 451, 257], [288, 691, 111, 721]]}
-				alt="Новое приглашение. Под полем почты выбрана роль «Владелец». Все разрешения включены. Внизу кнопка «Отправить»." />
+			<p>Укажите <span id="recipient">почту специалиста</span> и выберите <strong data-role-name>роль</strong>. <span data-permissions>В примере выбрано «Только чтение» без дополнительных разрешений. </span>Нажмите <strong>«Отправить»</strong>.</p>
+			<ArticleScreenshot {...inviteView} displayWidth={760} arrows={[[547, 187, 432, 204], [50, 329, 123, 274], [288, 691, 111, 721]]}
+				alt="Новое приглашение. Выбрана роль «Только чтение», внизу кнопка «Отправить»." />
+			<template data-role="manager">
+				<ArticleScreenshot {...inviteManager} displayWidth={760} arrows={[[547, 187, 432, 204], [423, 340, 319, 281], [288, 691, 111, 721]]}
+					alt="Новое приглашение. Выбрана роль «Менеджер», внизу кнопка «Отправить»." />
+			</template>
+			<template data-role="owner">
+				<ArticleScreenshot {...inviteOwner} displayWidth={760} arrows={[[547, 187, 432, 204], [589, 257, 451, 257], [288, 691, 111, 721]]}
+					alt="Новое приглашение. Выбрана роль «Владелец». Все разрешения включены. Внизу кнопка «Отправить»." />
+			</template>
 		</div>
 	</section>
 
 	<section class="role-section" id="result" aria-labelledby="result-title">
 		<div class="role-heading"><span aria-hidden="true">04</span><h2 id="result-title">Проверьте доступ</h2></div>
 		<div class="section-copy">
-			<p>Мы примем приглашение из письма. После этого на вкладке <strong>«Пользователи»</strong> рядом с нашей почтой появится роль <strong>«Владелец»</strong>.</p>
+			<p>Когда специалист примет приглашение из письма, на вкладке <strong>«Пользователи»</strong> рядом с его почтой появится <strong data-role-name>выбранная роль</strong>.</p>
 			<ArticleScreenshot {...result} displayWidth={820} arrows={[[444, 159, 360, 125], [621, 477, 541, 410]]}
-				alt="В списке пользователей у приглашённого специалиста появилась роль «Владелец»." />
+				alt="В списке пользователей напротив почты специалиста указана его роль." />
 		</div>
 	</section>
 </HandoffLayout>
 
 <script>
 	import {copyValue} from '../../lib/handoff-copy';
-	import {parseMyTracker} from '../../lib/mytracker-access';
+	import {myTrackerPermissions, myTrackerRoles, readMyTrackerLink, type MyTrackerRole, type MyTrackerPermission} from '../../lib/mytracker-access';
 	import {personalizeMyTracker} from '../../lib/mytracker-screenshots';
 
-	const {params, errors} = parseMyTracker(new URLSearchParams(location.search));
+	const {params, errors} = readMyTrackerLink(new URLSearchParams(location.search));
 	const email = params.get('email');
 	const account = params.get('account');
 	if (email && !errors.size) {
+		const role = params.get('access') as MyTrackerRole;
+		const permissions = params.getAll('permission') as MyTrackerPermission[];
+		const descriptions = {
+			view: 'Специалист сможет смотреть статистику и строить отчёты по всем проектам аккаунта.',
+			manager: 'Менеджер сможет управлять проектами и кампаниями аккаунта. Изменить роль владельца он не сможет.',
+			owner: 'Владелец получит полный доступ ко всем проектам и приложениям аккаунта и сможет менять права других пользователей.',
+		};
+		document.querySelector('#role-intro')!.textContent = descriptions[role];
+		for (const name of document.querySelectorAll('[data-role-name]')) name.textContent = '«' + myTrackerRoles[role] + '»';
+		const labels = permissions.map(key => {
+			const item = myTrackerPermissions[key];
+			return '«' + ('field' in item ? item.field : item.label) + '»';
+		});
+		const instruction = role === 'owner' ? 'MyTracker сам отметит все разрешения.'
+			: labels.length ? 'В блоке «Разрешения» отметьте только ' + new Intl.ListFormat('ru').format(labels) + '.'
+			: 'Дополнительные разрешения не нужны.';
+		for (const hint of document.querySelectorAll('[data-permissions]')) hint.textContent = instruction + ' ';
 		if (account) document.querySelector('#account-name')!.textContent = 'аккаунта «' + account + '»';
 		document.querySelector('#existing-email')!.textContent = email;
 		document.querySelector('#recipient')!.replaceChildren(copyValue(email, 'почту'));
-		personalizeMyTracker(email, account);
+		personalizeMyTracker(email, account, role, permissions);
 	}
 </script>
 

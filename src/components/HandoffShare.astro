@@ -1,5 +1,6 @@
 ---
 import {metrikaRights, switches} from '../lib/metrika-handoff';
+import {myTrackerPermissions, myTrackerRoles} from '../lib/mytracker-access';
 import {webmasterRights, webmasterSections} from '../lib/webmaster-access';
 
 interface Props { service: 'metrika' | 'webmaster' | 'mytracker' }
@@ -25,7 +26,19 @@ const webmaster = service === 'webmaster';
 				<label>Название аккаунта
 					<input name="account" maxlength="80" placeholder="Необязательно" />
 				</label>
-				<p class="wide hint">Роль «Владелец» даёт полный доступ ко всем проектам аккаунта.</p>
+				<label class="wide">Роль
+					<select name="access" required>
+						<option value="">Выберите роль</option>
+						{Object.entries(myTrackerRoles).map(([key, title]) => <option value={key}>{title}</option>)}
+					</select>
+				</label>
+				<p class="wide hint" id="owner-hint" hidden>Владелец получит полный доступ ко всем проектам аккаунта.</p>
+				<fieldset class="wide" hidden disabled>
+					<legend>Дополнительные разрешения</legend>
+					{Object.entries(myTrackerPermissions).map(([key, {label}]) => (
+						<label><input name="permission" value={key} type="checkbox" />{label}</label>
+					))}
+				</fieldset>
 			</> : <>
 				<label class:list={{wide: webmaster}}>Сайт
 					<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
@@ -80,7 +93,7 @@ const webmaster = service === 'webmaster';
 
 <script>
 	import {guideParams, prepareShare} from '../lib/metrika-handoff';
-	import {parseMyTracker} from '../lib/mytracker-access';
+	import {parseMyTracker, readMyTrackerLink} from '../lib/mytracker-access';
 	import {parseWebmaster} from '../lib/webmaster-access';
 
 	const share = document.querySelector<HTMLElement>('.handoff-share')!;
@@ -92,9 +105,12 @@ const webmaster = service === 'webmaster';
 	const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name]');
 	const service = share.dataset.service;
 	const prepare = service === 'mytracker' ? parseMyTracker : service === 'webmaster' ? parseWebmaster : prepareShare;
-	const sections = form.querySelector('fieldset');
+	const options = form.querySelector('fieldset');
+	const access = form.querySelector<HTMLSelectElement>('[name=access]')!;
+	const ownerHint = form.querySelector<HTMLElement>('#owner-hint');
 	const query = new URLSearchParams(location.search);
-	const initial = service === 'metrika' ? guideParams(query) : prepare(query).params;
+	const initial = service === 'metrika' ? guideParams(query)
+		: service === 'mytracker' ? readMyTrackerLink(query).params : parseWebmaster(query).params;
 
 	for (const field of fields) {
 		if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = initial.has(field.name, field.value);
@@ -102,7 +118,11 @@ const webmaster = service === 'webmaster';
 	}
 
 	function updateLink() {
-		if (sections) sections.hidden = sections.disabled = form.querySelector<HTMLSelectElement>('[name=access]')!.value !== 'partial';
+		if (options) {
+			const show = service === 'mytracker' ? ['view', 'manager'].includes(access.value) : access.value === 'partial';
+			options.hidden = options.disabled = !show;
+		}
+		if (ownerHint) ownerHint.hidden = access.value !== 'owner';
 		const input = new URLSearchParams();
 		for (const [key, value] of new FormData(form)) input.append(key, String(value));
 		const {params, errors} = prepare(input);
@@ -124,7 +144,13 @@ const webmaster = service === 'webmaster';
 			share.scrollIntoView({block: 'start'});
 		}
 	});
-	form.addEventListener('input', updateLink);
+	form.addEventListener('input', event => {
+		if (service === 'mytracker' && event.target === access) {
+			// A new role starts without permissions selected for the previous one.
+			for (const box of form.querySelectorAll<HTMLInputElement>('[name=permission]')) box.checked = false;
+		}
+		updateLink();
+	});
 	link.addEventListener('click', () => link.select());
 	form.addEventListener('submit', async event => {
 		event.preventDefault();
