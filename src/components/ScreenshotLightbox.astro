@@ -4,8 +4,10 @@
 	import PhotoSwipeLightbox from 'photoswipe/lightbox';
 	import 'photoswipe/style.css';
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// Keep optional steps out of the sequence until the reader expands them.
+	const screenshots = 'a[data-pswp-width]:not(details:not([open]) a)';
 	const lightbox = new PhotoSwipeLightbox({
-		children: 'a[data-pswp-width]',
+		children: screenshots,
 		paddingFn: () => ({ top: 48, bottom: window.innerWidth < 600 ? 100 : 64, left: 16, right: 16 }),
 		closeTitle: 'Закрыть', zoomTitle: 'Увеличить или уменьшить',
 		arrowPrevTitle: 'Предыдущий скриншот', arrowNextTitle: 'Следующий скриншот',
@@ -24,7 +26,7 @@
 	});
 	let loading = false;
 	async function openScreenshot(event: MouseEvent) {
-		const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-pswp-width]');
+		const link = (event.target as Element).closest<HTMLAnchorElement>(screenshots);
 		if (!gallery || !link || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 		event.preventDefault();
 		if (loading) return;
@@ -33,7 +35,7 @@
 			// Resolve the core before opening so a network failure never leaves a broken viewer.
 			const { default: PhotoSwipe } = await import('photoswipe');
 			lightbox.options.pswpModule = PhotoSwipe;
-			const links = Array.from(gallery.querySelectorAll('a[data-pswp-width]'));
+			const links = Array.from(gallery.querySelectorAll(screenshots));
 			lightbox.loadAndOpen(links.indexOf(link), { gallery });
 		} catch {
 			gallery.removeEventListener('click', openScreenshot);

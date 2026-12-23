@@ -34,11 +34,11 @@ import {myTrackerKeys} from '../../lib/mytracker-access';
 			<details>
 				<summary>Специалист уже есть в списке</summary>
 				<div id="change">
-					<p>В строке <span id="existing-email">специалиста</span> нажмите <strong>«•••» → «Редактировать доступ»</strong>.</p>
+					<p>В строке <span id="existing-email" data-existing-email>специалиста</span> нажмите <strong>«•••» → «Редактировать доступ»</strong>.</p>
 					<ArticleScreenshot {...change} displayWidth={820} arrows={[[648, 471, 748, 407], [610, 189, 595, 296]]}
 						alt="В строке специалиста открыто меню «Редактировать доступ»." />
 				</div>
-				<div id="edit">
+				<div id="edit" data-edit>
 					<p>Выберите <strong data-role-name>нужную роль</strong>. <span data-permissions></span>Нажмите <strong>«Сохранить»</strong>. Повторно приглашать специалиста не нужно.</p>
 					<ArticleScreenshot {...editView} displayWidth={760} arrows={[[252, 330, 186, 267], [288, 640, 111, 670]]}
 						alt="Редактирование доступа. Выбрана роль «Только чтение», внизу кнопка «Сохранить»." />
@@ -57,8 +57,8 @@ import {myTrackerKeys} from '../../lib/mytracker-access';
 
 	<section class="role-section" id="invite" aria-labelledby="invite-title">
 		<div class="role-heading"><span aria-hidden="true">03</span><h2 id="invite-title">Отправьте приглашение</h2></div>
-		<div class="section-copy">
-			<p>Укажите <span id="recipient">почту специалиста</span> и выберите <strong data-role-name>роль</strong>. <span data-permissions>В примере выбрано «Только чтение» без дополнительных разрешений. </span>Нажмите <strong>«Отправить»</strong>.</p>
+		<div class="section-copy" data-invitation>
+			<p>Укажите <span id="recipient" data-recipient>почту специалиста</span> и выберите <strong data-role-name>роль</strong>. <span data-permissions>В примере выбрано «Только чтение» без дополнительных разрешений. </span>Нажмите <strong>«Отправить»</strong>.</p>
 			<ArticleScreenshot {...inviteView} displayWidth={760} arrows={[[547, 187, 432, 204], [50, 329, 123, 274], [288, 691, 111, 721]]}
 				alt="Новое приглашение. Выбрана роль «Только чтение», внизу кнопка «Отправить»." />
 			<template data-role="manager">
@@ -84,39 +84,68 @@ import {myTrackerKeys} from '../../lib/mytracker-access';
 
 <script>
 	import {copyValue} from '../../lib/handoff-copy';
-	import {myTrackerPermissions, myTrackerRoles, readMyTrackerLink, type MyTrackerRole, type MyTrackerPermission} from '../../lib/mytracker-access';
+	import {myTrackerPermissions, myTrackerRoles, readMyTrackerLink, type MyTrackerRecipient} from '../../lib/mytracker-access';
 	import {personalizeMyTracker} from '../../lib/mytracker-screenshots';
 
-	const {params, errors} = readMyTrackerLink(new URLSearchParams(location.search));
-	const email = params.get('email');
-	const account = params.get('account');
-	if (email && !errors.size) {
-		const role = params.get('access') as MyTrackerRole;
-		const permissions = params.getAll('permission') as MyTrackerPermission[];
+	const {params, recipients} = readMyTrackerLink(new URLSearchParams(location.search));
+	if (recipients.length) {
+		const account = params.get('account');
+		if (account) document.querySelector('#account-name')!.textContent = 'аккаунта «' + account + '»';
+		const many = recipients.length > 1;
 		const descriptions = {
 			view: 'Специалист сможет смотреть статистику и строить отчёты по всем проектам аккаунта.',
 			manager: 'Менеджер сможет управлять проектами и кампаниями аккаунта. Изменить роль владельца он не сможет.',
 			owner: 'Владелец получит полный доступ ко всем проектам и приложениям аккаунта и сможет менять права других пользователей.',
 		};
-		document.querySelector('#role-intro')!.textContent = descriptions[role];
-		for (const name of document.querySelectorAll('[data-role-name]')) name.textContent = '«' + myTrackerRoles[role] + '»';
+		const first = recipients[0];
+		document.querySelector('#role-intro')!.textContent = many
+			? 'Права действуют во всех проектах аккаунта.' + (recipients.some(person => person.role === 'owner') ? ' Роль «Владелец» даёт полный доступ.' : '')
+			: descriptions[first.role];
+
+		const invite = document.querySelector<HTMLElement>('[data-invitation]')!;
+		const existing = document.querySelector<HTMLDetailsElement>('#users details')!;
+		if (many) {
+			document.querySelector('#invite-title')!.textContent = 'Отправьте отдельное приглашение на каждый адрес';
+			document.querySelector('#result p')!.textContent = 'Когда специалисты примут приглашения, сверьте почту и роли на вкладке «Пользователи».';
+			invite.append(existing);
+		} else {
+			document.querySelector('#result [data-role-name]')!.textContent = '«' + myTrackerRoles[first.role] + '»';
+		}
+
+		// Clone the unmodified example before filling any recipient's data.
+		const examples = recipients.map((person, index) => {
+			if (!index) return {person, invite, existing};
+			const copy = invite.cloneNode(true) as HTMLElement;
+			for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+			invite.parentElement!.append(copy);
+			return {person, invite: copy, existing: copy.querySelector('details')!};
+		});
+		for (const {person, invite, existing} of examples) {
+			invite.querySelector('[data-recipient]')!.replaceChildren(copyValue(person.email, 'почту'));
+			existing.querySelector('[data-existing-email]')!.textContent = person.email;
+			const instruction = permissionText(person);
+			for (const scope of [invite, existing]) {
+				scope.querySelector('[data-role-name]')!.textContent = '«' + myTrackerRoles[person.role] + '»';
+				scope.querySelector('[data-permissions]')!.textContent = instruction + ' ';
+			}
+		}
+		personalizeMyTracker(examples, account);
+	}
+
+	function permissionText({role, permissions}: MyTrackerRecipient) {
+		if (role === 'owner') return 'MyTracker сам отметит все разрешения.';
+		if (!permissions.length) return 'Дополнительные разрешения не нужны.';
 		const labels = permissions.map(key => {
 			const item = myTrackerPermissions[key];
 			return '«' + ('field' in item ? item.field : item.label) + '»';
 		});
-		const instruction = role === 'owner' ? 'MyTracker сам отметит все разрешения.'
-			: labels.length ? 'В блоке «Разрешения» отметьте только ' + new Intl.ListFormat('ru').format(labels) + '.'
-			: 'Дополнительные разрешения не нужны.';
-		for (const hint of document.querySelectorAll('[data-permissions]')) hint.textContent = instruction + ' ';
-		if (account) document.querySelector('#account-name')!.textContent = 'аккаунта «' + account + '»';
-		document.querySelector('#existing-email')!.textContent = email;
-		document.querySelector('#recipient')!.replaceChildren(copyValue(email, 'почту'));
-		personalizeMyTracker(email, account, role, permissions);
+		return 'В блоке «Разрешения» отметьте только ' + new Intl.ListFormat('ru').format(labels) + '.';
 	}
 </script>
 
 <style>
-	#account-name, #existing-email { overflow-wrap: anywhere; }
+	#account-name, [data-existing-email] { overflow-wrap: anywhere; }
+	[data-invitation] + [data-invitation] { margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--guide-line); }
 	details { margin-top: 1rem; line-height: 1.65; font-size: 0.96rem; }
 	summary { color: var(--guide-blue); cursor: pointer; }
 	details p { margin-top: 0.9rem; }

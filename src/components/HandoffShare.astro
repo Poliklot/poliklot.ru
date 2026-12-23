@@ -20,25 +20,40 @@ const webmaster = service === 'webmaster';
 		<h2>Ссылка для клиента</h2>
 		<div class="fields">
 			{service === 'mytracker' ? <>
-				<label>Почта для приглашения
-					<input type="email" name="email" required maxlength="254" placeholder="name@example.com" autocapitalize="off" spellcheck="false" />
-				</label>
-				<label>Название аккаунта
+				<label class="wide">Название аккаунта
 					<input name="account" maxlength="80" placeholder="Необязательно" />
 				</label>
-				<label class="wide">Роль
-					<select name="access" required>
-						<option value="">Выберите роль</option>
-						{Object.entries(myTrackerRoles).map(([key, title]) => <option value={key}>{title}</option>)}
-					</select>
-				</label>
-				<p class="wide hint" id="owner-hint" hidden>Владелец получит полный доступ ко всем проектам аккаунта.</p>
-				<fieldset class="wide" hidden disabled>
-					<legend>Дополнительные разрешения</legend>
-					{Object.entries(myTrackerPermissions).map(([key, {label}]) => (
-						<label><input name="permission" value={key} type="checkbox" />{label}</label>
-					))}
-				</fieldset>
+				<div class="wide" data-specialists>
+					<div class="fields specialist" role="group" data-specialist>
+						<div class="wide specialist-head">
+							<h3>Специалист 1</h3>
+							<button type="button" class="remove" hidden>Удалить</button>
+						</div>
+						<label>Почта для приглашения
+							<input type="email" name="email" required maxlength="254" placeholder="name@example.com" autocapitalize="off" spellcheck="false" />
+							<span class="address-error" role="alert" hidden></span>
+						</label>
+						<label>Роль
+							<select name="access" required>
+								<option value="">Выберите роль</option>
+								{Object.entries(myTrackerRoles).map(([key, title]) => <option value={key}>{title}</option>)}
+							</select>
+						</label>
+						<p class="wide hint" data-owner hidden>Владелец получит полный доступ ко всем проектам аккаунта.</p>
+						<fieldset class="wide" hidden disabled>
+							<details>
+								<summary>Дополнительные разрешения<span></span></summary>
+								{Object.entries(myTrackerPermissions).map(([key, {label}]) => (
+									<label><input name="permission" value={key} type="checkbox" />{label}</label>
+								))}
+							</details>
+						</fieldset>
+					</div>
+				</div>
+				<button class="add" type="button" data-add-specialist>
+					<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
+					Добавить специалиста
+				</button>
 			</> : <>
 				<label class:list={{wide: webmaster}}>Сайт
 					<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
@@ -93,7 +108,7 @@ const webmaster = service === 'webmaster';
 
 <script>
 	import {guideParams, prepareShare} from '../lib/metrika-handoff';
-	import {parseMyTracker, readMyTrackerLink} from '../lib/mytracker-access';
+	import {setupMyTrackerShare} from '../lib/mytracker-share';
 	import {parseWebmaster} from '../lib/webmaster-access';
 
 	const share = document.querySelector<HTMLElement>('.handoff-share')!;
@@ -102,31 +117,31 @@ const webmaster = service === 'webmaster';
 	const link = form.querySelector<HTMLInputElement>('#share-url')!;
 	const preview = form.querySelector('a')!;
 	const status = form.querySelector('[role=status]')!;
-	const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name]');
 	const service = share.dataset.service;
-	const prepare = service === 'mytracker' ? parseMyTracker : service === 'webmaster' ? parseWebmaster : prepareShare;
-	const options = form.querySelector('fieldset');
-	const access = form.querySelector<HTMLSelectElement>('[name=access]')!;
-	const ownerHint = form.querySelector<HTMLElement>('#owner-hint');
 	const query = new URLSearchParams(location.search);
-	const initial = service === 'metrika' ? guideParams(query)
-		: service === 'mytracker' ? readMyTrackerLink(query).params : parseWebmaster(query).params;
+	const prepare = service === 'mytracker' ? setupMyTrackerShare(form, query, updateLink) : setupYandexShare();
 
-	for (const field of fields) {
-		if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = initial.has(field.name, field.value);
-		else field.value = initial.getAll(field.name).join('\n');
+	function setupYandexShare() {
+		const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name]');
+		const options = form.querySelector('fieldset');
+		const access = form.querySelector<HTMLSelectElement>('[name=access]')!;
+		const initial = service === 'metrika' ? guideParams(query) : parseWebmaster(query).params;
+		for (const field of fields) {
+			if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = initial.has(field.name, field.value);
+			else field.value = initial.getAll(field.name).join('\n');
+		}
+		return () => {
+			if (options) options.hidden = options.disabled = access.value !== 'partial';
+			const input = new URLSearchParams();
+			for (const [key, value] of new FormData(form)) input.append(key, String(value));
+			const result = service === 'webmaster' ? parseWebmaster(input) : prepareShare(input);
+			for (const field of fields) field.setCustomValidity(result.errors.get(field.name) ?? '');
+			return result;
+		};
 	}
 
 	function updateLink() {
-		if (options) {
-			const show = service === 'mytracker' ? ['view', 'manager'].includes(access.value) : access.value === 'partial';
-			options.hidden = options.disabled = !show;
-		}
-		if (ownerHint) ownerHint.hidden = access.value !== 'owner';
-		const input = new URLSearchParams();
-		for (const [key, value] of new FormData(form)) input.append(key, String(value));
-		const {params, errors} = prepare(input);
-		for (const field of fields) field.setCustomValidity(errors.get(field.name) ?? '');
+		const {params, errors} = prepare();
 		const url = new URL(location.pathname, location.origin);
 		url.search = params.toString();
 		link.value = errors.size ? '' : url.href;
@@ -144,13 +159,7 @@ const webmaster = service === 'webmaster';
 			share.scrollIntoView({block: 'start'});
 		}
 	});
-	form.addEventListener('input', event => {
-		if (service === 'mytracker' && event.target === access) {
-			// A new role starts without permissions selected for the previous one.
-			for (const box of form.querySelectorAll<HTMLInputElement>('[name=permission]')) box.checked = false;
-		}
-		updateLink();
-	});
+	form.addEventListener('input', updateLink);
 	link.addEventListener('click', () => link.select());
 	form.addEventListener('submit', async event => {
 		event.preventDefault();
@@ -204,6 +213,17 @@ const webmaster = service === 'webmaster';
 	input::placeholder, textarea::placeholder { color: var(--guide-muted); opacity: 1; }
 	textarea { resize: vertical; min-width: 100%; max-width: 100%; }
 	.hint { margin-top: -0.6rem; }
+	.specialist { margin: 0; gap: 0.85rem; padding: 1.1rem; background: white; border-radius: 0.8rem; scroll-margin-top: 6rem; }
+	.specialist + .specialist { margin-top: 1rem; }
+	.specialist-head { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; }
+	.specialist-head h3 { font-size: 1rem; font-weight: 610; }
+	.specialist summary { color: var(--guide-blue); font-size: 0.92rem; font-weight: 540; cursor: pointer; padding: 0.3rem 0; }
+	.specialist fieldset label { gap: 0.45rem; }
+	.address-error { font-size: 0.82rem; font-weight: 450; color: #a42520; }
+	.remove { width: auto; min-height: 2rem; font-size: 0.85rem; font-weight: 500; padding: 0 0.4rem; background: transparent; color: #a42520; }
+	.remove:hover { background: #fff1ef; }
+	.add { grid-column: 1 / -1; justify-self: start; color: var(--guide-blue); background: white; box-shadow: inset 0 0 0 1px #b8d5f3; }
+	.add:hover { background: #edf5ff; }
 	.link-field { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--guide-line); }
 	.actions { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 	.actions a { color: var(--guide-blue); font-size: 0.9rem; }
