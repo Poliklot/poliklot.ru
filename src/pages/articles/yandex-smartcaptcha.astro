@@ -1,0 +1,91 @@
+---
+import HandoffLayout from '../../layouts/HandoffLayout.astro';
+import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
+import start from '../../assets/smartcaptcha/start.png';
+import form from '../../assets/smartcaptcha/form.png';
+import save from '../../assets/smartcaptcha/save.png';
+import list from '../../assets/smartcaptcha/list.png';
+import keys from '../../assets/smartcaptcha/keys.png';
+import {captchaKeys, defaultCaptcha} from '../../lib/smartcaptcha';
+---
+
+<HandoffLayout service="smartcaptcha" slug="yandex-smartcaptcha" heading="Как подключить Yandex SmartCaptcha к сайту" handoffKeys={captchaKeys}>
+	<Fragment slot="lead">Капча защитит формы от спама. Создайте её в своём аккаунте, а мы подключим к сайту.</Fragment>
+
+	<p id="bad-link" role="alert" hidden>В ссылке ошибка. Попросите разработчика прислать новую.</p>
+	<div id="instructions">
+		<section class="role-section" id="start" aria-labelledby="start-title">
+			<div class="role-heading"><span aria-hidden="true">01</span><h2 id="start-title">Откройте <a href="https://console.yandex.cloud/link/smartcaptcha" target="_blank" rel="noopener noreferrer">SmartCaptcha</a></h2></div>
+			<div class="section-copy">
+				<p>Войдите под своим Яндекс ID. Выберите каталог проекта и нажмите <strong>«Создать капчу»</strong>.</p>
+				<ArticleScreenshot {...start} displayWidth={860} arrows={[[581, 342, 427, 327]]}
+					alt="Yandex SmartCaptcha. Кнопка «Создать капчу» под ссылками на документацию." />
+				<p>Если Яндекс попросит подключить платёжный аккаунт, следуйте <a href="https://yandex.cloud/ru/docs/smartcaptcha/quickstart#before-begin" target="_blank" rel="noopener noreferrer">инструкции Yandex Cloud</a>.</p>
+			</div>
+		</section>
+		<section class="role-section" id="settings" aria-labelledby="settings-title">
+			<div class="role-heading"><span aria-hidden="true">02</span><h2 id="settings-title">Укажите имя и сайт</h2></div>
+			<div class="section-copy">
+				<p>Имя — <span id="captcha-name"><code>{defaultCaptcha}</code></span>.</p>
+				<p>Список хостов — <span id="captcha-host">ваш домен без https:// и пути</span>.</p>
+				<p id="idn" hidden>Это тот же домен <strong></strong>.</p>
+				<p>Оставьте поле <strong>«Отключить проверку домена»</strong> без галочки.</p>
+				<ArticleScreenshot {...form} displayWidth={860} arrows={[[550, 108, 420, 173], [573, 220, 441, 261]]}
+					alt="Настройки капчи. Сверху поле «Имя», ниже «Список хостов». Проверка домена включена." />
+			</div>
+		</section>
+		<section class="role-section" id="save" aria-labelledby="save-title">
+			<div class="role-heading"><span aria-hidden="true">03</span><h2 id="save-title">Нажмите «Создать капчу» внизу формы</h2></div>
+			<div class="section-copy">
+				<ArticleScreenshot {...save} displayWidth={860} arrows={[[376, 418, 195, 443]]}
+					alt="Конец формы. Синяя кнопка создания слева от «Отменить»." />
+			</div>
+		</section>
+		<section class="role-section" id="overview" aria-labelledby="overview-title">
+			<div class="role-heading"><span aria-hidden="true">04</span><h2 id="overview-title">Откройте капчу «<span id="created-name">{defaultCaptcha}</span>»</h2></div>
+			<div class="section-copy">
+				<ArticleScreenshot {...list} displayWidth={860} arrows={[[241, 322, 118, 264]]}
+					alt="Список капч. Имя созданной капчи в первой колонке." />
+				<p>На вкладке <strong>«Обзор»</strong> скопируйте <strong>ключ клиента</strong> и <strong>ключ сервера</strong>.</p>
+				<ArticleScreenshot {...keys} displayWidth={960} arrows={[[883, 267, 774, 312], [725, 385, 623, 350]]}
+					alt="Обзор капчи. Под списком хостов две строки с ключами клиента и сервера." />
+				<p>Передайте оба ключа разработчику по одноразовой ссылке из менеджера паролей. Серверный ключ в чат не вставляйте.</p>
+			</div>
+		</section>
+	</div>
+	<footer class="guide-end" data-search-ignore>
+		<p>Экраны консоли воспроизведены по <a href="https://yandex.cloud/ru/docs/smartcaptcha/quickstart" target="_blank" rel="noopener noreferrer">справке Яндекса</a> и <a href="https://aspro.ru/docs/course/course46/lesson4750/" target="_blank" rel="noopener noreferrer">инструкции Аспро</a>.</p>
+	</footer>
+</HandoffLayout>
+
+<script>
+	import {copyValue} from '../../lib/handoff-copy';
+	import {parseCaptcha} from '../../lib/smartcaptcha';
+	import {personalizeCaptcha} from '../../lib/smartcaptcha-screenshots';
+
+	const {params, errors, captcha, host} = parseCaptcha(new URLSearchParams(location.search));
+	if (errors.size) {
+		document.querySelector<HTMLElement>('#instructions')!.hidden = true;
+		document.querySelector<HTMLElement>('#bad-link')!.hidden = false;
+	} else {
+		document.querySelector('#captcha-name')!.replaceChildren(copyValue(captcha, 'имя капчи'));
+		document.querySelector('#created-name')!.textContent = captcha;
+		const domain = params.get('domain');
+		if (domain) {
+			document.querySelector('[data-domain]')!.textContent = ' ' + domain;
+			document.querySelector('#captcha-host')!.replaceChildren(copyValue(host, 'адрес сайта'));
+			if (domain !== host) {
+				document.querySelector<HTMLElement>('#idn')!.hidden = false;
+				document.querySelector('#idn strong')!.textContent = domain;
+			}
+		}
+		void personalizeCaptcha(captcha, host);
+	}
+</script>
+
+<style>
+	#created-name, #idn strong { overflow-wrap: anywhere; }
+	#bad-link { color: #a42520; }
+	.guide-end p { color: var(--guide-muted); }
+	.guide-end a { color: var(--guide-blue); }
+</style>

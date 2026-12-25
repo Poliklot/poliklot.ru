@@ -1,6 +1,7 @@
 import type {Invitation} from './handoff-invitations';
 import {guideParams, prepareShare} from './metrika-handoff';
 import {prepareMyTracker, readMyTrackerLink} from './mytracker-access';
+import {parseCaptcha} from './smartcaptcha';
 import {hasScope, parseTimeweb, type Section, type TimewebUser} from './timeweb-access';
 import {parseWebmaster} from './webmaster-access';
 import {yandexRecipients} from './yandex-accounts';
@@ -63,6 +64,18 @@ function setupRows<T>(form: HTMLFormElement, service: string, recipients: T[], u
 }
 
 export function setupShare(form: HTMLFormElement, service: string, query: URLSearchParams, updateLink: () => void) {
+	if (service === 'smartcaptcha') {
+		const {params} = parseCaptcha(query);
+		const fields = form.querySelectorAll<HTMLInputElement>('input[name]');
+		for (const field of fields) field.value = params.get(field.name) ?? '';
+		return () => {
+			const source = new URLSearchParams();
+			for (const field of fields) source.set(field.name, field.value);
+			const result = parseCaptcha(source);
+			for (const field of fields) field.setCustomValidity(result.errors.get(field.name) ?? '');
+			return result;
+		};
+	}
 	if (service === 'timeweb') return setupTimewebShare(form, query, updateLink);
 	const {params, recipients} = readLink(service, query);
 	const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(':scope > .fields > label [name]');

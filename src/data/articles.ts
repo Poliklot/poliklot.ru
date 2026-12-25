@@ -11,6 +11,15 @@ export interface ArticleSummary {
 
 const articles: readonly ArticleSummary[] = [
 	{
+		slug: 'yandex-smartcaptcha',
+		accessService: 'Yandex SmartCaptcha',
+		shareImage: {src: '/share/yandex-smartcaptcha-2026-12-v1.jpg', alt: 'Yandex SmartCaptcha. Защита форм сайта от спама.'},
+		publishedAt: '2026-12-25',
+		publishedLabel: '25 декабря 2026',
+		title: 'Как подключить Yandex SmartCaptcha к сайту',
+		description: 'Как создать капчу в Yandex Cloud для своего домена, найти ключи клиента и сервера и безопасно передать их разработчику.',
+	},
+	{
 		slug: 'timeweb-hosting-access',
 		accessService: 'Timeweb Хостинг',
 		shareImage: {src: '/share/timeweb-hosting-access-2026-12-v2.jpg', alt: 'Timeweb. Доступ к хостингу для нескольких специалистов.'},

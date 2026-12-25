@@ -4,11 +4,12 @@ import {myTrackerPermissions, myTrackerRoles} from '../lib/mytracker-access';
 import {hasScope, options, plans, scopes, sectionKeys, sections, suboptions} from '../lib/timeweb-access';
 import {webmasterRights, webmasterSections} from '../lib/webmaster-access';
 
-interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' }
+interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' | 'smartcaptcha' }
 const {service} = Astro.props;
 const webmaster = service === 'webmaster';
 const metrika = service === 'metrika';
-const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
+const captcha = service === 'smartcaptcha';
+const roles = service === 'timeweb' || captcha ? {} : {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
 ---
 
 <div class="handoff-share" data-service={service} data-search-ignore hidden>
@@ -22,7 +23,14 @@ const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: w
 	<form id="share-form" autocomplete="off" hidden>
 		<h2>Ссылка для клиента</h2>
 		<div class="fields">
-			{service === 'timeweb' ? <>
+			{captcha ? <>
+				<label>Сайт
+					<input name="domain" required inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
+				</label>
+				<label>Имя капчи
+					<input name="captcha" required maxlength="63" autocapitalize="off" spellcheck="false" />
+				</label>
+			</> : service === 'timeweb' ? <>
 				<label>Сайт в заголовке
 					<input name="domain" inputmode="url" placeholder="Необязательно" autocapitalize="off" spellcheck="false" />
 				</label>
@@ -62,7 +70,7 @@ const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: w
 					))}
 				</>}
 			</>}
-			<div class="wide" data-specialists>
+			{!captcha && <div class="wide" data-specialists>
 				<div class="fields specialist" role="group" data-specialist>
 					<div class="wide specialist-head">
 						<h3>Специалист 1</h3>
@@ -127,11 +135,11 @@ const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: w
 						</>}
 					</>}
 				</div>
-			</div>
-			<button class="add" type="button" data-add-specialist>
+			</div>}
+			{!captcha && <button class="add" type="button" data-add-specialist>
 				<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
 				Добавить специалиста
-			</button>
+			</button>}
 		</div>
 		{service === 'timeweb' && <p class="address-error" role="alert" data-link-error hidden></p>}
 		<label class="link-field">Ссылка на инструкцию

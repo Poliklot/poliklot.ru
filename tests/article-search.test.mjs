@@ -50,7 +50,7 @@ test('the practical CI sequel is discoverable without replacing the first part',
 });
 
 test('the reading list and the service directory cover every publication once', () => {
-	for (const slug of ['mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access']) {
+	for (const slug of ['mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access', 'yandex-smartcaptcha']) {
 		assert.ok(accessGuides.some(guide => guide.slug === slug), slug);
 	}
 	for (const slug of ['ephemeral-github-actions-part-2', 'ephemeral-github-actions', 'mobile-app-testing']) {
