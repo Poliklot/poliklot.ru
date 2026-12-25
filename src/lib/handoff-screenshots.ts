@@ -50,7 +50,7 @@ async function loadBackground(src: string) {
 	});
 }
 
-export function show(figure: HTMLElement, values: Value[], custom: {png: string; overlay: string; alt: string; extraHeight?: number}) {
+export function show(figure: HTMLElement, values: Value[], custom: {png?: string; overlay: string; alt: string; extraHeight?: number}) {
 	const link = figure.querySelector('a')!;
 	const image = link.querySelector('img')!;
 	const viewBox = figure.querySelector<SVGSVGElement>('[data-shot-fields] > svg')!.viewBox.baseVal;
@@ -67,7 +67,7 @@ export function show(figure: HTMLElement, values: Value[], custom: {png: string;
 	}
 	copyAreas(figure, values, width, height);
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${link.dataset.pswpWidth}" height="${link.dataset.pswpHeight}" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif">
-		<image id="screen" href="${png}" width="${width}" height="${originalHeight}"/>${overlay}</svg>`;
+		${png ? `<image id="screen" href="${png}" width="${width}" height="${originalHeight}"/>` : ''}${overlay}</svg>`;
 
 	// CSP allows data: images. A blob URL also works for opening a new tab.
 	image.src = link.dataset.pswpSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);

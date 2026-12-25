@@ -12,12 +12,12 @@ export interface ArticleSummary {
 const articles: readonly ArticleSummary[] = [
 	{
 		slug: 'timeweb-hosting-access',
-		accessService: 'Timeweb Хостинг · 1Сайт',
-		shareImage: {src: '/share/timeweb-hosting-access-2026-12-v1.jpg', alt: 'Timeweb. Доступ разработчику к хостингу на тарифе «1Сайт».'},
+		accessService: 'Timeweb Хостинг',
+		shareImage: {src: '/share/timeweb-hosting-access-2026-12-v2.jpg', alt: 'Timeweb. Доступ к хостингу для нескольких специалистов.'},
 		publishedAt: '2026-12-25',
 		publishedLabel: '25 декабря 2026',
-		title: 'Как выдать разработчику доступ к хостингу Timeweb на тарифе «1Сайт»',
-		description: 'Как подключить тариф «1Сайт» на timeweb.ru, создать отдельного пользователя ПУ/FTP и открыть доступ к файлам, сайту, базе данных, логам, Crontab и поддержке.',
+		title: 'Как выдать доступ к хостингу Timeweb',
+		description: 'Как выбрать тариф на timeweb.ru, добавить пользователей ПУ/FTP и настроить права для каждого. Тарифы «1Сайт», Optimo, Century, Millennium, Eterno и Premium.',
 	},
 	{
 		slug: 'mytracker-access',

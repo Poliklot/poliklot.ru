@@ -2,6 +2,13 @@
 import HandoffLayout from '../../layouts/HandoffLayout.astro';
 import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
 import plan from '../../assets/timeweb-hosting/plan.png';
+import tariffs0 from '../../assets/timeweb-hosting/tariffs0.webp';
+import tariffs1 from '../../assets/timeweb-hosting/tariffs1.webp';
+import optimo from '../../assets/timeweb-hosting/optimo.webp';
+import century from '../../assets/timeweb-hosting/century.webp';
+import millennium from '../../assets/timeweb-hosting/millennium.webp';
+import eterno from '../../assets/timeweb-hosting/eterno.webp';
+import premium from '../../assets/timeweb-hosting/premium.webp';
 import register from '../../assets/timeweb-hosting/register.png';
 import login from '../../assets/timeweb-hosting/login.png';
 import users from '../../assets/timeweb-hosting/users.png';
@@ -11,94 +18,98 @@ import logs from '../../assets/timeweb-hosting/logs.png';
 import support from '../../assets/timeweb-hosting/support.png';
 import create from '../../assets/timeweb-hosting/create.png';
 import result from '../../assets/timeweb-hosting/result.png';
-import {timewebKeys, timewebPermissions, timewebDefaults} from '../../lib/timeweb-access';
+import {timewebKeys, sections, sectionKeys, timewebDefaults} from '../../lib/timeweb-access';
 
+const cards = {optimo, century, millennium, one: plan, eterno, premium};
 const managers = 'https://hosting.timeweb.ru/managers';
 ---
 
-<HandoffLayout service="timeweb" slug="timeweb-hosting-access" heading="Как выдать доступ к хостингу Timeweb на тарифе «1Сайт»" handoffKeys={timewebKeys}>
-	<Fragment slot="lead">Создайте для разработчика отдельного пользователя. Пароль владельца и коды входа оставьте у себя.</Fragment>
+<HandoffLayout service="timeweb" slug="timeweb-hosting-access" heading="Как выдать доступ к хостингу Timeweb" handoffKeys={timewebKeys}>
+	<Fragment slot="lead">Создайте отдельного пользователя для каждого специалиста. Пароль владельца и коды входа оставьте у себя.</Fragment>
 
-	<details id="plan">
-		<summary>Как подключить «1Сайт», если хостинга ещё нет</summary>
-		<div class="signup">
-			<div>
-				<p>В <a href="https://timeweb.com/ru/services/hosting/?type=premium&scrollToTariffs=true" target="_blank" rel="noopener noreferrer">тарифах хостинга Timeweb</a> найдите <strong>«1Сайт»</strong> и нажмите <strong>«Начать бесплатно»</strong>.</p>
-				<ArticleScreenshot {...plan} displayWidth={440} arrows={[[196, 39, 101, 39], [351, 222, 302, 268]]}
-					alt="Карточка тарифа «1Сайт». Белая кнопка «Начать бесплатно» под описанием." />
-			</div>
-			<div>
-				<p>Введите <strong>свою почту</strong>, нажмите стрелку и завершите регистрацию. Подписка на рассылку необязательна.</p>
-				<ArticleScreenshot {...register} displayWidth={432} arrows={[[252, 76, 182, 123], [347, 65, 373, 119]]}
-					alt="Окно регистрации. Поле Email и кнопка со стрелкой справа от него." />
-			</div>
-		</div>
-	</details>
+	<p id="bad-link" role="alert" hidden>В ссылке ошибка. Попросите прислать новую ссылку, прежде чем выдавать доступ.</p>
+	<noscript>Включите JavaScript, чтобы увидеть выбранный тариф и права специалистов.</noscript>
+	<div id="instructions" hidden>
+		<details id="plan" data-cards={JSON.stringify(Object.fromEntries(Object.entries(cards).map(([k, v]) => [k, v.src])))}
+			data-groups={JSON.stringify([tariffs0.src, tariffs1.src])}>
+			<summary>Как подключить тариф «<span data-plan>1Сайт</span>»</summary>
+			<p>В <a id="tariffs" href="https://timeweb.com/ru/services/hosting/?type=premium&scrollToTariffs=true" target="_blank" rel="noopener noreferrer">тарифах хостинга Timeweb</a> выберите <strong>«<span data-plan>1Сайт</span>»</strong> и нажмите <strong>«Начать бесплатно»</strong>.</p>
+			<ArticleScreenshot {...tariffs1} mobile={plan} displayWidth={1384} arrows={[[226, 97, 119, 97], [419, 231, 394, 329]]}
+				alt="Тарифы хостинга. Карточка «1Сайт» и кнопка «Начать бесплатно»." />
+			<p>Введите свою почту, нажмите стрелку и завершите регистрацию.</p>
+			<ArticleScreenshot {...register} displayWidth={432} arrows={[[252, 76, 182, 123], [347, 65, 373, 119]]}
+				alt="Регистрация. Поле Email и кнопка справа от него." />
+		</details>
 
-	<section class="role-section" id="panel" aria-labelledby="panel-title">
-		<div class="role-heading"><span aria-hidden="true">01</span><h2 id="panel-title">Войдите в <a href="https://hosting.timeweb.ru/" target="_blank" rel="noopener noreferrer">панель хостинга</a></h2></div>
-		<div class="section-copy">
-			<p>Используйте логин и пароль владельца, которые получили при регистрации.</p>
-			<ArticleScreenshot {...login} displayWidth={400} arrows={[[332, 39, 167, 84], [310, 245, 271, 285]]}
-				alt="Вход в аккаунт. Выбрана вкладка «Панель управления». Под полями логина и пароля синяя кнопка входа." />
-		</div>
-	</section>
-	<section class="role-section" id="users" aria-labelledby="users-title">
-		<div class="role-heading"><span aria-hidden="true">02</span><h2 id="users-title">Откройте <a href={managers} target="_blank" rel="noopener noreferrer">«Пользователи ПУ/FTP»</a></h2></div>
-		<div class="section-copy">
-			<p>В разделе «Безопасность» нажмите <strong>«Добавить нового пользователя»</strong>.</p>
-			<ArticleScreenshot {...users} displayWidth={760} arrows={[[491, 49, 370, 87], [471, 219, 347, 243]]}
-				alt="Безопасность. На вкладке «Пользователи ПУ/FTP» видна ссылка «Добавить нового пользователя»." />
-		</div>
-	</section>
-
-	<p id="bad-link" role="alert" hidden>В ссылке ошибка. Попросите разработчика прислать новую ссылку, прежде чем выдавать доступ.</p>
-	<div id="instructions">
-		<section class="role-section" id="credentials" aria-labelledby="credentials-title">
-			<div class="role-heading"><span aria-hidden="true">03</span><h2 id="credentials-title">Задайте логин и пароль разработчика</h2></div>
+		<section class="role-section" id="panel" aria-labelledby="panel-title">
+			<div class="role-heading"><span aria-hidden="true">01</span><h2 id="panel-title">Войдите в <a href="https://hosting.timeweb.ru/" target="_blank" rel="noopener noreferrer">панель хостинга</a></h2></div>
 			<div class="section-copy">
-				<p>Оставьте начало логина, которое подставил Timeweb (в примере — <strong>site123_</strong>). Допишите <span id="suffix"><code>dev</code></span>. Вместе должно получиться не больше 16 символов.</p>
-				<p>Нажмите <strong>«Сгенерировать пароль»</strong>. Сразу сохраните полный логин и новый пароль в менеджере паролей.</p>
-				<ArticleScreenshot {...credentials} displayWidth={716} arrows={[[342, 39, 244, 72], [623, 103, 540, 147]]}
-					alt="Новый пользователь. Пример логина site123_dev. Справа от поля пароля ссылка «Сгенерировать пароль»." />
+				<p>Используйте логин и пароль владельца, которые получили при регистрации.</p>
+				<ArticleScreenshot {...login} displayWidth={400} arrows={[[332, 39, 167, 84], [310, 245, 271, 285]]}
+					alt="Вход в аккаунт. Выбрана вкладка «Панель управления». Под полями логина и пароля синяя кнопка входа." />
 			</div>
 		</section>
-		<section class="role-section" id="rights" aria-labelledby="rights-title">
-			<div class="role-heading"><span aria-hidden="true">04</span><h2 id="rights-title">Включите доступ к разделам</h2></div>
+		<div id="people" role="group" aria-label="Специалисты" hidden></div>
+		<section class="role-section" id="users" aria-labelledby="users-title">
+			<div class="role-heading"><span aria-hidden="true">02</span><h2 id="users-title">Откройте <a href={managers} target="_blank" rel="noopener noreferrer">«Пользователи ПУ/FTP»</a></h2></div>
 			<div class="section-copy">
-				<ol>
-					{timewebDefaults.filter(key => key !== 'logs').map(key => (
-						<li data-permission={key}>{timewebPermissions[key]}</li>
-					))}
-				</ol>
-				<ArticleScreenshot {...rights} displayWidth={716}
-					arrows={[[21, 152, 55, 134], [344, 154, 391, 131], [21, 211, 55, 193], [344, 211, 391, 191], [340, 281, 391, 302]]}
-					alt="Настройки прав. Голубые переключатели включены, серые выключены." />
-				<p>Остальные разделы оставьте выключенными.</p>
-				<div id="logs" data-permission="logs">
-					<p>На вкладке <strong>«Работа с сайтами»</strong> включите <strong>«Доступ к управлению логами»</strong>.</p>
-					<ArticleScreenshot {...logs} displayWidth={716} arrows={[[450, 29, 247, 61], [156, 151, 110, 181]]}
-						alt="Вкладка со значком окна и шестерёнки. Включён только доступ к управлению логами." />
+				<p>Нажмите <strong>«Добавить нового пользователя»</strong>.</p>
+				<ArticleScreenshot {...users} displayWidth={1040} arrows={[[358, 561, 239, 626], [763, 271, 619, 312]]}
+					alt="«Пользователи ПУ/FTP» под пунктом «Логи» слева. В центре — «Добавить нового пользователя»." />
+			</div>
+		</section>
+
+		<div id="steps">
+			<section class="role-section" id="credentials" aria-labelledby="credentials-title">
+				<div class="role-heading"><span aria-hidden="true">03</span><h2 id="credentials-title">Задайте логин и пароль</h2></div>
+				<div class="section-copy">
+					<p>Оставьте начало логина, которое подставил Timeweb <span id="prefix">(в примере — <strong>site123_</strong>)</span>. Допишите <span id="suffix"><code>dev</code></span>. Весь логин — до 16 символов.</p>
+					<p>Нажмите <strong>«Сгенерировать пароль»</strong>. Сохраните полный логин и новый пароль.</p>
+					<p id="comment" hidden>В поле «Комментарий» впишите <span></span>.</p>
+					<ArticleScreenshot {...credentials} displayWidth={716} arrows={[[342, 39, 244, 72], [623, 103, 540, 147]]}
+						alt="Новый пользователь. Пример логина site123_dev. Справа от поля пароля ссылка «Сгенерировать пароль»." />
 				</div>
-				<div id="support" data-permission="support">
-					<p>На вкладке <strong>«Обратная связь»</strong> включите <strong>«Доступ только к собственным обращениям»</strong>. Так разработчик сможет писать в поддержку и не увидит вашу переписку.</p>
-					<ArticleScreenshot {...support} displayWidth={716} arrows={[[390, 29, 184, 63], [166, 157, 110, 134]]}
-						alt="Вкладка с карандашом. Включено ограничение «Доступ только к собственным обращениям»." />
+			</section>
+			<section class="role-section" id="rights" aria-labelledby="rights-title">
+				<div class="role-heading"><span aria-hidden="true">04</span><h2 id="rights-title">Включите доступ к разделам</h2></div>
+				<div class="section-copy">
+					<ol>
+						{sectionKeys.filter(key => timewebDefaults.includes(key)).map(key => (
+							<li data-permission={key}>{sections[key]}</li>
+						))}
+					</ol>
+					<ArticleScreenshot {...rights} displayWidth={716}
+						arrows={[[21, 152, 55, 134], [344, 154, 391, 131], [21, 211, 55, 193], [344, 211, 391, 191], [340, 281, 391, 302]]}
+						alt="Настройки прав. Голубые переключатели включены, серые выключены." />
+					<p id="remaining">Остальные разделы оставьте выключенными.</p>
+					<div id="details">
+						<div id="logs">
+							<p>На вкладке <strong>«Работа с сайтами»</strong> включите <strong>«Доступ к управлению логами»</strong>.</p>
+							<ArticleScreenshot {...logs} displayWidth={716} arrows={[[450, 29, 247, 61], [156, 151, 110, 181]]}
+								alt="Вкладка со значком окна и шестерёнки. Включён только доступ к управлению логами." />
+						</div>
+						<div id="support">
+							<p>На вкладке <strong>«Обратная связь»</strong> включите <strong>«Доступ только к собственным обращениям»</strong>.</p>
+							<ArticleScreenshot {...support} displayWidth={716} arrows={[[390, 29, 184, 63], [166, 157, 110, 134]]}
+								alt="Вкладка с карандашом. Включено ограничение «Доступ только к собственным обращениям»." />
+						</div>
+					</div>
 				</div>
-			</div>
-		</section>
-		<section class="role-section" id="create" aria-labelledby="create-title">
-			<div class="role-heading"><span aria-hidden="true">05</span><h2 id="create-title">Нажмите «Создать пользователя»</h2></div>
-			<div class="section-copy">
-				<p>Вернитесь на первую вкладку и сверьте логин и права.</p>
-				<ArticleScreenshot {...create} displayWidth={716} arrows={[[22, 389, 39, 355], [300, 641, 184, 662]]}
-					alt="Вся форма нового пользователя site123_dev. Первая вкладка и кнопка «Создать пользователя» внизу слева." />
-			</div>
-		</section>
+			</section>
+			<section class="role-section" id="create" aria-labelledby="create-title">
+				<div class="role-heading"><span aria-hidden="true">05</span><h2 id="create-title">Нажмите «Создать пользователя»</h2></div>
+				<div class="section-copy">
+					<p><span id="return-tab">Вернитесь на первую вкладку. </span>Сверьте логин и права.</p>
+					<ArticleScreenshot {...create} displayWidth={716} arrows={[[22, 389, 39, 355], [300, 641, 184, 662]]}
+						alt="Вся форма нового пользователя site123_dev. Первая вкладка и кнопка «Создать пользователя» внизу слева." />
+				</div>
+			</section>
+			<button type="button" id="next-person" hidden></button>
+		</div>
 		<section class="role-section" id="send" aria-labelledby="send-title">
-			<div class="role-heading"><span aria-hidden="true">06</span><h2 id="send-title">Передайте доступ разработчику</h2></div>
+			<div class="role-heading"><span aria-hidden="true">06</span><h2 id="send-title">Передайте доступ</h2></div>
 			<div class="section-copy">
-				<p>Отправьте <strong>полный логин нового пользователя</strong>. Новый пароль передайте по одноразовой ссылке из менеджера паролей или продиктуйте по телефону.</p>
+				<p>Каждому специалисту отправьте только его <strong>полный логин</strong>. Пароль передайте по одноразовой ссылке из менеджера паролей или продиктуйте по телефону.</p>
 				<details id="result">
 					<summary>Как изменить права, сменить пароль или закрыть доступ</summary>
 					<p>В <a href={managers} target="_blank" rel="noopener noreferrer">списке пользователей</a> найдите созданный логин. Замок меняет пароль, шестерёнка открывает настройки прав. Чтобы отозвать доступ, удалите этого пользователя красным крестиком.</p>
@@ -114,40 +125,39 @@ const managers = 'https://hosting.timeweb.ru/managers';
 </HandoffLayout>
 
 <script>
-	import {copyValue} from '../../lib/handoff-copy';
-	import {parseTimeweb, type TimewebPermission} from '../../lib/timeweb-access';
-	import {personalizeTimeweb} from '../../lib/timeweb-screenshots';
+	import {parseTimeweb} from '../../lib/timeweb-access';
+	import {renderGuide} from '../../lib/timeweb-guide';
 
-	const {params, errors, permissions} = parseTimeweb(new URLSearchParams(location.search));
-	if (location.hash === '#plan') document.querySelector<HTMLDetailsElement>('#plan')!.open = true;
-	if (errors.size) {
-		document.querySelector<HTMLElement>('#instructions')!.hidden = true;
+	const link = parseTimeweb(new URLSearchParams(location.search));
+	if (link.errors.size) {
 		document.querySelector<HTMLElement>('#bad-link')!.hidden = false;
 	} else {
-		const domain = params.get('domain');
-		if (domain) document.querySelector('[data-domain]')!.textContent = ' ' + domain;
-		const suffix = params.get('suffix')!;
-		document.querySelector('#suffix')!.replaceChildren(copyValue(suffix, 'окончание логина'));
-		for (const item of document.querySelectorAll<HTMLElement>('[data-permission]')) {
-			if (!permissions.includes(item.dataset.permission as TimewebPermission)) item.remove();
-		}
-		personalizeTimeweb(suffix, permissions);
+		renderGuide(link);
+		document.querySelector<HTMLElement>('#instructions')!.hidden = false;
 	}
 </script>
 
 <style>
 	#plan { margin-bottom: 2rem; }
-	#plan, #result, #logs, #support, #rights ol { font-size: .98rem; line-height: 1.65; }
-	#instructions, #bad-link { margin-top: var(--guide-section-gap); }
+	#plan, #result, #details, #rights ol { font-size: .98rem; line-height: 1.65; }
+	#steps, #people, #users, #send { margin-top: var(--guide-section-gap); }
 	#bad-link { color: #a42520; }
-	.signup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-	.signup > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 0; align-items: start; }
-	.signup p, #logs p, #support p, details p { margin-top: 1.25rem; line-height: 1.65; }
+	#details :global(p), details p { margin-top: 1.25rem; overflow-wrap: anywhere; }
 	#result { margin-top: 1.25rem; }
 	summary { color: var(--guide-blue); font-weight: 550; cursor: pointer; }
 	#plan a, .guide-end a { color: var(--guide-blue); }
 	#rights ol { padding-left: 1.4rem; line-height: 1.8; }
-	#rights li::marker { font-weight: 600; }
+	#rights :global(li)::marker { font-weight: 600; }
+	#people:not([hidden]) { display: flex; flex-wrap: wrap; gap: .55rem; scroll-margin-top: 6rem; }
+	#people:not([hidden]) + #users { margin-top: 1rem; }
+	#people :global(button), #next-person {
+		font: inherit; font-size: 1rem; font-weight: 550; text-align: left; min-height: 44px;
+		padding: .6rem 1rem; border: 0; border-radius: .65rem; cursor: pointer; overflow-wrap: anywhere;
+		color: var(--guide-blue); background: #edf5ff; transition: background-color .1s, color .1s;
+	}
+	#people :global(button:hover) { background: #dcecff; }
+	#people :global(button[aria-pressed=true]), #next-person { color: white; background: var(--guide-blue); }
+	#next-person:hover { background: #004e9d; }
+	#people :global(button:focus-visible), #next-person:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 	.guide-end p { color: var(--guide-muted); font-size: .85rem; }
-	@media (max-width: 680px) { .signup { display: block; } .signup > div { display: block; } }
 </style>

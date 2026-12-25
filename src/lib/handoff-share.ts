@@ -1,7 +1,7 @@
 import type {Invitation} from './handoff-invitations';
 import {guideParams, prepareShare} from './metrika-handoff';
 import {prepareMyTracker, readMyTrackerLink} from './mytracker-access';
-import {parseTimeweb} from './timeweb-access';
+import {hasScope, parseTimeweb, type Section, type TimewebUser} from './timeweb-access';
 import {parseWebmaster} from './webmaster-access';
 import {yandexRecipients} from './yandex-accounts';
 
@@ -11,11 +11,8 @@ function readLink(service: string, query: URLSearchParams) {
 	return {params, recipients: yandexRecipients(params)};
 }
 
-export function setupShare(form: HTMLFormElement, service: string, query: URLSearchParams, updateLink: () => void) {
-	if (service === 'timeweb') return setupTimewebShare(form, query);
-	const {params, recipients} = readLink(service, query);
-	const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(':scope > .fields > label [name]');
-	for (const field of fields) field.value = params.get(field.name) ?? '';
+function setupRows<T>(form: HTMLFormElement, service: string, recipients: T[], updateLink: () => void,
+	init: (row: HTMLElement, person?: T) => void) {
 	const list = form.querySelector<HTMLElement>('[data-specialists]')!;
 	const template = list.querySelector<HTMLElement>('[data-specialist]')!;
 	template.remove();
@@ -38,8 +35,39 @@ export function setupShare(form: HTMLFormElement, service: string, query: URLSea
 		});
 	}
 
-	function add(person?: Invitation) {
+	function add(person?: T) {
 		const row = template.cloneNode(true) as HTMLElement;
+		init(row, person);
+		row.querySelector('button')!.addEventListener('click', () => {
+			const next = row.nextElementSibling ?? row.previousElementSibling;
+			row.remove();
+			numberRows();
+			updateLink();
+			next?.querySelector('input')?.focus();
+		});
+		list.append(row);
+		return row.querySelector('input')!;
+	}
+
+	if (recipients.length) recipients.forEach(add);
+	else add();
+	numberRows();
+	addButton.addEventListener('click', () => {
+		const first = add();
+		numberRows();
+		updateLink();
+		first.focus();
+	});
+
+	return rows;
+}
+
+export function setupShare(form: HTMLFormElement, service: string, query: URLSearchParams, updateLink: () => void) {
+	if (service === 'timeweb') return setupTimewebShare(form, query, updateLink);
+	const {params, recipients} = readLink(service, query);
+	const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(':scope > .fields > label [name]');
+	for (const field of fields) field.value = params.get(field.name) ?? '';
+	const rows = setupRows<Invitation>(form, service, recipients, updateLink, (row, person) => {
 		const email = row.querySelector('input')!;
 		const role = row.querySelector('select')!;
 		if (person) {
@@ -51,7 +79,7 @@ export function setupShare(form: HTMLFormElement, service: string, query: URLSea
 			const boxes = options.querySelectorAll('input');
 			if (person) for (const box of boxes) box.checked = person.permissions.includes(box.value);
 			const details = options.querySelector('details');
-			if (details) details.open = recipients.length <= 1 && !list.childElementCount;
+			if (details) details.open = recipients.length <= 1 && !form.querySelector('[data-specialist]');
 			const sync = () => {
 				if (service === 'webmaster') {
 					options.hidden = options.disabled = role.value !== 'partial';
@@ -68,25 +96,6 @@ export function setupShare(form: HTMLFormElement, service: string, query: URLSea
 				sync();
 			});
 		}
-		row.querySelector('button')!.addEventListener('click', () => {
-			const next = row.nextElementSibling ?? row.previousElementSibling;
-			row.remove();
-			numberRows();
-			updateLink();
-			next?.querySelector('input')?.focus();
-		});
-		list.append(row);
-		return email;
-	}
-
-	if (recipients.length) recipients.forEach(add);
-	else add();
-	numberRows();
-	addButton.addEventListener('click', () => {
-		const email = add();
-		numberRows();
-		updateLink();
-		email.focus();
 	});
 
 	return () => {
@@ -116,26 +125,63 @@ export function setupShare(form: HTMLFormElement, service: string, query: URLSea
 	};
 }
 
-function setupTimewebShare(form: HTMLFormElement, query: URLSearchParams) {
-	const {params} = parseTimeweb(query);
-	const fields = form.querySelectorAll<HTMLInputElement>('input[name]');
-	const sites = form.querySelector<HTMLInputElement>('[value=sites]')!;
-	const logs = form.querySelector<HTMLInputElement>('[value=logs]')!;
-	for (const field of fields) {
-		if (field.type === 'checkbox') field.checked = params.has(field.name, field.value);
-		else field.value = params.get(field.name) ?? '';
-	}
-	return () => {
-		logs.disabled = !sites.checked;
-		if (logs.disabled) logs.checked = false;
-		const source = new URLSearchParams();
-		for (const field of fields) {
-			if (field.type !== 'checkbox' || field.checked) source.append(field.name, field.value);
+function setupTimewebShare(form: HTMLFormElement, query: URLSearchParams, updateLink: () => void) {
+	const {params, plan, users, errors} = parseTimeweb(query);
+	const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(':scope > .fields > label [name]');
+	for (const field of fields) field.value = field.name === 'plan' ? plan : params.get(field.name) ?? '';
+	const rows = setupRows<TimewebUser>(form, 'timeweb', errors.size ? [] : users, updateLink, (row, person) => {
+		row.querySelector<HTMLInputElement>('[name=suffix]')!.value = person?.suffix ?? '';
+		row.querySelector<HTMLInputElement>('[name=comment]')!.value = person?.comment ?? '';
+		for (const box of row.querySelectorAll<HTMLInputElement>('[name=permission]')) {
+			box.checked = person?.permissions.includes(box.value) ?? false;
 		}
-		// An empty selection in the form must not fall back to the public guide's defaults.
-		if (!source.has('permission')) source.set('permission', '');
-		const result = parseTimeweb(source);
+		for (const group of row.querySelectorAll<HTMLElement>('[data-grant]')) {
+			const key = group.dataset.grant as Section;
+			const enabled = group.querySelector('input')!;
+			const options = group.querySelector('fieldset');
+			if (!options) continue;
+			const limit = options.querySelector<HTMLInputElement>('[data-limit]');
+			const input = options.querySelector<HTMLInputElement>('.resource input');
+			if (limit && input && person && hasScope(key)) {
+				limit.checked = !!person.limits[key];
+				input.value = person.limits[key]?.join(', ') ?? '';
+			}
+			const sync = () => {
+				options.disabled = options.hidden = !enabled.checked;
+				if (limit && input) input.disabled = input.parentElement!.hidden = !limit.checked;
+			};
+			group.addEventListener('input', sync);
+			sync();
+		}
+	});
+
+	return () => {
+		const entries = rows();
+		const source = new URLSearchParams();
+		for (const field of fields) source.set(field.name, field.value);
+		const result = parseTimeweb(source, entries.map(row => {
+			const value = (name: string) => row.querySelector<HTMLInputElement>('[name=' + name + ']')!.value;
+			const limits: TimewebUser['limits'] = {};
+			for (const input of row.querySelectorAll<HTMLInputElement>('.resource input:enabled')) {
+				limits[input.name as keyof typeof limits] = input.value.split(',');
+			}
+			const checked = row.querySelectorAll<HTMLInputElement>('[name=permission]:enabled:checked');
+			return {suffix: value('suffix'), comment: value('comment'), permissions: Array.from(checked, box => box.value), limits};
+		}));
+		const message = form.querySelector<HTMLElement>('[data-link-error]')!;
+		message.textContent = result.errors.get('link') ?? '';
+		message.hidden = !message.textContent;
 		for (const field of fields) field.setCustomValidity(result.errors.get(field.name) ?? '');
+		entries.forEach((row, i) => {
+			const notice = row.querySelector<HTMLElement>('[data-user-error]')!;
+			notice.textContent = '';
+			for (const field of row.querySelectorAll<HTMLInputElement>('[name]')) {
+				const error = result.errors.get(i + '.' + field.name) ?? '';
+				field.setCustomValidity(error);
+				if (!notice.textContent && error && (field.value || field.type === 'checkbox')) notice.textContent = error;
+			}
+			notice.hidden = !notice.textContent;
+		});
 		return result;
 	};
 }

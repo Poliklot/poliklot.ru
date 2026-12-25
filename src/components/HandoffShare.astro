@@ -1,7 +1,7 @@
 ---
 import {metrikaRights, switches} from '../lib/metrika-handoff';
 import {myTrackerPermissions, myTrackerRoles} from '../lib/mytracker-access';
-import {timewebPermissions} from '../lib/timeweb-access';
+import {hasScope, options, plans, scopes, sectionKeys, sections, suboptions} from '../lib/timeweb-access';
 import {webmasterRights, webmasterSections} from '../lib/webmaster-access';
 
 interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' }
@@ -23,53 +23,79 @@ const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: w
 		<h2>Ссылка для клиента</h2>
 		<div class="fields">
 			{service === 'timeweb' ? <>
-				<label>Сайт
+				<label>Сайт в заголовке
 					<input name="domain" inputmode="url" placeholder="Необязательно" autocapitalize="off" spellcheck="false" />
 				</label>
-				<label>Окончание логина
-					<input name="suffix" required maxlength="8" autocapitalize="off" spellcheck="false" />
+				<label>Тариф
+					<select name="plan">
+						{Object.entries(plans).map(([key, title]) => <option value={key}>{title}</option>)}
+					</select>
 				</label>
-				<label class="wide plan-option"><input id="include-plan" type="checkbox" />Сразу показать выбор тарифа и регистрацию</label>
-				<fieldset class="wide">
-					<legend>Права разработчика</legend>
-					{Object.entries(timewebPermissions).map(([key, title]) => (
-						<label><input name="permission" value={key} type="checkbox" />{title}</label>
-					))}
-				</fieldset>
+				<label>Логин владельца
+					<input name="owner" maxlength="14" placeholder="Необязательно" autocapitalize="off" spellcheck="false" />
+				</label>
+				<label class="plan-option"><input id="include-plan" type="checkbox" />Сразу показать выбор тарифа и регистрацию</label>
+			</> : service === 'mytracker' ? <>
+				<label class="wide">Название аккаунта
+					<input name="account" maxlength="80" placeholder="Необязательно" />
+				</label>
 			</> : <>
-				{service === 'mytracker' ? <>
-					<label class="wide">Название аккаунта
-						<input name="account" maxlength="80" placeholder="Необязательно" />
+				<label class:list={{wide: webmaster}}>Сайт
+					<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
+				</label>
+				{metrika && <>
+					<label>Имя счётчика
+						<input name="name" maxlength="80" placeholder="По умолчанию — домен" />
 					</label>
-				</> : <>
-					<label class:list={{wide: webmaster}}>Сайт
-						<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
+					<label>Часовой пояс
+						<input name="timezone" required maxlength="80" />
 					</label>
-					{metrika && <>
-						<label>Имя счётчика
-							<input name="name" maxlength="80" placeholder="По умолчанию — домен" />
+					<label>Валюта
+						<input name="currency" required maxlength="3" autocapitalize="characters" spellcheck="false" />
+					</label>
+					{[['subdomains', 'Учёт поддоменов'], ['webvisor', 'Вебвизор']].map(([name, text]) => (
+						<label>{text}
+							<select name={name} required>
+								{Object.entries(switches).map(([key, label]) => <option value={key}>{label}</option>)}
+							</select>
 						</label>
-						<label>Часовой пояс
-							<input name="timezone" required maxlength="80" />
-						</label>
-						<label>Валюта
-							<input name="currency" required maxlength="3" autocapitalize="characters" spellcheck="false" />
-						</label>
-						{[['subdomains', 'Учёт поддоменов'], ['webvisor', 'Вебвизор']].map(([name, text]) => (
-							<label>{text}
-								<select name={name} required>
-									{Object.entries(switches).map(([key, label]) => <option value={key}>{label}</option>)}
-								</select>
-							</label>
-						))}
-					</>}
+					))}
 				</>}
-				<div class="wide" data-specialists>
-					<div class="fields specialist" role="group" data-specialist>
-						<div class="wide specialist-head">
-							<h3>Специалист 1</h3>
-							<button type="button" class="remove" hidden>Удалить</button>
+			</>}
+			<div class="wide" data-specialists>
+				<div class="fields specialist" role="group" data-specialist>
+					<div class="wide specialist-head">
+						<h3>Специалист 1</h3>
+						<button type="button" class="remove" hidden>Удалить</button>
+					</div>
+					{service === 'timeweb' ? <>
+						<label>Окончание логина
+							<input name="suffix" required maxlength="14" placeholder="dev" autocapitalize="off" spellcheck="false" />
+						</label>
+						<label>Комментарий в Timeweb
+							<input name="comment" maxlength="60" placeholder="Имя или роль" />
+						</label>
+						<div class="wide tw-rights">
+							{sectionKeys.map(key => <div data-grant={key}>
+								<label><input name="permission" value={key} type="checkbox" />{sections[key]}</label>
+								{key !== 'cron' && <fieldset hidden disabled>
+									<legend class="tw-legend">{sections[key]}</legend>
+									{key === 'domains' && <p>Можно переносить и удалять домены. Для SSL также нужны оплата и дополнительные услуги.</p>}
+									{key === 'finance' && <p>Доступ к балансу</p>}
+									{suboptions(key).map(option => (
+										<label><input name="permission" value={option} type="checkbox" />{options[option][1]}</label>
+									))}
+									{hasScope(key) && <>
+										<label><input data-limit type="checkbox" />{scopes[key][0]}</label>
+										<label class="resource" hidden>{scopes[key][1]}
+											<input name={key} required disabled placeholder={scopes[key][2]} spellcheck="false" autocapitalize="off" />
+										</label>
+									</>}
+								</fieldset>}
+							</div>)}
 						</div>
+						<span class="wide address-error" data-user-error role="alert" hidden></span>
+					</> : <>
 						<label>{metrika ? 'Логин или почта Яндекса' : webmaster ? 'Почта Яндекса' : 'Почта для приглашения'}
 							<input type={service === 'mytracker' ? 'email' : 'text'} name="email" required={!metrika} maxlength="254"
 								placeholder={metrika ? 'Необязательно' : webmaster ? 'name@yandex.ru' : 'name@example.com'}
@@ -99,14 +125,15 @@ const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: w
 								</details>
 							</fieldset>
 						</>}
-					</div>
+					</>}
 				</div>
-				<button class="add" type="button" data-add-specialist>
-					<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
-					Добавить специалиста
-				</button>
-			</>}
+			</div>
+			<button class="add" type="button" data-add-specialist>
+				<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
+				Добавить специалиста
+			</button>
 		</div>
+		{service === 'timeweb' && <p class="address-error" role="alert" data-link-error hidden></p>}
 		<label class="link-field">Ссылка на инструкцию
 			<input id="share-url" type="url" readonly placeholder="Заполните поля выше" spellcheck="false" />
 		</label>
@@ -196,7 +223,7 @@ const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: w
 	label { display: grid; gap: 0.4rem; min-width: 0; font-size: 0.9rem; font-weight: 560; }
 	fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
 	legend { margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 560; }
-	fieldset label, .plan-option { display: flex; align-items: center; padding: 0.45rem 0; font-weight: 400; cursor: pointer; }
+	.tw-rights label, fieldset label, .plan-option { display: flex; align-items: center; padding: 0.45rem 0; font-weight: 400; cursor: pointer; }
 	input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--guide-blue); }
 	input:not([type=checkbox]), select {
 		width: 100%; min-width: 0; padding: 0.65rem 0.8rem; min-height: 46px;
@@ -205,6 +232,14 @@ const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: w
 	}
 	input:not([type=checkbox]):focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 	input::placeholder { color: var(--guide-muted); opacity: 1; }
+	.plan-option { align-self: end; min-height: 46px; }
+	.tw-rights > div + div { border-top: 1px solid var(--guide-line); }
+	.tw-rights > div > label { min-height: 44px; }
+	.tw-rights fieldset { margin: 0 0 .65rem .5rem; border-left: 2px solid #c5dbf5; padding-left: 1rem; }
+	.tw-rights fieldset p { margin: 0; padding: .2rem 0; }
+	.tw-rights .resource { display: grid; font-weight: 530; }
+	.tw-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.tw-rights [hidden] { display: none; }
 	.hint { margin-top: -0.6rem; }
 	.specialist { margin: 0; gap: 0.85rem; padding: 1.1rem; background: white; border-radius: 0.8rem; scroll-margin-top: 6rem; }
 	.specialist + .specialist { margin-top: 1rem; }
