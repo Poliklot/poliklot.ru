@@ -1,13 +1,14 @@
 ---
 import {metrikaRights, switches} from '../lib/metrika-handoff';
 import {myTrackerPermissions, myTrackerRoles} from '../lib/mytracker-access';
+import {timewebPermissions} from '../lib/timeweb-access';
 import {webmasterRights, webmasterSections} from '../lib/webmaster-access';
 
-interface Props { service: 'metrika' | 'webmaster' | 'mytracker' }
+interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' }
 const {service} = Astro.props;
 const webmaster = service === 'webmaster';
 const metrika = service === 'metrika';
-const roles = {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
+const roles = service === 'timeweb' ? {} : {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
 ---
 
 <div class="handoff-share" data-service={service} data-search-ignore hidden>
@@ -21,74 +22,90 @@ const roles = {metrika: metrikaRights, webmaster: webmasterRights, mytracker: my
 	<form id="share-form" autocomplete="off" hidden>
 		<h2>Ссылка для клиента</h2>
 		<div class="fields">
-			{service === 'mytracker' ? <>
-				<label class="wide">Название аккаунта
-					<input name="account" maxlength="80" placeholder="Необязательно" />
+			{service === 'timeweb' ? <>
+				<label>Сайт
+					<input name="domain" inputmode="url" placeholder="Необязательно" autocapitalize="off" spellcheck="false" />
 				</label>
+				<label>Окончание логина
+					<input name="suffix" required maxlength="8" autocapitalize="off" spellcheck="false" />
+				</label>
+				<label class="wide plan-option"><input id="include-plan" type="checkbox" />Сразу показать выбор тарифа и регистрацию</label>
+				<fieldset class="wide">
+					<legend>Права разработчика</legend>
+					{Object.entries(timewebPermissions).map(([key, title]) => (
+						<label><input name="permission" value={key} type="checkbox" />{title}</label>
+					))}
+				</fieldset>
 			</> : <>
-				<label class:list={{wide: webmaster}}>Сайт
-					<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
-				</label>
-				{metrika && <>
-					<label>Имя счётчика
-						<input name="name" maxlength="80" placeholder="По умолчанию — домен" />
+				{service === 'mytracker' ? <>
+					<label class="wide">Название аккаунта
+						<input name="account" maxlength="80" placeholder="Необязательно" />
 					</label>
-					<label>Часовой пояс
-						<input name="timezone" required maxlength="80" />
+				</> : <>
+					<label class:list={{wide: webmaster}}>Сайт
+						<input name="domain" required inputmode="url" placeholder={webmaster ? "https://example.ru" : "example.ru"} autocapitalize="off" spellcheck="false" />
 					</label>
-					<label>Валюта
-						<input name="currency" required maxlength="3" autocapitalize="characters" spellcheck="false" />
-					</label>
-					{[['subdomains', 'Учёт поддоменов'], ['webvisor', 'Вебвизор']].map(([name, text]) => (
-						<label>{text}
-							<select name={name} required>
-								{Object.entries(switches).map(([key, label]) => <option value={key}>{label}</option>)}
+					{metrika && <>
+						<label>Имя счётчика
+							<input name="name" maxlength="80" placeholder="По умолчанию — домен" />
+						</label>
+						<label>Часовой пояс
+							<input name="timezone" required maxlength="80" />
+						</label>
+						<label>Валюта
+							<input name="currency" required maxlength="3" autocapitalize="characters" spellcheck="false" />
+						</label>
+						{[['subdomains', 'Учёт поддоменов'], ['webvisor', 'Вебвизор']].map(([name, text]) => (
+							<label>{text}
+								<select name={name} required>
+									{Object.entries(switches).map(([key, label]) => <option value={key}>{label}</option>)}
+								</select>
+							</label>
+						))}
+					</>}
+				</>}
+				<div class="wide" data-specialists>
+					<div class="fields specialist" role="group" data-specialist>
+						<div class="wide specialist-head">
+							<h3>Специалист 1</h3>
+							<button type="button" class="remove" hidden>Удалить</button>
+						</div>
+						<label>{metrika ? 'Логин или почта Яндекса' : webmaster ? 'Почта Яндекса' : 'Почта для приглашения'}
+							<input type={service === 'mytracker' ? 'email' : 'text'} name="email" required={!metrika} maxlength="254"
+								placeholder={metrika ? 'Необязательно' : webmaster ? 'name@yandex.ru' : 'name@example.com'}
+								inputmode={metrika ? 'text' : 'email'} autocapitalize="off" spellcheck="false" />
+							<span class="address-error" role="alert" hidden></span>
+						</label>
+						<label>{metrika ? 'Права' : 'Роль'}
+							<select name="access" required={!metrika}>
+								<option value="">{metrika ? 'Выберите права' : 'Выберите роль'}</option>
+								{Object.entries(roles).map(([key, title]) => <option value={key}>{title}</option>)}
 							</select>
 						</label>
-					))}
-				</>}
-			</>}
-			<div class="wide" data-specialists>
-				<div class="fields specialist" role="group" data-specialist>
-					<div class="wide specialist-head">
-						<h3>Специалист 1</h3>
-						<button type="button" class="remove" hidden>Удалить</button>
+						{webmaster && <fieldset class="wide" hidden disabled>
+							<legend>Разделы для частичного доступа</legend>
+							{Object.entries(webmasterSections).map(([key, title]) => (
+								<label><input name="section" value={key} type="checkbox" />{title}</label>
+							))}
+						</fieldset>}
+						{service === 'mytracker' && <>
+							<p class="wide hint" data-owner hidden>Владелец получит полный доступ ко всем проектам аккаунта.</p>
+							<fieldset class="wide" hidden disabled>
+								<details>
+									<summary>Дополнительные разрешения<span></span></summary>
+									{Object.entries(myTrackerPermissions).map(([key, {label}]) => (
+										<label><input name="permission" value={key} type="checkbox" />{label}</label>
+									))}
+								</details>
+							</fieldset>
+						</>}
 					</div>
-					<label>{metrika ? 'Логин или почта Яндекса' : webmaster ? 'Почта Яндекса' : 'Почта для приглашения'}
-						<input type={service === 'mytracker' ? 'email' : 'text'} name="email" required={!metrika} maxlength="254"
-							placeholder={metrika ? 'Необязательно' : webmaster ? 'name@yandex.ru' : 'name@example.com'}
-							inputmode={metrika ? 'text' : 'email'} autocapitalize="off" spellcheck="false" />
-						<span class="address-error" role="alert" hidden></span>
-					</label>
-					<label>{metrika ? 'Права' : 'Роль'}
-						<select name="access" required={!metrika}>
-							<option value="">{metrika ? 'Выберите права' : 'Выберите роль'}</option>
-							{Object.entries(roles).map(([key, title]) => <option value={key}>{title}</option>)}
-						</select>
-					</label>
-					{webmaster && <fieldset class="wide" hidden disabled>
-						<legend>Разделы для частичного доступа</legend>
-						{Object.entries(webmasterSections).map(([key, title]) => (
-							<label><input name="section" value={key} type="checkbox" />{title}</label>
-						))}
-					</fieldset>}
-					{service === 'mytracker' && <>
-						<p class="wide hint" data-owner hidden>Владелец получит полный доступ ко всем проектам аккаунта.</p>
-						<fieldset class="wide" hidden disabled>
-							<details>
-								<summary>Дополнительные разрешения<span></span></summary>
-								{Object.entries(myTrackerPermissions).map(([key, {label}]) => (
-									<label><input name="permission" value={key} type="checkbox" />{label}</label>
-								))}
-							</details>
-						</fieldset>
-					</>}
 				</div>
-			</div>
-			<button class="add" type="button" data-add-specialist>
-				<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
-				Добавить специалиста
-			</button>
+				<button class="add" type="button" data-add-specialist>
+					<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
+					Добавить специалиста
+				</button>
+			</>}
 		</div>
 		<label class="link-field">Ссылка на инструкцию
 			<input id="share-url" type="url" readonly placeholder="Заполните поля выше" spellcheck="false" />
@@ -110,6 +127,8 @@ const roles = {metrika: metrikaRights, webmaster: webmasterRights, mytracker: my
 	const form = share.querySelector('form')!;
 	const link = form.querySelector<HTMLInputElement>('#share-url')!;
 	const preview = form.querySelector('a')!;
+	const includePlan = form.querySelector<HTMLInputElement>('#include-plan');
+	if (includePlan) includePlan.checked = location.hash === '#plan';
 	const status = form.querySelector('[role=status]')!;
 	const prepare = setupShare(form, share.dataset.service!, new URLSearchParams(location.search), updateLink);
 
@@ -117,6 +136,7 @@ const roles = {metrika: metrikaRights, webmaster: webmasterRights, mytracker: my
 		const {params, errors} = prepare();
 		const url = new URL(location.pathname, location.origin);
 		url.search = params.toString();
+		if (includePlan?.checked) url.hash = 'plan';
 		link.value = errors.size ? '' : url.href;
 		preview.hidden = !link.value;
 		if (preview.hidden) preview.removeAttribute('href');
@@ -176,7 +196,7 @@ const roles = {metrika: metrikaRights, webmaster: webmasterRights, mytracker: my
 	label { display: grid; gap: 0.4rem; min-width: 0; font-size: 0.9rem; font-weight: 560; }
 	fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
 	legend { margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 560; }
-	fieldset label { display: flex; align-items: center; padding: 0.45rem 0; font-weight: 400; cursor: pointer; }
+	fieldset label, .plan-option { display: flex; align-items: center; padding: 0.45rem 0; font-weight: 400; cursor: pointer; }
 	input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--guide-blue); }
 	input:not([type=checkbox]), select {
 		width: 100%; min-width: 0; padding: 0.65rem 0.8rem; min-height: 46px;

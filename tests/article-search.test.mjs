@@ -32,10 +32,13 @@ test('Tailscale Mac guide is discoverable by product and task', () => {
 	}
 });
 
-test('Timeweb guide is discoverable by product and finance restriction', () => {
-	for (const query of ['timeweb доступ', 'разработчику финансы']) {
-		assert.deepEqual(searchArticles(articles, query), ['/articles/timeweb-developer-access/'], query);
-	}
+test('Timeweb search distinguishes the hosting plan from Cloud access', () => {
+	const hosting = '/articles/timeweb-hosting-access/';
+	const cloud = '/articles/timeweb-developer-access/';
+	assert.deepEqual(searchArticles(articles, 'timeweb доступ').sort(), [cloud, hosting]);
+	assert.deepEqual(searchArticles(articles, 'разработчику финансы'), [cloud]);
+	assert.deepEqual(searchArticles(articles, 'timeweb хостинг'), [hosting]);
+	assert.equal(searchArticles(articles, '1Сайт')[0], hosting);
 });
 
 test('the practical CI sequel is discoverable without replacing the first part', () => {
@@ -47,7 +50,7 @@ test('the practical CI sequel is discoverable without replacing the first part',
 });
 
 test('the reading list and the service directory cover every publication once', () => {
-	for (const slug of ['mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'yandex-metrika-handoff', 'yandex-webmaster-access']) {
+	for (const slug of ['mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access']) {
 		assert.ok(accessGuides.some(guide => guide.slug === slug), slug);
 	}
 	for (const slug of ['ephemeral-github-actions-part-2', 'ephemeral-github-actions', 'mobile-app-testing']) {

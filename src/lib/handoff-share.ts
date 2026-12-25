@@ -1,6 +1,7 @@
 import type {Invitation} from './handoff-invitations';
 import {guideParams, prepareShare} from './metrika-handoff';
 import {prepareMyTracker, readMyTrackerLink} from './mytracker-access';
+import {parseTimeweb} from './timeweb-access';
 import {parseWebmaster} from './webmaster-access';
 import {yandexRecipients} from './yandex-accounts';
 
@@ -11,6 +12,7 @@ function readLink(service: string, query: URLSearchParams) {
 }
 
 export function setupShare(form: HTMLFormElement, service: string, query: URLSearchParams, updateLink: () => void) {
+	if (service === 'timeweb') return setupTimewebShare(form, query);
 	const {params, recipients} = readLink(service, query);
 	const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(':scope > .fields > label [name]');
 	for (const field of fields) field.value = params.get(field.name) ?? '';
@@ -110,6 +112,30 @@ export function setupShare(form: HTMLFormElement, service: string, query: URLSea
 			message.hidden = !error || !email.value || email.validity.typeMismatch;
 			message.textContent = message.hidden ? '' : error;
 		});
+		return result;
+	};
+}
+
+function setupTimewebShare(form: HTMLFormElement, query: URLSearchParams) {
+	const {params} = parseTimeweb(query);
+	const fields = form.querySelectorAll<HTMLInputElement>('input[name]');
+	const sites = form.querySelector<HTMLInputElement>('[value=sites]')!;
+	const logs = form.querySelector<HTMLInputElement>('[value=logs]')!;
+	for (const field of fields) {
+		if (field.type === 'checkbox') field.checked = params.has(field.name, field.value);
+		else field.value = params.get(field.name) ?? '';
+	}
+	return () => {
+		logs.disabled = !sites.checked;
+		if (logs.disabled) logs.checked = false;
+		const source = new URLSearchParams();
+		for (const field of fields) {
+			if (field.type !== 'checkbox' || field.checked) source.append(field.name, field.value);
+		}
+		// An empty selection in the form must not fall back to the public guide's defaults.
+		if (!source.has('permission')) source.set('permission', '');
+		const result = parseTimeweb(source);
+		for (const field of fields) field.setCustomValidity(result.errors.get(field.name) ?? '');
 		return result;
 	};
 }
