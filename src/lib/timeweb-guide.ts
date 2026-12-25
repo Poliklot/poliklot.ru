@@ -1,39 +1,29 @@
 import {copyValue} from './handoff-copy';
-import {plans, options, scopes, suboptions, hasScope, sections, sectionKeys, type parseTimeweb, type Plan, type TimewebUser} from './timeweb-access';
-import {arrows, accountScreen, formScreens, settingsScreen, tabOrder, userTable, type Setting} from './timeweb-screenshots';
+import {options, scopes, suboptions, hasScope, sections, sectionKeys, type parseTimeweb, type Plan, type TimewebUser} from './timeweb-access';
+import {arrows, tariffArrows, accountScreen, formScreens, settingsScreen, tabOrder, userTable, type Setting} from './timeweb-screenshots';
 
-function setPlan(plan: Plan) {
-	const panel = document.querySelector<HTMLDetailsElement>('#plan')!;
+function setPlan(plan: Plan | null) {
+	const panel = document.querySelector<HTMLElement>('#plan')!;
+	if (!plan) {
+		panel.remove();
+		return;
+	}
+	document.querySelector('#intro')!.textContent = 'Зарегистрируйте хостинг на свою почту и создайте отдельный доступ для каждого специалиста.';
+	const template = panel.querySelector<HTMLTemplateElement>(`[data-plan="${plan}"]`)!;
+	panel.querySelector('.section-copy')!.prepend(template.content);
 	const figure = panel.querySelector('figure')!;
-	const link = figure.querySelector('a')!;
-	const image = figure.querySelector('img')!;
 	const source = figure.querySelector('source')!;
-	const position = Object.keys(plans).indexOf(plan);
-	const business = position >= 3;
-	const height = business ? 560 : 556;
-	const title = plans[plan];
-	for (const label of panel.querySelectorAll('[data-plan]')) label.textContent = title;
-	document.querySelector('#tariffs')!.setAttribute('href',
-		'https://timeweb.com/ru/services/hosting/?type=' + (business ? 'premium' : 'classic') + '&scrollToTariffs=true');
-	image.alt = 'Тариф «' + title + '» и кнопка «Начать бесплатно».';
-	link.setAttribute('aria-label', 'Увеличить скриншот. ' + image.alt);
-	source.srcset = JSON.parse(panel.dataset.cards!)[plan];
-	link.href = image.src = JSON.parse(panel.dataset.groups!)[Number(business)];
-	image.height = height * 3;
-	link.dataset.pswpHeight = String(image.height);
+	const image = figure.querySelector('img')!;
 	const mobile = matchMedia(source.media);
 	const pointToPlan = () => {
-		const x = mobile.matches ? 0 : 12 + position % 3 * 460;
-		const y = mobile.matches ? 0 : business ? 58 : 54;
-		figure.querySelector('svg')!.setAttribute('viewBox', mobile.matches ? '0 0 440 490' : '0 0 1384 ' + height);
-		arrows(figure, [
-			[x + 218, y + 39, x + (plan === 'millennium' ? 152 : plan === 'premium' ? 130 : 114), y + 39],
-			[x + 407, y + 169, x + 387, y + 272],
-		]);
+		const screen = mobile.matches ? source : image;
+		const width = Number(screen.getAttribute('width')) / 3;
+		const height = Number(screen.getAttribute('height')) / 3;
+		figure.querySelector('svg')!.setAttribute('viewBox', `0 0 ${width} ${height}`);
+		arrows(figure, tariffArrows(plan, mobile.matches));
 	};
 	pointToPlan();
 	mobile.addEventListener('change', pointToPlan);
-	if (location.hash === '#plan') panel.open = true;
 }
 
 function renderSettings(container: HTMLElement, user: TimewebUser) {
@@ -83,7 +73,11 @@ function renderSettings(container: HTMLElement, user: TimewebUser) {
 }
 
 function fillSteps(root: HTMLElement, user: TimewebUser, owner: string) {
-	if (owner) root.querySelector('#prefix')!.textContent = '(' + owner + '_)';
+	if (owner) {
+		const prefix = document.createElement('code');
+		prefix.textContent = owner + '_';
+		root.querySelector('#prefix')!.replaceChildren(prefix);
+	}
 	root.querySelector('#suffix')!.replaceChildren(copyValue(user.suffix, 'окончание логина'));
 	if (user.comment) {
 		const comment = root.querySelector<HTMLElement>('#comment')!;
@@ -104,18 +98,21 @@ function fillSteps(root: HTMLElement, user: TimewebUser, owner: string) {
 	renderSettings(details, user);
 	const hasSettings = details.childElementCount > 0;
 	root.querySelector<HTMLElement>('#return-tab')!.hidden = !hasSettings;
-	void formScreens(root, user, (owner || 'site123') + '_' + user.suffix, hasSettings);
+	void formScreens(root, user, owner, hasSettings);
 }
 
 export function renderGuide({params, plan, users, owner}: ReturnType<typeof parseTimeweb>) {
 	const domain = params.get('domain');
 	if (domain) document.querySelector('[data-domain]')!.textContent = ' ' + domain;
 	setPlan(plan);
+	document.querySelectorAll('#instructions .role-heading > span').forEach((number, i) => {
+		number.textContent = String(i + 1).padStart(2, '0');
+	});
 	if (owner) {
 		document.querySelector('#panel p')!.replaceChildren('Введите логин ', copyValue(owner, 'логин владельца'), ' и свой пароль.');
-		void accountScreen(owner);
 	}
-	void userTable(users, owner || 'site123');
+	void accountScreen(owner);
+	void userTable(users, owner);
 
 	const people = document.querySelector<HTMLElement>('#people')!;
 	const template = document.querySelector<HTMLElement>('#steps')!;

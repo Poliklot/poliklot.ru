@@ -139,9 +139,9 @@ export function setupShare(form: HTMLFormElement, service: string, query: URLSea
 }
 
 function setupTimewebShare(form: HTMLFormElement, query: URLSearchParams, updateLink: () => void) {
-	const {params, plan, users, errors} = parseTimeweb(query);
+	const {params, users, errors} = parseTimeweb(query);
 	const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(':scope > .fields > label [name]');
-	for (const field of fields) field.value = field.name === 'plan' ? plan : params.get(field.name) ?? '';
+	for (const field of fields) field.value = params.get(field.name) ?? '';
 	const rows = setupRows<TimewebUser>(form, 'timeweb', errors.size ? [] : users, updateLink, (row, person) => {
 		row.querySelector<HTMLInputElement>('[name=suffix]')!.value = person?.suffix ?? '';
 		row.querySelector<HTMLInputElement>('[name=comment]')!.value = person?.comment ?? '';
@@ -171,7 +171,7 @@ function setupTimewebShare(form: HTMLFormElement, query: URLSearchParams, update
 	return () => {
 		const entries = rows();
 		const source = new URLSearchParams();
-		for (const field of fields) source.set(field.name, field.value);
+		for (const field of fields) if (field.value) source.set(field.name, field.value);
 		const result = parseTimeweb(source, entries.map(row => {
 			const value = (name: string) => row.querySelector<HTMLInputElement>('[name=' + name + ']')!.value;
 			const limits: TimewebUser['limits'] = {};

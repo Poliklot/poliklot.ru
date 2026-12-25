@@ -1,6 +1,29 @@
 import {background, show, tableRow, text, type Value} from './handoff-screenshots';
 import {arrowShape, type Arrow} from './screenshot-arrow';
-import {sections, sectionKeys, type TimewebUser} from './timeweb-access';
+import {plans, sections, sectionKeys, type Plan, type TimewebUser} from './timeweb-access';
+
+const maskedOwner = '•••••';
+const displayLogin = (owner: string, user: TimewebUser) => (owner || maskedOwner) + '_' + user.suffix;
+
+export function tariffArrows(plan: Plan, mobile: boolean): Arrow[] {
+	const {group, column} = plans[plan];
+	if (group === 'bitrix') {
+		const x = mobile ? 0 : column * 313;
+		const button = mobile ? 460 : plan === 'premium' ? 560 : 536;
+		const right = x + (mobile ? 318 : 256);
+		const label = plan === 'premium' ? 128 : 103;
+		return [
+			[x + (plan === 'eterno' ? 160 : 188), 48, x + label, 48],
+			[right + 20, button - 67, right - 16, button + 10],
+		];
+	}
+	const x = mobile ? 0 : 12 + column * 460;
+	const y = mobile ? 0 : 54;
+	return [
+		[x + 218, y + 39, x + (plan === 'millennium' ? 152 : 114), y + 39],
+		[x + 407, y + 169, x + 387, y + 272],
+	];
+}
 
 const icons = {
 	mail: '<path d="M1 4h18v13H1Z"/><path d="m2 5 8 6 8-6" fill="none" stroke="#fff" stroke-width="1.5"/>',
@@ -78,17 +101,21 @@ async function useCapture(figure: HTMLElement, overlay: string, alt: string, val
 }
 
 export function accountScreen(owner: string) {
+	const panel = document.querySelector<HTMLElement>('#users figure')!;
+	const name = owner || maskedOwner;
+	const overlay = rect(812, 21, 149, 28, '#17476b') + text(name, 956 - name.length * 9, 41, 138, 15, 'white');
+	const header = useCapture(panel, overlay, panel.querySelector('img')!.alt);
+	if (!owner) return header;
 	const signIn = document.querySelector<HTMLElement>('#panel figure')!;
 	const login = rect(31, 143, 310, 29, 'white') + text(owner, 36, 163, 300, 14, '#19354b');
-	const panel = document.querySelector<HTMLElement>('#users figure')!;
-	const overlay = rect(812, 21, 149, 28, '#17476b') + text(owner, 956 - owner.length * 9, 41, 138, 15, 'white');
 	return Promise.all([
 		useCapture(signIn, login, 'Вход в панель управления. Логин ' + owner, [{value: owner, box: [24, 136, 352, 44]}]),
-		useCapture(panel, overlay, panel.querySelector('img')!.alt),
+		header,
 	]);
 }
 
-export function formScreens(root: HTMLElement, user: TimewebUser, login: string, hasSettings: boolean) {
+export function formScreens(root: HTMLElement, user: TimewebUser, owner: string, hasSettings: boolean) {
+	const login = displayLogin(owner, user);
 	const credentials = root.querySelector<HTMLElement>('#credentials figure')!;
 	const rights = root.querySelector<HTMLElement>('#rights figure')!;
 	const create = root.querySelector<HTMLElement>('#create figure')!;
@@ -123,7 +150,7 @@ export function formScreens(root: HTMLElement, user: TimewebUser, login: string,
 export function userTable(users: TimewebUser[], owner: string) {
 	const result = document.querySelector<HTMLElement>('#result figure')!;
 	const columns = [...tabOrder, 'cron'] as const;
-	const names = users.map(user => owner + '_' + user.suffix);
+	const names = users.map(user => displayLogin(owner, user));
 	let overlay = '';
 	users.forEach((user, i) => {
 		const y = i * 64;

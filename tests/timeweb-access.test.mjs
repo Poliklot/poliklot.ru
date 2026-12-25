@@ -1,16 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseTimeweb, plans, options, sectionKeys, timewebKeys} from '../src/lib/timeweb-access.ts';
+import {parseTimeweb, plans, options, sectionKeys, tariffUrl, timewebKeys} from '../src/lib/timeweb-access.ts';
 
 const read = query => parseTimeweb(new URLSearchParams(query));
 
-test('the 1Сайт guide defaults to the six developer permissions', () => {
+test('access alone defaults to the six developer permissions without registration', () => {
 	const {params, errors, plan, users: [{permissions}]} = read('');
 	assert.equal(errors.size, 0);
-	assert.equal(plan, 'one');
+	assert.equal(plan, null);
+	assert.equal(params.has('plan'), false);
 	assert.equal(params.get('suffix'), 'dev');
 	assert.deepEqual(permissions, ['ftp', 'sites', 'support', 'db', 'cron', 'logs']);
 	assert.deepEqual(params.getAll('permission'), permissions);
+});
+
+test('only the selected plan determines the partner link, unrelated query parameters are discarded', () => {
+	for (const plan of Object.keys(plans)) {
+		const source = new URLSearchParams({plan, i: '999', ref: 'other', url: 'https://example.org/', partner: '999'});
+		const {params, errors} = parseTimeweb(source, [developer]);
+		assert.equal(errors.size, 0);
+		assert.deepEqual([...params.keys()], ['plan', 'user']);
+		const target = new URL(tariffUrl(parseTimeweb(params).plan));
+		assert.equal(target.origin, 'https://timeweb.com');
+		assert.deepEqual(target.searchParams.getAll('i'), ['123235']);
+		assert.equal(target.pathname, ['one', 'eterno', 'premium'].includes(plan) ? '/ru/services/cms/bitrix/' : '/ru/services/hosting/');
+		params.delete('plan');
+		const withoutPlan = parseTimeweb(params);
+		assert.equal(withoutPlan.plan, null);
+		assert.deepEqual(withoutPlan.users, [developer]);
+	}
 });
 
 test('shared links retain only the domain, login suffix and chosen rights', () => {
@@ -82,7 +100,7 @@ test('broken or mixed links and dangerous partial scopes do not fall back to def
 		invalid.append('user', value);
 		assert.ok(parseTimeweb(invalid).errors.size);
 	}
-	for (const extra of ['permission=ftp', 'suffix=dev', 'plan=unknown', 'plan=one&plan=eterno', 'owner=a&owner=b']) {
+	for (const extra of ['permission=ftp', 'suffix=dev', 'plan=', 'plan=unknown', 'plan=__proto__', 'plan=one&plan=eterno', 'owner=a&owner=b']) {
 		assert.ok(read(params + '&' + extra).errors.size, extra);
 	}
 	for (const limits of [{ftp: []}, {db: ['']}, {ftp: ['dir', 'dir2']}, {ftp: ['../admin']}, {sites: ['/']},

@@ -18,28 +18,43 @@ import logs from '../../assets/timeweb-hosting/logs.png';
 import support from '../../assets/timeweb-hosting/support.png';
 import create from '../../assets/timeweb-hosting/create.png';
 import result from '../../assets/timeweb-hosting/result.png';
-import {timewebKeys, sections, sectionKeys, timewebDefaults} from '../../lib/timeweb-access';
+import {plans, tariffUrl, timewebKeys, sections, sectionKeys, timewebDefaults, type Plan} from '../../lib/timeweb-access';
+import {tariffArrows} from '../../lib/timeweb-screenshots';
 
 const cards = {optimo, century, millennium, one: plan, eterno, premium};
+const tariffs = {classic: tariffs0, bitrix: tariffs1};
+const planKeys = Object.keys(plans) as Plan[];
 const managers = 'https://hosting.timeweb.ru/managers';
 ---
 
 <HandoffLayout service="timeweb" slug="timeweb-hosting-access" heading="Как выдать доступ к хостингу Timeweb" handoffKeys={timewebKeys}>
-	<Fragment slot="lead">Создайте отдельного пользователя для каждого специалиста. Пароль владельца и коды входа оставьте у себя.</Fragment>
+	<Fragment slot="lead"><span id="intro">Создайте отдельного пользователя для каждого специалиста.</span> Пароль владельца и коды входа оставьте у себя.</Fragment>
 
 	<p id="bad-link" role="alert" hidden>В ссылке ошибка. Попросите прислать новую ссылку, прежде чем выдавать доступ.</p>
 	<noscript>Включите JavaScript, чтобы увидеть выбранный тариф и права специалистов.</noscript>
 	<div id="instructions" hidden>
-		<details id="plan" data-cards={JSON.stringify(Object.fromEntries(Object.entries(cards).map(([k, v]) => [k, v.src])))}
-			data-groups={JSON.stringify([tariffs0.src, tariffs1.src])}>
-			<summary>Как подключить тариф «<span data-plan>1Сайт</span>»</summary>
-			<p>В <a id="tariffs" href="https://timeweb.com/ru/services/hosting/?type=premium&scrollToTariffs=true" target="_blank" rel="noopener noreferrer">тарифах хостинга Timeweb</a> выберите <strong>«<span data-plan>1Сайт</span>»</strong> и нажмите <strong>«Начать бесплатно»</strong>.</p>
-			<ArticleScreenshot {...tariffs1} mobile={plan} displayWidth={1384} arrows={[[226, 97, 119, 97], [419, 231, 394, 329]]}
-				alt="Тарифы хостинга. Карточка «1Сайт» и кнопка «Начать бесплатно»." />
-			<p>Введите свою почту, нажмите стрелку и завершите регистрацию.</p>
-			<ArticleScreenshot {...register} displayWidth={432} arrows={[[252, 76, 182, 123], [347, 65, 373, 119]]}
-				alt="Регистрация. Поле Email и кнопка справа от него." />
-		</details>
+		<section class="role-section" id="plan" aria-labelledby="plan-title">
+			<div class="role-heading"><span aria-hidden="true">01</span><h2 id="plan-title">Подключите хостинг</h2></div>
+			<div class="section-copy">
+				{planKeys.map(key => {
+					const {group, title} = plans[key];
+					const screen = tariffs[group];
+					return <template data-plan={key}>
+						<div class="registration">
+							<a id="tariffs" href={tariffUrl(key)} target="_blank" rel="sponsored noopener noreferrer">Открыть тарифы Timeweb <span aria-hidden="true">↗</span></a>
+							<span>Партнёрская ссылка</span>
+						</div>
+						<p>Найдите тариф <strong>«{title}»</strong> и нажмите <strong>«Начать бесплатно»</strong>.</p>
+						<ArticleScreenshot {...screen} mobile={cards[key]} displayWidth={screen.width / 3}
+							arrows={tariffArrows(key, false)}
+							alt={`Тариф «${title}» и кнопка «Начать бесплатно».`} />
+					</template>;
+				})}
+				<p>Введите свою почту, нажмите стрелку и завершите регистрацию.</p>
+				<ArticleScreenshot {...register} displayWidth={432} arrows={[[252, 76, 182, 123], [347, 65, 373, 119]]}
+					alt="Регистрация. Поле Email и кнопка справа от него." />
+			</div>
+		</section>
 
 		<section class="role-section" id="panel" aria-labelledby="panel-title">
 			<div class="role-heading"><span aria-hidden="true">01</span><h2 id="panel-title">Войдите в <a href="https://hosting.timeweb.ru/" target="_blank" rel="noopener noreferrer">панель хостинга</a></h2></div>
@@ -63,11 +78,11 @@ const managers = 'https://hosting.timeweb.ru/managers';
 			<section class="role-section" id="credentials" aria-labelledby="credentials-title">
 				<div class="role-heading"><span aria-hidden="true">03</span><h2 id="credentials-title">Задайте логин и пароль</h2></div>
 				<div class="section-copy">
-					<p>Оставьте начало логина, которое подставил Timeweb <span id="prefix">(в примере — <strong>site123_</strong>)</span>. Допишите <span id="suffix"><code>dev</code></span>. Весь логин — до 16 символов.</p>
+					<p>В поле «Логин» оставьте <span id="prefix">начало, которое подставил Timeweb</span>. После подчёркивания допишите <span id="suffix"><code>dev</code></span>. Весь логин — до 16 символов.</p>
 					<p>Нажмите <strong>«Сгенерировать пароль»</strong>. Сохраните полный логин и новый пароль.</p>
 					<p id="comment" hidden>В поле «Комментарий» впишите <span></span>.</p>
 					<ArticleScreenshot {...credentials} displayWidth={716} arrows={[[342, 39, 244, 72], [623, 103, 540, 147]]}
-						alt="Новый пользователь. Пример логина site123_dev. Справа от поля пароля ссылка «Сгенерировать пароль»." />
+						alt="Новый пользователь. Справа от поля пароля ссылка «Сгенерировать пароль»." />
 				</div>
 			</section>
 			<section class="role-section" id="rights" aria-labelledby="rights-title">
@@ -101,7 +116,7 @@ const managers = 'https://hosting.timeweb.ru/managers';
 				<div class="section-copy">
 					<p><span id="return-tab">Вернитесь на первую вкладку. </span>Сверьте логин и права.</p>
 					<ArticleScreenshot {...create} displayWidth={716} arrows={[[22, 389, 39, 355], [300, 641, 184, 662]]}
-						alt="Вся форма нового пользователя site123_dev. Первая вкладка и кнопка «Создать пользователя» внизу слева." />
+						alt="Форма нового пользователя. Первая вкладка и кнопка «Создать пользователя» внизу слева." />
 				</div>
 			</section>
 			<button type="button" id="next-person" hidden></button>
@@ -114,7 +129,7 @@ const managers = 'https://hosting.timeweb.ru/managers';
 					<summary>Как изменить права, сменить пароль или закрыть доступ</summary>
 					<p>В <a href={managers} target="_blank" rel="noopener noreferrer">списке пользователей</a> найдите созданный логин. Замок меняет пароль, шестерёнка открывает настройки прав. Чтобы отозвать доступ, удалите этого пользователя красным крестиком.</p>
 					<ArticleScreenshot {...result} displayWidth={760} arrows={[[519, 373, 610, 429], [646, 363, 646, 427], [723, 383, 679, 430]]}
-						alt="Строка site123_dev. Справа три кнопки — синий замок, зелёная шестерёнка и красный крестик." />
+						alt="Строка пользователя. Справа три кнопки — синий замок, зелёная шестерёнка и красный крестик." />
 				</details>
 			</div>
 		</section>
@@ -138,14 +153,20 @@ const managers = 'https://hosting.timeweb.ru/managers';
 </script>
 
 <style>
-	#plan { margin-bottom: 2rem; }
-	#plan, #result, #details, #rights ol { font-size: .98rem; line-height: 1.65; }
+	.registration { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; color: var(--guide-muted); font-size: .85rem; }
+	#plan .registration a {
+		display: inline-flex; align-items: center; gap: .6rem; padding: 0 1.15rem; min-height: 46px; border-radius: .65rem;
+		background: var(--guide-blue); color: white; font-size: 1rem; font-weight: 560; line-height: 1; text-decoration: none;
+		transition: background-color .1s;
+	}
+	#plan .registration a:hover { background: #004e9d; }
+	#result, #details, #rights ol { font-size: .98rem; line-height: 1.65; }
 	#steps, #people, #users, #send { margin-top: var(--guide-section-gap); }
 	#bad-link { color: #a42520; }
 	#details :global(p), details p { margin-top: 1.25rem; overflow-wrap: anywhere; }
 	#result { margin-top: 1.25rem; }
 	summary { color: var(--guide-blue); font-weight: 550; cursor: pointer; }
-	#plan a, .guide-end a { color: var(--guide-blue); }
+	.guide-end a { color: var(--guide-blue); }
 	#rights ol { padding-left: 1.4rem; line-height: 1.8; }
 	#rights :global(li)::marker { font-weight: 600; }
 	#people:not([hidden]) { display: flex; flex-wrap: wrap; gap: .55rem; scroll-margin-top: 6rem; }

@@ -2,10 +2,21 @@ import {isDomain} from './yandex-accounts.ts';
 
 export const timewebKeys = ['domain', 'suffix', 'permission', 'user', 'plan', 'owner'];
 export const plans = {
-	optimo: 'Optimo', century: 'Century', millennium: 'Millennium',
-	one: '1Сайт', eterno: 'Eterno', premium: 'Premium',
-};
+	optimo: {title: 'Optimo', group: 'classic', column: 0},
+	century: {title: 'Century', group: 'classic', column: 1},
+	millennium: {title: 'Millennium', group: 'classic', column: 2},
+	one: {title: '1Сайт', group: 'bitrix', column: 0},
+	eterno: {title: 'Eterno', group: 'bitrix', column: 1},
+	premium: {title: 'Premium', group: 'bitrix', column: 2},
+} as const;
 export type Plan = keyof typeof plans;
+
+export function tariffUrl(plan: Plan) {
+	const partner = '123235';
+	return plans[plan].group === 'bitrix'
+		? `https://timeweb.com/ru/services/cms/bitrix/?i=${partner}#tariffs`
+		: `https://timeweb.com/ru/services/hosting/?i=${partner}&type=classic&scrollToTariffs=true`;
+}
 
 export const sections = {
 	ftp: 'Доступ к файлам по FTP', sites: 'Работа с сайтами',
@@ -77,9 +88,11 @@ export function parseTimeweb(source: URLSearchParams, rows?: TimewebUser[]) {
 		errors.set('domain', 'Укажите домен сайта, например example.ru.');
 	} else if (domain) params.set('domain', domain);
 
-	const plan = (source.get('plan') ?? 'one') as Plan;
-	if (source.getAll('plan').length > 1 || !Object.hasOwn(plans, plan)) errors.set('plan', 'Выберите тариф.');
-	else if (source.has('plan')) params.set('plan', plan);
+	const plan = source.get('plan') as Plan | null;
+	if (plan !== null) {
+		if (source.getAll('plan').length > 1 || !Object.hasOwn(plans, plan)) errors.set('plan', 'Выберите тариф.');
+		else params.set('plan', plan);
+	}
 
 	const owner = source.get('owner')?.trim().toLowerCase() ?? '';
 	if (source.getAll('owner').length > 1 || (owner && !/^[a-z0-9][a-z0-9_-]{0,13}$/.test(owner))) {
