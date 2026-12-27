@@ -1,11 +1,16 @@
-<search class="article-search" id="search" aria-label="Поиск по статьям и инструкциям">
-	<label class="article-search-label" for="article-search-input">Поиск по статьям и инструкциям</label>
+---
+interface Props { instructions?: boolean }
+const {instructions = false} = Astro.props;
+const label = instructions ? 'Поиск по инструкциям' : 'Поиск по материалам';
+---
+<search class="article-search" id="search" aria-label={label}>
+	<label class="article-search-label" for="article-search-input">{label}</label>
 	<div class="article-search-field">
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7" /><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
-		<input id="article-search-input" type="search" placeholder="Найти материал" autocomplete="off" spellcheck="false" maxlength="160" aria-controls="articles-list" />
+		<input id="article-search-input" type="search" placeholder={instructions ? 'Сервис или задача' : 'Найти материал'} autocomplete="off" spellcheck="false" maxlength="160" aria-controls="articles-list" />
 		<button type="button" aria-label="Очистить поиск" data-search-clear hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg></button>
 	</div>
-	<a class="subscribe" href="/rss.xml" aria-label="Подписаться через RSS">
+	<a class="subscribe" href="/rss.xml" aria-label="Подписаться на материалы и инструкции через RSS">
 		<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
 			<path d="M3 3a14 14 0 0 1 14 14M3 9a8 8 0 0 1 8 8" />
 			<circle cx="4" cy="16" r="1" fill="currentColor" />
@@ -13,8 +18,9 @@
 		RSS
 	</a>
 	<p class="article-search-status" role="status" data-search-status hidden></p>
-	<noscript>Для поиска нужен JavaScript. Все материалы доступны в списке ниже.</noscript>
+	<noscript>Для поиска нужен JavaScript. Полный список доступен ниже.</noscript>
 </search>
+<div id="articles-list"><slot /></div>
 
 <script>
 	import { searchArticles, type SearchArticle } from '../lib/article-search';
@@ -22,13 +28,12 @@
 	const clear = document.querySelector<HTMLButtonElement>('[data-search-clear]');
 	const status = document.querySelector<HTMLElement>('[data-search-status]');
 	const list = document.querySelector<HTMLElement>('#articles-list');
-	const groups = list?.querySelectorAll('section') ?? [];
 	const cards = Array.from(list?.querySelectorAll<HTMLAnchorElement>('.articles-item') ?? []);
 	const articles: SearchArticle[] = cards.map((card) => ({
 		url: card.pathname,
-		accessService: card.matches('.service') ? card.textContent?.trim() : undefined,
+		service: card.dataset.searchService,
 		title: card.dataset.searchTitle ?? card.querySelector('.story-title')?.textContent ?? '',
-		description: card.dataset.searchDescription ?? card.querySelector('p')?.textContent ?? '',
+		description: [card.dataset.searchDescription, card.querySelector('p')?.textContent].filter(Boolean).join(' '),
 	}));
 	let contentPromise: Promise<boolean> | undefined;
 	let request = 0;
@@ -56,7 +61,6 @@
 	function render(query: string) {
 		const matches = new Set(searchArticles(articles, query));
 		cards.forEach((card) => { card.hidden = !matches.has(card.pathname); });
-		for (const group of groups) group.hidden = !group.querySelector('.articles-item:not([hidden])');
 		return matches.size;
 	}
 
@@ -75,7 +79,7 @@
 		const count = render(query);
 		list.removeAttribute('aria-busy');
 		status.textContent = count ? `Результатов — ${count}` : 'Ничего не найдено. Попробуйте другое слово.';
-		if (!complete) status.textContent += ' Часть материалов доступна для поиска только по заголовку и описанию.';
+		if (!complete) status.textContent += ' На части страниц поиск сработал только по заголовку и описанию.';
 	}
 	input?.addEventListener('input', () => { void updateSearch(); });
 	input?.addEventListener('search', () => { void updateSearch(); });

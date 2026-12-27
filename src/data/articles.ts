@@ -1,6 +1,11 @@
+interface Instruction {
+	service: string;
+	task: string;
+}
+
 export interface ArticleSummary {
 	slug: string;
-	accessService?: string;
+	instruction?: Instruction;
 	publishedAt: string;
 	publishedLabel: string;
 	updatedAt?: string;
@@ -12,7 +17,7 @@ export interface ArticleSummary {
 const articles: readonly ArticleSummary[] = [
 	{
 		slug: 'ramex-access',
-		accessService: 'Ramex',
+		instruction: {service: 'Ramex', task: 'Подключить заявки с сайта через API'},
 		shareImage: {src: '/share/ramex-access-2026-12-v1.jpg', alt: 'Ramex. Подключение форм сайта к CRM через API.'},
 		publishedAt: '2026-12-27',
 		publishedLabel: '27 декабря 2026',
@@ -21,7 +26,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'amocrm-access',
-		accessService: 'amoCRM',
+		instruction: {service: 'amoCRM', task: 'Направить заявки с сайта в воронку продаж'},
 		shareImage: {src: '/share/amocrm-access-2026-12-v1.jpg', alt: 'amoCRM. Заявки с сайта в воронке продаж.'},
 		publishedAt: '2026-12-27',
 		publishedLabel: '27 декабря 2026',
@@ -30,7 +35,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'yandex-smartcaptcha',
-		accessService: 'Yandex SmartCaptcha',
+		instruction: {service: 'Yandex SmartCaptcha', task: 'Защитить формы сайта от спама'},
 		shareImage: {src: '/share/yandex-smartcaptcha-2026-12-v1.jpg', alt: 'Yandex SmartCaptcha. Защита форм сайта от спама.'},
 		publishedAt: '2026-12-25',
 		publishedLabel: '25 декабря 2026',
@@ -39,7 +44,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'timeweb-hosting-access',
-		accessService: 'Timeweb Хостинг',
+		instruction: {service: 'Timeweb Хостинг', task: 'Выбрать тариф и выдать доступ к хостингу'},
 		shareImage: {src: '/share/timeweb-hosting-access-2026-12-v2.jpg', alt: 'Timeweb. Доступ к хостингу для нескольких специалистов.'},
 		publishedAt: '2026-12-25',
 		publishedLabel: '25 декабря 2026',
@@ -48,7 +53,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'mytracker-access',
-		accessService: 'MyTracker',
+		instruction: {service: 'MyTracker', task: 'Пригласить специалистов и назначить роли'},
 		shareImage: {src: '/share/mytracker-access-2026-12-v2.jpg', alt: 'MyTracker. Как пригласить специалиста, выбрать роль и настроить разрешения.'},
 		publishedAt: '2026-12-23',
 		publishedLabel: '23 декабря 2026',
@@ -57,7 +62,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'yandex-webmaster-access',
-		accessService: 'Яндекс Вебмастер',
+		instruction: {service: 'Яндекс Вебмастер', task: 'Подтвердить права на сайт и выдать доступ'},
 		shareImage: {src: '/share/yandex-webmaster-access-2026-12-v1.jpg', alt: 'Яндекс Вебмастер. Как выдать доступ к сайту и выбрать роль для специалиста.'},
 		publishedAt: '2026-12-22',
 		publishedLabel: '22 декабря 2026',
@@ -74,7 +79,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'timeweb-developer-access',
-		accessService: 'Timeweb Cloud',
+		instruction: {service: 'Timeweb Cloud', task: 'Открыть разработчику доступ к проекту'},
 		shareImage: {src: '/share/timeweb-developer-access-2026-11-v2.jpg', alt: 'Timeweb Cloud. Доступ разработчику. Настройка прав.'},
 		publishedAt: '2026-11-04',
 		publishedLabel: '4 ноября 2026',
@@ -83,7 +88,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'tailscale-mac',
-		accessService: 'Mac через Tailscale',
+		instruction: {service: 'Mac через Tailscale', task: 'Настроить удалённый доступ к компьютеру'},
 		shareImage: {src: '/share/tailscale-mac-2026-11-v1.jpg', alt: 'Tailscale. Ваш Mac — разработчик на связи. Удалённый доступ без передачи аккаунта.'},
 		publishedAt: '2026-10-31',
 		publishedLabel: '31 октября 2026',
@@ -93,7 +98,7 @@ const articles: readonly ArticleSummary[] = [
 	},
 	{
 		slug: 'yandex-metrika-handoff',
-		accessService: 'Яндекс Метрика',
+		instruction: {service: 'Яндекс Метрика', task: 'Создать счётчик и выдать доступ'},
 		shareImage: {src: '/share/yandex-metrika-handoff-2026-11-v1.jpg', alt: 'Яндекс Метрика. Создать счётчик. Передать код. Не пароль.'},
 		publishedAt: '2026-10-05',
 		publishedLabel: '5 октября 2026',
@@ -121,12 +126,17 @@ const articles: readonly ArticleSummary[] = [
 ];
 
 export const publishedArticles = [...articles].sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
-export const editorialArticles = publishedArticles.filter(article => !article.accessService);
-export const accessGuides = publishedArticles
-	.filter((article): article is ArticleSummary & {accessService: string} => Boolean(article.accessService))
-	.sort((left, right) => left.accessService.localeCompare(right.accessService, 'ru'));
+export const editorialArticles = publishedArticles.filter(article => !article.instruction);
+export const instructions = publishedArticles
+	.filter((article): article is ArticleSummary & {instruction: Instruction} => Boolean(article.instruction))
+	.sort((left, right) => left.instruction.service.localeCompare(right.instruction.service, 'ru'));
 
-export const articlesUpdatedAt = publishedArticles.reduce((latest, article) => {
-	const modifiedAt = article.updatedAt ?? article.publishedAt;
-	return modifiedAt > latest ? modifiedAt : latest;
-}, '2026-09-09');
+function lastUpdated(items: ArticleSummary[]) {
+	return items.reduce((latest, item) => {
+		const date = item.updatedAt ?? item.publishedAt;
+		return date > latest ? date : latest;
+	}, '2026-12-28');
+}
+
+export const articlesUpdatedAt = lastUpdated(editorialArticles);
+export const instructionsUpdatedAt = lastUpdated(instructions);

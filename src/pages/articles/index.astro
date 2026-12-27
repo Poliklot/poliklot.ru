@@ -6,7 +6,7 @@ import {articlesUpdatedAt} from '../../data/articles';
 import '../../styles/articles.css';
 
 const title = 'Материалы — Игорь Майоров / Poliklot';
-const description = 'Статьи Игоря Майорова о разработке, тестировании и выпуске продуктов. Инструкции по выдаче доступа к сервисам и компьютеру.';
+const description = 'Статьи Игоря Майорова о разработке, тестировании и выпуске продуктов. Идеи, эксперименты и разборы решений из практики.';
 ---
 
 <BaseLayout
@@ -17,6 +17,14 @@ const description = 'Статьи Игоря Майорова о разрабо�
 	pageType="collection"
 	dateModified={articlesUpdatedAt}
 >
+	<script is:inline slot="head">
+		// The old directory was a fragment on this page.
+		function openLegacyDirectory() {
+			if (location.hash === '#access') location.replace('/instructions/');
+		}
+		openLegacyDirectory();
+		window.addEventListener('hashchange', openLegacyDirectory);
+	</script>
 	<section class="articles-index page-width">
 		<nav class="articles-breadcrumbs" aria-label="Хлебные крошки">
 			<a href="/">Главная</a><span aria-hidden="true">/</span><span>Материалы</span>
@@ -28,11 +36,10 @@ const description = 'Статьи Игоря Майорова о разрабо�
 				<canvas width="1536" height="1024" aria-hidden="true"></canvas>
 			</div>
 			<h1>Материалы</h1>
-			<p>Статьи о разработке и выпуске продуктов, инструкции по выдаче доступа специалистам.</p>
+			<p>Идеи, эксперименты и разборы решений из практики разработки.</p>
 		</header>
 
-		<ArticleSearch />
-		<MaterialList />
+		<ArticleSearch><MaterialList /></ArticleSearch>
 	</section>
 </BaseLayout>
 

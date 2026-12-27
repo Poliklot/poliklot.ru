@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchArticles } from '../src/lib/article-search.ts';
-import { accessGuides, editorialArticles, publishedArticles } from '../src/data/articles.ts';
+import { instructions, editorialArticles, publishedArticles } from '../src/data/articles.ts';
 
 const articles = publishedArticles.map((article) => ({
-	url: `/articles/${article.slug}/`, title: article.title, description: article.description,
-	accessService: article.accessService,
+	url: `/articles/${article.slug}/`, title: article.title, description: [article.description, article.instruction?.task].join(' '),
+	service: article.instruction?.service,
 	body: article.slug === 'ephemeral-github-actions' ? 'Одноразовый runner. Kubernetes и Flutter.' : '',
 }));
 
@@ -63,23 +63,33 @@ test('the practical CI sequel is discoverable without replacing the first part',
 
 test('the reading list and the service directory cover every publication once', () => {
 	for (const slug of ['amocrm-access', 'ramex-access', 'mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access', 'yandex-smartcaptcha']) {
-		assert.ok(accessGuides.some(guide => guide.slug === slug), slug);
+		assert.ok(instructions.some(guide => guide.slug === slug), slug);
 	}
 	for (const slug of ['ephemeral-github-actions-part-2', 'ephemeral-github-actions', 'mobile-app-testing']) {
 		assert.ok(editorialArticles.some(article => article.slug === slug), slug);
 	}
-	assert.deepEqual([...accessGuides, ...editorialArticles].map(item => item.slug).sort(), publishedArticles.map(item => item.slug).sort());
+	assert.deepEqual([...instructions, ...editorialArticles].map(item => item.slug).sort(), publishedArticles.map(item => item.slug).sort());
 });
 
 test('section queries ignore incidental mentions in full text, while service searches retain the full title', () => {
 	const catalog = articles.map(article => ({...article, body: 'Статьи, инструкции и доступы'}));
 	const urls = items => items.map(item => `/articles/${item.slug}/`);
-	for (const query of ['доступ', 'Доступы', 'как выдать доступ?', 'Инструкции']) {
-		assert.deepEqual(searchArticles(catalog, query).sort(), urls(accessGuides).sort());
+	for (const query of ['доступ', 'Доступы', 'как выдать доступ?', 'Инструкции', 'Гайды']) {
+		assert.deepEqual(searchArticles(catalog, query).sort(), urls(instructions).sort());
 	}
 	assert.deepEqual(searchArticles(catalog, 'Статьи'), urls(editorialArticles));
-	for (const guide of accessGuides) {
-		assert.ok(searchArticles(catalog, guide.accessService).includes(`/articles/${guide.slug}/`));
+	for (const guide of instructions) {
+		assert.ok(searchArticles(catalog, guide.instruction.service).includes(`/articles/${guide.slug}/`));
 	}
 	assert.deepEqual(searchArticles(catalog, 'выдать доступ Mac'), ['/articles/tailscale-mac/']);
+});
+
+test('each catalog searches only its own publications and supports action names', () => {
+	const materials = articles.filter(article => !article.service);
+	const guides = articles.filter(article => article.service);
+	assert.deepEqual(searchArticles(materials, 'Ramex'), []);
+	assert.deepEqual(searchArticles(guides, 'GitHub'), []);
+	assert.deepEqual(searchArticles(materials, 'Материалы'), materials.map(article => article.url));
+	assert.equal(searchArticles(guides, 'защитить формы')[0], '/articles/yandex-smartcaptcha/');
+	assert.equal(searchArticles(guides, 'выбрать тариф')[0], '/articles/timeweb-hosting-access/');
 });

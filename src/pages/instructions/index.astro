@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleSearch from '../../components/ArticleSearch.astro';
+import InstructionList from '../../components/InstructionList.astro';
+import {instructionsUpdatedAt} from '../../data/articles';
+import key from '../../assets/instructions-key.webp';
+import '../../styles/articles.css';
+---
+
+<BaseLayout
+	title="Инструкции — Игорь Майоров / Poliklot"
+	description="Пошаговые инструкции со скриншотами для владельцев сайтов и приложений. Регистрация, настройка сервисов и выдача доступа специалистам."
+	locale="ru"
+	path="/instructions/"
+	pageType="collection"
+	dateModified={instructionsUpdatedAt}
+>
+	<section class="articles-index page-width">
+		<nav class="articles-breadcrumbs" aria-label="Хлебные крошки">
+			<a href="/">Главная</a><span aria-hidden="true">/</span><span>Инструкции</span>
+		</nav>
+		<header class="articles-hero instructions-hero">
+			<div class="articles-key" aria-hidden="true">
+				<img src={key.src} width={key.width} height={key.height} alt="" aria-hidden="true" draggable="false" />
+			</div>
+			<h1>Инструкции</h1>
+			<p>Как зарегистрироваться, настроить сервис и выдать доступ специалисту.</p>
+		</header>
+		<ArticleSearch instructions><InstructionList /></ArticleSearch>
+	</section>
+</BaseLayout>

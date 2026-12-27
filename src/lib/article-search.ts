@@ -4,7 +4,7 @@ export interface SearchArticle {
 	url: string;
 	title: string;
 	description: string;
-	accessService?: string;
+	service?: string;
 	body?: string;
 }
 
@@ -15,13 +15,13 @@ export function searchArticles(articles: readonly SearchArticle[], query: string
 	if (!terms.length) return articles.map((article) => article.url);
 	const phrase = terms.join(' ');
 	// Section names should lead to that section even when other texts mention access.
-	if (phrase === 'статьи') return articles.filter(article => !article.accessService).map(article => article.url);
-	if (['инструкции', 'доступ', 'доступы', 'выдать доступ', 'как выдать доступ', 'выдача доступа', 'передача доступов'].includes(phrase)) {
-		return articles.filter(article => article.accessService).map(article => article.url);
+	if (['материалы', 'статьи'].includes(phrase)) return articles.filter(article => !article.service).map(article => article.url);
+	if (['инструкции', 'гайды', 'доступ', 'доступы', 'выдать доступ', 'как выдать доступ', 'выдача доступа', 'передача доступов'].includes(phrase)) {
+		return articles.filter(article => article.service).map(article => article.url);
 	}
 	const index = new Fuse(articles.map((article) => ({
 		url: article.url,
-		title: normalize(article.accessService ? `Как выдать доступ ${article.accessService} ${article.title}` : article.title),
+		title: normalize(article.service ? `Инструкция Как выдать доступ ${article.service} ${article.title}` : article.title),
 		description: normalize(article.description),
 		body: normalize(article.body ?? ''),
 	})), { keys: ['title', 'description', 'body'], threshold: .2, ignoreLocation: true, ignoreFieldNorm: true, useTokenSearch: true, tokenMatch: 'all' });

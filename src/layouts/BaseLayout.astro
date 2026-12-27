@@ -44,6 +44,7 @@ const article = pageType === 'article'
 	? publishedArticles.find(({slug}) => canonical.pathname.replace(/\/$/, '') === `/articles/${slug}`)
 	: undefined;
 if (pageType === 'article' && !article) throw new Error(`Missing article metadata for ${canonical.pathname}`);
+const section = article ? (article.instruction ? '/instructions/' : '/articles/') : undefined;
 const ogImage = new URL(article?.shareImage.src ?? ogImagePath, siteUrl);
 const ogImageAlt = article?.shareImage.alt ?? defaultOgImageAlt ?? (locale === 'ru'
 	? 'Poliklot — человек на краю скалы перед огненным глазом орла, похожим на солнечное затмение.'
@@ -169,7 +170,7 @@ const structuredData = [
 		<link rel="alternate" hreflang={locale} href={canonical} />
 		{alternate && <link rel="alternate" hreflang={alternateLocale} href={alternate} />}
 		<link rel="alternate" hreflang="x-default" href={pageType === 'profile' ? siteUrl : canonical} />
-		<link rel="alternate" type="application/rss+xml" title={`Материалы — ${person.name} / ${person.alias}`} href={new URL('/rss.xml', siteUrl)} />
+		<link rel="alternate" type="application/rss+xml" title={`Материалы и инструкции — ${person.name} / ${person.alias}`} href={new URL('/rss.xml', siteUrl)} />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="shortcut icon" href="/favicon.ico" />
@@ -182,7 +183,7 @@ const structuredData = [
 	</head>
 	<body class:list={[rootClassName, {portfolio}]}>
 		<a class="skip-link" href="#content">{locale === 'ru' ? 'К содержанию' : 'Skip to content'}</a>
-		<SiteHeader locale={locale} languageHref={languageHref} home={home} />
+		<SiteHeader locale={locale} languageHref={languageHref} home={home} section={section} />
 		<main id="content" data-search-body={pageType === 'article' ? true : undefined}>
 			<slot />
 			{pageType === 'article' && <p class="article-author page-width"><a href="/#about">{person.name} / {person.alias}</a></p>}
@@ -192,7 +193,11 @@ const structuredData = [
 				<div class="footer-identity">
 					<p>© {new Date().getFullYear()} {person.name} / {person.alias}</p>
 				</div>
-				<nav class="footer-links" aria-label={locale === 'ru' ? 'Материалы и подписка' : 'Articles and subscription'}><a href="/articles/#search">{locale === 'ru' ? 'Поиск по материалам' : 'Search articles and guides (RU)'}</a><a href="/rss.xml">RSS</a></nav>
+				<nav class="footer-links" aria-label={locale === 'ru' ? 'Публикации и подписка' : 'Publications and subscription'}>
+					<a href="/articles/#search">{locale === 'ru' ? 'Материалы' : 'Articles (RU)'}</a>
+					<a href="/instructions/#search">{locale === 'ru' ? 'Инструкции' : 'Instructions (RU)'}</a>
+					<a href="/rss.xml">RSS</a>
+				</nav>
 				<a
 					class="footer-nickname"
 					href="https://mynickname.com/id1847693"

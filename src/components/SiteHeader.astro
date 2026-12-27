@@ -3,12 +3,13 @@ import {copy, type Locale} from '../data/site';
 import SoundControl from './SoundControl.astro';
 import {LinkArrow} from './GravityUI';
 
-interface Props {locale: Locale; languageHref: string; home: string;}
-const {locale, languageHref, home} = Astro.props;
+interface Props {locale: Locale; languageHref: string; home: string; section?: string;}
+const {locale, languageHref, home, section} = Astro.props;
 // Keep query strings and the running audio graph when navigating this page.
 const sectionBase = Astro.url.pathname === home ? '' : home;
 const t = copy[locale];
 const ru = locale === 'ru';
+const current = (href: string) => Astro.url.pathname === href ? 'page' : section === href ? 'location' : undefined;
 ---
 
 <header class="document-bar">
@@ -34,7 +35,10 @@ const ru = locale === 'ru';
 			<a href={sectionBase + '#projects'}>{t.projectsTitle}</a>
 			<a href={sectionBase + '#stack'}>{t.nav.stack}</a>
 			<a href={sectionBase + '#experience'}>{t.nav.experience}</a>
-			{ru && <a href="/articles/">Материалы</a>}
+			{ru && <>
+				<a href="/articles/" aria-current={current('/articles/')}>Материалы</a>
+				<a href="/instructions/" aria-current={current('/instructions/')}>Инструкции</a>
+			</>}
 		</nav>
 		<div class="header-actions">
 			<a class="language" href={languageHref} hreflang={ru ? 'en' : 'ru'} aria-label={t.alternateLabel}>
@@ -156,6 +160,7 @@ const ru = locale === 'ru';
 	svg { pointer-events: none; user-select: none; -webkit-user-drag: none; }
 	.site-nav, .header-actions { display: flex; align-items: center; gap: clamp(1.25rem, 2.55vw, 3rem); font-size: .94rem; font-weight: 500; }
 	.site-nav a, .language { min-height: 2.75rem; position: relative; }
+	.site-nav a[aria-current] { color: var(--accent); }
 	.header-actions { justify-self: end; gap: clamp(1rem, 2.1vw, 2.5rem); }
 	.language { gap: .45rem; font-size: .87rem; }
 	.header-contact {
@@ -193,16 +198,16 @@ const ru = locale === 'ru';
 		.header-contact:active, .nav-toggle:active svg { scale: .93; }
 	}
 	.nav-toggle { display: none; }
-	@media (max-width: 74rem) {
+	@media (max-width: 83rem) {
 		.site-nav, .header-actions, .document-bar-inner { gap: 1rem; }
 		.identity { gap: .55rem; }
 	}
-	@media (min-width: 62.01rem) and (max-width: 66rem) {
+	@media (min-width: 69.01rem) and (max-width: 74rem) {
 		.brand-mark { font-size: 1.22rem; }
 		.brand-mark svg { width: 2.35rem; }
 		.site-nav { gap: .75rem; }
 	}
-	@media (max-width: 62rem) {
+	@media (max-width: 69rem) {
 		.document-bar-inner { grid-template-columns: 1fr auto auto; gap: 1rem; }
 		.nav-toggle:not([hidden]) { display: grid; place-items: center; grid-column: 3; grid-row: 1; width: 2.75rem; height: 2.75rem; padding: 0; margin-right: -.55rem; background: transparent; color: inherit; border: 0; cursor: pointer; }
 		.nav-toggle[aria-expanded=false] path + path, .nav-toggle[aria-expanded=true] path:first-child { display: none; }

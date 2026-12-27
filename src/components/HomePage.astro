@@ -7,6 +7,7 @@ import Projects from './Projects.astro';
 import StackField from './StackField.astro';
 import {GravityIcon, LinkArrow} from './GravityUI';
 import MaterialList from './MaterialList.astro';
+import InstructionList from './InstructionList.astro';
 import {copy, GITHUB_URL, HH_URL, TELEGRAM_URL, profileUpdatedAt, type Locale} from '../data/site';
 import '../styles/portfolio.css';
 
@@ -79,15 +80,22 @@ const ru = locale === 'ru';
 
 	<Projects locale={locale} />
 
-	{ru && (
-		<section class="materials-stage page-width" id="materials">
+	{ru && <>
+		<section class="materials-stage page-width" id="materials" aria-labelledby="materials-title">
 			<div class="section-heading">
-				<h2>Материалы</h2>
+				<h2 id="materials-title">Материалы</h2>
 				<a href="/articles/">Все материалы <LinkArrow /></a>
 			</div>
 			<MaterialList compact />
 		</section>
-	)}
+		<section class="materials-stage page-width" id="instructions" aria-labelledby="instructions-title">
+			<div class="section-heading" id="access">
+				<h2 id="instructions-title">Инструкции</h2>
+				<a href="/instructions/">Все инструкции <LinkArrow /></a>
+			</div>
+			<InstructionList compact />
+		</section>
+	</>}
 
 	<section class="contact-stage" id="contact">
 		<div class="flight" aria-hidden="true">
