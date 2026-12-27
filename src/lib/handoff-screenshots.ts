@@ -50,6 +50,18 @@ async function loadBackground(src: string) {
 	});
 }
 
+export async function personalize(figure: HTMLElement, overlay: string, values: Value[], alt: string) {
+	const image = figure.querySelector('img')!;
+	figure.style.visibility = 'hidden';
+	try {
+		const png = await background(image.src);
+		show(figure, values, {png, overlay, alt: image.alt + ' ' + alt});
+		figure.style.removeProperty('visibility');
+	} catch {
+		figure.remove();
+	}
+}
+
 export function show(figure: HTMLElement, values: Value[], custom: {png?: string; overlay: string; alt: string; extraHeight?: number}) {
 	const link = figure.querySelector('a')!;
 	const image = link.querySelector('img')!;

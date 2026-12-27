@@ -3,13 +3,15 @@ import {metrikaRights, switches} from '../lib/metrika-handoff';
 import {myTrackerPermissions, myTrackerRoles} from '../lib/mytracker-access';
 import {hasScope, options, plans, scopes, sectionKeys, sections, suboptions} from '../lib/timeweb-access';
 import {webmasterRights, webmasterSections} from '../lib/webmaster-access';
+import {amoForms} from '../lib/amocrm';
 
-interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' | 'smartcaptcha' }
+interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' | 'smartcaptcha' | 'amocrm' }
 const {service} = Astro.props;
 const webmaster = service === 'webmaster';
 const metrika = service === 'metrika';
 const captcha = service === 'smartcaptcha';
-const roles = service === 'timeweb' || captcha ? {} : {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
+const amo = service === 'amocrm';
+const roles = service === 'timeweb' || captcha || amo ? {} : {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
 ---
 
 <div class="handoff-share" data-service={service} data-search-ignore hidden>
@@ -23,7 +25,26 @@ const roles = service === 'timeweb' || captcha ? {} : {metrika: metrikaRights, w
 	<form id="share-form" autocomplete="off" hidden>
 		<h2>Ссылка для клиента</h2>
 		<div class="fields">
-			{captcha ? <>
+			{amo ? <>
+				<label>Сайт
+					<input name="domain" inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
+				</label>
+				<label>Способ подключения
+					<select name="method">
+						<option value="oauth">Подтверждение в amoCRM</option>
+						<option value="token">Токен действующей интеграции</option>
+					</select>
+				</label>
+				<label class="wide">Название интеграции в amoCRM
+					<input name="integration" maxlength="48" placeholder="Заявки с сайта" />
+				</label>
+				<fieldset class="wide">
+					<legend>Формы сайта</legend>
+					{Object.entries(amoForms).map(([key, title]) => (
+						<label><input name="form" type="checkbox" value={key} />{title}</label>
+					))}
+				</fieldset>
+			</> : captcha ? <>
 				<label>Сайт
 					<input name="domain" required inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
 				</label>
@@ -70,7 +91,7 @@ const roles = service === 'timeweb' || captcha ? {} : {metrika: metrikaRights, w
 					))}
 				</>}
 			</>}
-			{!captcha && <div class="wide" data-specialists>
+			{!captcha && !amo && <div class="wide" data-specialists>
 				<div class="fields specialist" role="group" data-specialist>
 					<div class="wide specialist-head">
 						<h3>Специалист 1</h3>
@@ -136,7 +157,7 @@ const roles = service === 'timeweb' || captcha ? {} : {metrika: metrikaRights, w
 					</>}
 				</div>
 			</div>}
-			{!captcha && <button class="add" type="button" data-add-specialist>
+			{!captcha && !amo && <button class="add" type="button" data-add-specialist>
 				<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
 				Добавить специалиста
 			</button>}

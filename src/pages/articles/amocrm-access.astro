@@ -1,0 +1,202 @@
+---
+import HandoffLayout from '../../layouts/HandoffLayout.astro';
+import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
+import {amoKeys} from '../../lib/amocrm';
+import board from '../../assets/amocrm/board.png';
+import allow from '../../assets/amocrm/allow.png';
+import market from '../../assets/amocrm/market.png';
+import keys from '../../assets/amocrm/keys.png';
+import expiry from '../../assets/amocrm/expiry.png';
+---
+
+<HandoffLayout service="amocrm" slug="amocrm-access" heading="Как подключить заявки с сайта к amoCRM" handoffKeys={amoKeys}>
+	<Fragment slot="lead">Укажите, куда направлять заявки. Подключение подтвердит администратор amoCRM. Пароль от аккаунта останется у вас.</Fragment>
+
+	<p id="bad-link" role="alert" hidden>В ссылке ошибка. Попросите разработчика прислать новую.</p>
+	<noscript>Включите JavaScript, чтобы увидеть настройки подключения и собрать ответ для разработчика.</noscript>
+	<div id="instructions" hidden>
+		<section class="role-section" id="pipeline" aria-labelledby="pipeline-title">
+			<div class="role-heading"><span aria-hidden="true">01</span><h2 id="pipeline-title">Откройте «Сделки» в <a href="https://www.amocrm.ru/" target="_blank" rel="noopener noreferrer">amoCRM</a></h2></div>
+			<div class="section-copy">
+				<p>Скопируйте адрес из браузера. Слева вверху найдите название воронки. Этап — это название столбца, куда должна попасть заявка.</p>
+				<ArticleScreenshot {...board} displayWidth={960} arrows={[[121, 218, 48, 201], [496, 26, 380, 26], [218, 55, 152, 74], [387, 133, 304, 133]]}
+					alt="Пример. Адрес аккаунта в браузере, раздел «Сделки», воронка «Продажи» и этап «Первичный контакт»." />
+			</div>
+		</section>
+		<section class="role-section" id="routing" aria-labelledby="routing-title">
+			<div class="role-heading"><span aria-hidden="true">02</span><h2 id="routing-title">Отправьте настройки разработчику</h2></div>
+			<div class="section-copy">
+				<form id="answer" autocomplete="off">
+					<label>Адрес вашей amoCRM
+						<input id="account" required inputmode="url" autocapitalize="off" spellcheck="false" placeholder="company.amocrm.ru" />
+					</label>
+					<p id="forms" hidden></p>
+					<label id="split" hidden><input type="checkbox" />Указать настройки отдельно для каждой формы</label>
+					<div id="routes">
+						<fieldset>
+							<legend hidden></legend>
+							<label>Воронка<input required maxlength="80" placeholder="Например, Продажи" /></label>
+							<label>Этап<input required maxlength="80" placeholder="Например, Первичный контакт" /></label>
+							<label>Ответственный<input required maxlength="80" placeholder="Имя менеджера или правило" /></label>
+						</fieldset>
+					</div>
+					<button type="submit">Скопировать ответ</button>
+					<span role="status">Вставьте ответ в переписку с разработчиком.</span>
+					<textarea aria-label="Ответ для разработчика" readonly hidden></textarea>
+				</form>
+			</div>
+		</section>
+
+		<section class="role-section" id="approval" aria-labelledby="approval-title">
+			<div class="role-heading"><span aria-hidden="true">03</span><h2 id="approval-title">Подтвердите подключение в amoCRM</h2></div>
+			<div class="section-copy">
+				<p>Дождитесь ссылки от разработчика. Администратор должен открыть её и проверить, что в окне amoCRM указано приложение <strong data-integration></strong>.</p>
+				<p>Приложение запросит доступ к <strong>CRM</strong>, включая другие сделки и контакты аккаунта. Если название или права отличаются, уточните их у разработчика до подключения.</p>
+				<p>Если всё верно, выберите свой аккаунт и нажмите <strong>«Разрешить»</strong>.</p>
+				<ArticleScreenshot {...allow} displayWidth={760} arrows={[[405, 224, 461, 268], [672, 208, 599, 264]]}
+					alt="Окно amoCRM. Выбор аккаунта слева от кнопки «Разрешить»." />
+				<p>Если amoCRM просит подписать отказ от техподдержки, закройте окно и сообщите разработчику. <a href="https://www.amocrm.ru/developers/content/oauth/step-by-step">Отозвать отказ нельзя</a>.</p>
+			</div>
+		</section>
+		<section class="role-section" id="existing" aria-labelledby="existing-title">
+			<div class="role-heading"><span aria-hidden="true">03</span><h2 id="existing-title">Откройте интеграцию сайта</h2></div>
+			<div class="section-copy">
+				<p>Войдите как администратор. В <strong>«амоМаркет» → «Установленные»</strong> найдите <strong data-integration></strong>. Если такой интеграции нет, сообщите разработчику. Не создавайте новую.</p>
+				<ArticleScreenshot {...market} displayWidth={960} arrows={[[149, 479, 50, 524], [267, 40, 327, 78], [571, 127, 512, 165]]}
+					alt="амоМаркет. Вкладка «Установленные» и строка интеграции сайта." />
+				<p>На вкладке <strong>«Ключи и доступы»</strong> в блоке «Долгосрочный токен» нажмите <strong>«Сгенерировать токен»</strong>.</p>
+				<ArticleScreenshot {...keys} displayWidth={940} arrows={[[546, 18, 492, 52], [603, 324, 479, 347]]}
+					alt="Карточка интеграции. Кнопка генерации токена под секретным ключом и ID интеграции." />
+				<p>Укажите согласованную дату окончания доступа и нажмите <strong>«Подтвердить»</strong>. Сразу скопируйте токен. Повторно посмотреть его не получится.</p>
+				<ArticleScreenshot {...expiry} displayWidth={704} arrows={[[448, 165, 303, 177], [46, 221, 78, 261]]}
+					alt="Выбор даты окончания доступа и кнопка «Подтвердить»." />
+				<p>Токен даёт доступ к данным CRM. Передайте его только разработчику по одноразовой ссылке из менеджера паролей. Не вставляйте его в чат или в эту форму. Секретный ключ и код авторизации не нужны.</p>
+			</div>
+		</section>
+		<section class="role-section" aria-labelledby="check-title">
+			<div class="role-heading"><span aria-hidden="true">04</span><h2 id="check-title">Проверьте тестовую заявку</h2></div>
+			<div class="section-copy">
+				<p>После подключения разработчик отправит тестовую заявку. Проверьте, что в нужном столбце появилась одна сделка, в ней есть контакт и назначен правильный менеджер.</p>
+			</div>
+		</section>
+	</div>
+	<footer class="guide-end" data-search-ignore>
+		<p>Экраны воспроизведены на примере по справке amoCRM о <a href="https://www.amocrm.ru/support/leads/add_delete_pipeline">воронках</a>, <a href="https://www.amocrm.ru/developers/content/oauth/scopes">правах</a> и <a href="https://www.amocrm.ru/developers/content/oauth/step-by-step">подключении интеграций</a>.</p>
+	</footer>
+</HandoffLayout>
+
+<script>
+	import {parseAmo, amoAccount} from '../../lib/amocrm';
+	import {personalizeAmo} from '../../lib/amocrm-screenshots';
+	import {copyValue} from '../../lib/handoff-copy';
+
+	function setupAnswer(domain: string, forms: string[]) {
+		const form = document.querySelector<HTMLFormElement>('#answer')!;
+		const account = form.querySelector<HTMLInputElement>('#account')!;
+		const split = form.querySelector<HTMLInputElement>('#split input')!;
+		const routes = form.querySelector<HTMLElement>('#routes')!;
+		const first = routes.querySelector('fieldset')!;
+		const status = form.querySelector<HTMLElement>('[role=status]')!;
+		const fallback = form.querySelector('textarea')!;
+		const hint = status.textContent;
+		if (forms.length) {
+			const list = form.querySelector<HTMLElement>('#forms')!;
+			list.textContent = forms.join(' · ');
+			list.hidden = false;
+		}
+		if (forms.length > 1) {
+			split.parentElement!.hidden = false;
+			const groups = forms.map((name, i) => {
+				const group = i ? first.cloneNode(true) as HTMLFieldSetElement : first;
+				const legend = group.querySelector('legend')!;
+				legend.textContent = name;
+				if (i) routes.append(group);
+				return group;
+			});
+			function syncRoutes() {
+				groups.forEach((group, i) => {
+					group.querySelector('legend')!.hidden = !split.checked;
+					group.disabled = group.hidden = i > 0 && !split.checked;
+				});
+				form.querySelector<HTMLElement>('#forms')!.hidden = split.checked;
+			}
+			split.addEventListener('input', syncRoutes);
+			syncRoutes();
+		}
+		form.addEventListener('input', event => {
+			(event.target as HTMLInputElement).setCustomValidity('');
+			status.textContent = hint;
+			fallback.hidden = true;
+			fallback.value = '';
+		});
+		form.addEventListener('submit', async event => {
+			event.preventDefault();
+			const url = amoAccount(account.value);
+			account.setCustomValidity(url ? '' : 'Вставьте адрес вашего аккаунта вида company.amocrm.ru.');
+			const lines = [domain ? 'Заявки с ' + domain : 'Заявки с сайта', url];
+			if (!split.checked && forms.length) lines.push(forms.join(', '));
+			for (const group of routes.querySelectorAll('fieldset:enabled')) {
+				if (split.checked) lines.push('', group.querySelector('legend')!.textContent!);
+				for (const input of group.querySelectorAll('input')) {
+					const value = input.value.trim();
+					input.setCustomValidity(value ? '' : 'Заполните поле.');
+					lines.push(input.labels![0].textContent!.trim() + ' — ' + value);
+				}
+			}
+			if (!form.reportValidity()) return;
+			const answer = lines.join('\n');
+			try {
+				await navigator.clipboard.writeText(answer);
+				status.textContent = 'Скопировано. Вставьте ответ в чат с разработчиком.';
+			} catch {
+				fallback.value = answer;
+				fallback.hidden = false;
+				fallback.select();
+				status.textContent = 'Скопируйте выделенный текст и отправьте разработчику.';
+			}
+		});
+	}
+
+	const {errors, domain, integration, forms, method} = parseAmo(new URLSearchParams(location.search));
+	if (errors.size) {
+		document.querySelector<HTMLElement>('#bad-link')!.hidden = false;
+	} else {
+		if (domain) document.querySelector('[data-domain]')!.textContent = ' ' + domain;
+		document.querySelector(method === 'token' ? '#approval' : '#existing')!.remove();
+		const name = document.querySelector('[data-integration]')!;
+		if (method === 'token') name.replaceChildren(copyValue(integration, 'название интеграции'));
+		else name.textContent = '«' + integration + '»';
+		setupAnswer(domain, forms);
+		void personalizeAmo(integration);
+		document.querySelector<HTMLElement>('#instructions')!.hidden = false;
+	}
+</script>
+
+<style>
+	#bad-link { color: #a42520; }
+	#answer { background: var(--guide-soft); padding: clamp(1rem, 3vw, 1.5rem); border-radius: 1rem; }
+	#answer p { font-size: .9rem; line-height: 1.5; margin-top: 1rem; color: #515154; }
+	#answer label { display: grid; min-width: 0; gap: .45rem; font-size: .94rem; font-weight: 560; }
+	#answer #split:not([hidden]) { display: flex; padding: .8rem 0; align-items: center; cursor: pointer; font-weight: 430; }
+	#answer fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border: 0; padding: 0; margin: 1rem 0; }
+	#answer fieldset[hidden] { display: none; }
+	#answer fieldset + fieldset { padding-top: 1rem; border-top: 1px solid var(--guide-line); }
+	#answer legend { padding-right: .65rem; font-weight: 600; }
+	#answer fieldset label:last-child { grid-column: 1/-1; }
+	#answer input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--guide-blue); flex: none; }
+	#answer input:not([type=checkbox]), #answer textarea {
+		width: 100%; min-width: 0; padding: .65rem .8rem; min-height: 46px; font: 400 1rem/1.35 var(--font); color: var(--guide-ink);
+		border: 1px solid #87878e; border-radius: .55rem; background: white; transition: border-color .1s, box-shadow .1s;
+	}
+	#answer textarea { margin-top: 1rem; min-width: 100%; max-width: 100%; min-height: 11rem; resize: vertical; }
+	#answer input:not([type=checkbox]):focus, #answer textarea:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+	#answer button { padding: .85rem 1rem; color: white; border: 0; border-radius: .65rem; background: var(--guide-blue); cursor: pointer; font: 560 1rem/1.2 var(--font); transition: background-color .1s; }
+	#answer button:hover { background: #004e9d; }
+	#answer [role=status] { display: block; font-size: .85rem; line-height: 1.5; color: #515154; margin-top: .65rem; }
+	[data-integration] { overflow-wrap: anywhere; }
+	.guide-end a { color: var(--guide-blue); }
+	@media (max-width: 680px) {
+		#answer fieldset { grid-template-columns: minmax(0,1fr); }
+		#answer button { width: 100%; }
+	}
+</style>

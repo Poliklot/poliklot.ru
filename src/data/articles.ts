@@ -11,6 +11,15 @@ export interface ArticleSummary {
 
 const articles: readonly ArticleSummary[] = [
 	{
+		slug: 'amocrm-access',
+		accessService: 'amoCRM',
+		shareImage: {src: '/share/amocrm-access-2026-12-v1.jpg', alt: 'amoCRM. Заявки с сайта в воронке продаж.'},
+		publishedAt: '2026-12-27',
+		publishedLabel: '27 декабря 2026',
+		title: 'Как подключить заявки с сайта к amoCRM',
+		description: 'Как выбрать воронку, этап и ответственного за заявки, выдать доступ интеграции и проверить первую сделку в amoCRM.',
+	},
+	{
 		slug: 'yandex-smartcaptcha',
 		accessService: 'Yandex SmartCaptcha',
 		shareImage: {src: '/share/yandex-smartcaptcha-2026-12-v1.jpg', alt: 'Yandex SmartCaptcha. Защита форм сайта от спама.'},

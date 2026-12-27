@@ -5,6 +5,7 @@ import {parseCaptcha} from './smartcaptcha';
 import {hasScope, parseTimeweb, type Section, type TimewebUser} from './timeweb-access';
 import {parseWebmaster} from './webmaster-access';
 import {yandexRecipients} from './yandex-accounts';
+import {parseAmo} from './amocrm';
 
 function readLink(service: string, query: URLSearchParams) {
 	if (service === 'mytracker') return readMyTrackerLink(query);
@@ -64,14 +65,24 @@ function setupRows<T>(form: HTMLFormElement, service: string, recipients: T[], u
 }
 
 export function setupShare(form: HTMLFormElement, service: string, query: URLSearchParams, updateLink: () => void) {
-	if (service === 'smartcaptcha') {
-		const {params} = parseCaptcha(query);
-		const fields = form.querySelectorAll<HTMLInputElement>('input[name]');
-		for (const field of fields) field.value = params.get(field.name) ?? '';
+	if (service === 'smartcaptcha' || service === 'amocrm') {
+		const parse = service === 'amocrm' ? parseAmo : parseCaptcha;
+		const {params} = parse(query);
+		const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]');
+		for (const field of fields) {
+			if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+				field.checked = params.getAll(field.name).includes(field.value);
+			} else field.value = params.get(field.name) ?? field.value;
+		}
 		return () => {
 			const source = new URLSearchParams();
-			for (const field of fields) source.set(field.name, field.value);
-			const result = parseCaptcha(source);
+			for (const [key, value] of new FormData(form)) if (typeof value === 'string') source.append(key, value);
+			const result = parse(source);
+			if ('integration' in result) {
+				const name = form.querySelector<HTMLInputElement>('[name=integration]')!;
+				name.required = result.method === 'token';
+				name.placeholder = name.required ? 'Название действующей интеграции' : result.integration;
+			}
 			for (const field of fields) field.setCustomValidity(result.errors.get(field.name) ?? '');
 			return result;
 		};

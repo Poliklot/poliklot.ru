@@ -1,20 +1,8 @@
-import {background, show, text, type Value} from './handoff-screenshots';
+import {personalize, text, type Value} from './handoff-screenshots';
 
 function label(value: string, x: number, y: number, width: number, fill = 'white', color = '#181c22', size = 14) {
 	return `<rect x="${x - 1}" y="${y - 16}" width="${width}" height="21" fill="${fill}"/>` +
 		text(value, x, y, width, size, color);
-}
-
-async function personalize(figure: HTMLElement, overlay: string, values: Value[], alt: string) {
-	const image = figure.querySelector('img')!;
-	figure.style.visibility = 'hidden';
-	try {
-		const png = await background(image.src);
-		show(figure, values, {png, overlay, alt: image.alt + ' ' + alt});
-		figure.style.removeProperty('visibility');
-	} catch {
-		figure.remove();
-	}
 }
 
 export function personalizeCaptcha(name: string, host: string) {

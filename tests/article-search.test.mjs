@@ -41,6 +41,12 @@ test('Timeweb search distinguishes the hosting plan from Cloud access', () => {
 	assert.equal(searchArticles(articles, '1Сайт')[0], hosting);
 });
 
+test('amoCRM handoff is discoverable by service and lead routing', () => {
+	for (const query of ['amoCRM', 'amo crm', 'заявки воронку']) {
+		assert.equal(searchArticles(articles, query)[0], '/articles/amocrm-access/', query);
+	}
+});
+
 test('the practical CI sequel is discoverable without replacing the first part', () => {
 	assert.deepEqual(searchArticles(articles, 'Python S3'), ['/articles/ephemeral-github-actions-part-2/']);
 	assert.deepEqual(searchArticles(articles, 'удаление VPS'), ['/articles/ephemeral-github-actions-part-2/']);
@@ -50,7 +56,7 @@ test('the practical CI sequel is discoverable without replacing the first part',
 });
 
 test('the reading list and the service directory cover every publication once', () => {
-	for (const slug of ['mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access', 'yandex-smartcaptcha']) {
+	for (const slug of ['amocrm-access', 'mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access', 'yandex-smartcaptcha']) {
 		assert.ok(accessGuides.some(guide => guide.slug === slug), slug);
 	}
 	for (const slug of ['ephemeral-github-actions-part-2', 'ephemeral-github-actions', 'mobile-app-testing']) {
