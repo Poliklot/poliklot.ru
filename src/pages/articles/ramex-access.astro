@@ -2,12 +2,11 @@
 import HandoffLayout from '../../layouts/HandoffLayout.astro';
 import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
 import {crmForms} from '../../lib/crm-handoff';
-import {ramexKeys} from '../../lib/ramex';
 import menu from '../../assets/ramex/menu.png';
 import api from '../../assets/ramex/api.png';
 ---
 
-<HandoffLayout service="ramex" slug="ramex-access" heading="Как подключить заявки с сайта к Ramex" handoffKeys={ramexKeys}>
+<HandoffLayout service="ramex" slug="ramex-access" heading="Как подключить заявки с сайта к Ramex" handoffKeys={['domain', 'form']}>
 	<Fragment slot="lead">Для подключения разработчику нужны документация и ключ API. Пароль от Ramex останется у вас.</Fragment>
 
 	<p id="bad-link" role="alert" hidden>В ссылке ошибка. Попросите разработчика прислать новую.</p>
@@ -41,17 +40,14 @@ import api from '../../assets/ramex/api.png';
 		<section class="role-section" aria-labelledby="check-title">
 			<div class="role-heading"><span aria-hidden="true">03</span><h2 id="check-title">Проверьте заявки</h2></div>
 			<div class="section-copy">
-				<p id="second" data-search-ignore hidden>Для тех же форм <a>подготовьте доступ к amoCRM</a>.</p>
-				<p>После подключения разработчик отправит по одной тестовой заявке из каждой формы. Найдите их <span id="destination">в Ramex</span>, сверьте номера телефонов и проверьте, нет ли дублей.</p>
+				<p>После подключения разработчик отправит по одной тестовой заявке из каждой формы. Найдите их в Ramex, сверьте номера телефонов и проверьте, нет ли дублей.</p>
 				<table aria-label="Проверка заявок" data-search-ignore hidden>
-					<thead><tr><th scope="col">Форма сайта</th><th scope="col">Ramex</th><th scope="col" hidden>amoCRM</th></tr></thead>
+					<thead><tr><th scope="col">Форма сайта</th><th scope="col">Ramex</th></tr></thead>
 					<tbody>
 						{Object.entries(crmForms).map(([key, title]) => (
 							<tr data-form={key} hidden>
 								<th scope="row">{title}</th>
-								{['Ramex', 'amoCRM'].map(crm => (
-									<td hidden={crm === 'amoCRM'}><label><input type="checkbox" aria-label={title + ' в ' + crm} /></label></td>
-								))}
+								<td><label><input type="checkbox" aria-label={title + ' в Ramex'} /></label></td>
 							</tr>
 						))}
 					</tbody>
@@ -66,9 +62,9 @@ import api from '../../assets/ramex/api.png';
 </HandoffLayout>
 
 <script>
-	import {parseRamex} from '../../lib/ramex';
+	import {parseCrmForms} from '../../lib/crm-handoff';
 
-	const {params, errors, domain, forms, amoLink} = parseRamex(new URLSearchParams(location.search));
+	const {params, errors, domain, forms} = parseCrmForms(new URLSearchParams(location.search));
 	if (errors.size) {
 		document.querySelector<HTMLElement>('#instructions')!.hidden = true;
 		document.querySelector<HTMLElement>('#bad-link')!.hidden = false;
@@ -84,12 +80,6 @@ import api from '../../assets/ramex/api.png';
 			'mailto:support@ramex.ru?subject=' + encodeURIComponent('Подключение форм сайта') + '&body=' + encodeURIComponent(request.textContent!);
 
 		const table = document.querySelector<HTMLTableElement>('#instructions table')!;
-		if (amoLink) {
-			document.querySelector<HTMLAnchorElement>('#second a')!.href = amoLink;
-			document.querySelector<HTMLElement>('#second')!.hidden = false;
-			document.querySelector('#destination')!.textContent = 'в обеих CRM';
-			for (const row of table.rows) row.cells[2].hidden = false;
-		}
 		for (const row of table.tBodies[0].rows) row.hidden = !params.has('form', row.dataset.form!);
 		table.hidden = !forms.length;
 		document.querySelector<HTMLElement>('#cart')!.hidden = !cart;

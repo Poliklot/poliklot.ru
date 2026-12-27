@@ -6,7 +6,7 @@ import {hasScope, parseTimeweb, type Section, type TimewebUser} from './timeweb-
 import {parseWebmaster} from './webmaster-access';
 import {yandexRecipients} from './yandex-accounts';
 import {parseAmo} from './amocrm';
-import {parseRamex} from './ramex';
+import {parseCrmForms} from './crm-handoff';
 
 function readLink(service: string, query: URLSearchParams) {
 	if (service === 'mytracker') return readMyTrackerLink(query);
@@ -67,7 +67,15 @@ function setupRows<T>(form: HTMLFormElement, service: string, recipients: T[], u
 
 export function setupShare(form: HTMLFormElement, service: string, query: URLSearchParams, updateLink: () => void) {
 	if (service === 'smartcaptcha' || service === 'amocrm' || service === 'ramex') {
-		const parse = {amocrm: parseAmo, ramex: parseRamex, smartcaptcha: parseCaptcha}[service];
+		function parse(source: URLSearchParams) {
+			if (service === 'ramex') return parseCrmForms(source);
+			if (service === 'smartcaptcha') return parseCaptcha(source);
+			const result = parseAmo(source);
+			const name = form.querySelector<HTMLInputElement>('[name=integration]')!;
+			name.required = result.method === 'token';
+			name.placeholder = name.required ? 'Название действующей интеграции' : result.integration;
+			return result;
+		}
 		const {params} = parse(query);
 		const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]');
 		for (const field of fields) {
@@ -79,11 +87,6 @@ export function setupShare(form: HTMLFormElement, service: string, query: URLSea
 			const source = new URLSearchParams();
 			for (const [key, value] of new FormData(form)) if (typeof value === 'string') source.append(key, value);
 			const result = parse(source);
-			if ('integration' in result) {
-				const name = form.querySelector<HTMLInputElement>('[name=integration]')!;
-				name.required = result.method === 'token';
-				name.placeholder = name.required ? 'Название действующей интеграции' : result.integration;
-			}
 			for (const field of fields) field.setCustomValidity(result.errors.get(field.name) ?? '');
 			return result;
 		};

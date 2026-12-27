@@ -45,10 +45,6 @@ const roles = service === 'timeweb' || captcha || crm ? {} : {metrika: metrikaRi
 						<label><input name="form" type="checkbox" value={key} />{title}</label>
 					))}
 				</fieldset>
-				{service === 'ramex' && <fieldset class="wide">
-					<legend>Вторая CRM</legend>
-					<label><input name="also" type="checkbox" value="amocrm" />Добавить инструкцию для amoCRM с теми же формами</label>
-				</fieldset>}
 			</> : captcha ? <>
 				<label>Сайт
 					<input name="domain" required inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
