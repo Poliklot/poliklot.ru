@@ -11,6 +11,15 @@ export interface ArticleSummary {
 
 const articles: readonly ArticleSummary[] = [
 	{
+		slug: 'ramex-access',
+		accessService: 'Ramex',
+		shareImage: {src: '/share/ramex-access-2026-12-v1.jpg', alt: 'Ramex. Подключение форм сайта к CRM через API.'},
+		publishedAt: '2026-12-27',
+		publishedLabel: '27 декабря 2026',
+		title: 'Как подключить заявки с сайта к Ramex',
+		description: 'Где в Ramex (Рамекс) найти документацию и ключ API для форм сайта, как передать их разработчику и проверить заявки в CRM.',
+	},
+	{
 		slug: 'amocrm-access',
 		accessService: 'amoCRM',
 		shareImage: {src: '/share/amocrm-access-2026-12-v1.jpg', alt: 'amoCRM. Заявки с сайта в воронке продаж.'},

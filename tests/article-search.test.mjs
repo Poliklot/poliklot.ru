@@ -47,6 +47,12 @@ test('amoCRM handoff is discoverable by service and lead routing', () => {
 	}
 });
 
+test('Ramex handoff is searchable by name and site integration', () => {
+	for (const query of ['Ramex', 'Ramix', 'Рамекс', 'Рамикс', 'ключ API для форм']) {
+		assert.equal(searchArticles(articles, query)[0], '/articles/ramex-access/', query);
+	}
+});
+
 test('the practical CI sequel is discoverable without replacing the first part', () => {
 	assert.deepEqual(searchArticles(articles, 'Python S3'), ['/articles/ephemeral-github-actions-part-2/']);
 	assert.deepEqual(searchArticles(articles, 'удаление VPS'), ['/articles/ephemeral-github-actions-part-2/']);
@@ -56,7 +62,7 @@ test('the practical CI sequel is discoverable without replacing the first part',
 });
 
 test('the reading list and the service directory cover every publication once', () => {
-	for (const slug of ['amocrm-access', 'mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access', 'yandex-smartcaptcha']) {
+	for (const slug of ['amocrm-access', 'ramex-access', 'mytracker-access', 'tailscale-mac', 'timeweb-developer-access', 'timeweb-hosting-access', 'yandex-metrika-handoff', 'yandex-webmaster-access', 'yandex-smartcaptcha']) {
 		assert.ok(accessGuides.some(guide => guide.slug === slug), slug);
 	}
 	for (const slug of ['ephemeral-github-actions-part-2', 'ephemeral-github-actions', 'mobile-app-testing']) {

@@ -6,6 +6,7 @@ import {hasScope, parseTimeweb, type Section, type TimewebUser} from './timeweb-
 import {parseWebmaster} from './webmaster-access';
 import {yandexRecipients} from './yandex-accounts';
 import {parseAmo} from './amocrm';
+import {parseRamex} from './ramex';
 
 function readLink(service: string, query: URLSearchParams) {
 	if (service === 'mytracker') return readMyTrackerLink(query);
@@ -65,8 +66,8 @@ function setupRows<T>(form: HTMLFormElement, service: string, recipients: T[], u
 }
 
 export function setupShare(form: HTMLFormElement, service: string, query: URLSearchParams, updateLink: () => void) {
-	if (service === 'smartcaptcha' || service === 'amocrm') {
-		const parse = service === 'amocrm' ? parseAmo : parseCaptcha;
+	if (service === 'smartcaptcha' || service === 'amocrm' || service === 'ramex') {
+		const parse = {amocrm: parseAmo, ramex: parseRamex, smartcaptcha: parseCaptcha}[service];
 		const {params} = parse(query);
 		const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]');
 		for (const field of fields) {

@@ -1,22 +1,9 @@
-import {isDomain} from './yandex-accounts.ts';
+import {parseCrmForms} from './crm-handoff.ts';
 
 export const amoKeys = ['domain', 'integration', 'form', 'method'];
-export const amoForms = {
-	callback: 'Обратный звонок',
-	product: 'Запрос из карточки товара',
-	cart: 'Расчёт корзины',
-	order: 'Оформление заказа',
-	feedback: 'Обратная связь',
-};
 
 export function parseAmo(source: URLSearchParams) {
-	const params = new URLSearchParams();
-	const errors = new Map<string, string>();
-	const raw = source.get('domain')?.trim() ?? '';
-	const domain = raw.replace(/^https?:\/\//i, '').split(/[/?#]/)[0].toLowerCase();
-	if (source.getAll('domain').length > 1 || (raw && !isDomain(domain))) {
-		errors.set('domain', 'Укажите домен сайта, например example.ru.');
-	} else if (domain) params.set('domain', domain);
+	const {params, errors, domain, forms} = parseCrmForms(source);
 
 	const method = source.get('method') ?? 'oauth';
 	if (source.getAll('method').length > 1 || !['oauth', 'token'].includes(method)) {
@@ -30,15 +17,6 @@ export function parseAmo(source: URLSearchParams) {
 		errors.set('integration', 'Укажите название действующей интеграции.');
 	} else if (name) params.set('integration', name);
 
-	const forms: string[] = [];
-	for (const key of new Set(source.getAll('form'))) {
-		if (!Object.hasOwn(amoForms, key)) {
-			errors.set('form', 'Проверьте список форм.');
-			continue;
-		}
-		params.append('form', key);
-		forms.push(amoForms[key as keyof typeof amoForms]);
-	}
 	const integration = name || (domain && domain.length <= 38 ? 'Заявки с ' + domain : 'Заявки с сайта');
 	return {params, errors, domain, integration, forms, method};
 }

@@ -3,15 +3,16 @@ import {metrikaRights, switches} from '../lib/metrika-handoff';
 import {myTrackerPermissions, myTrackerRoles} from '../lib/mytracker-access';
 import {hasScope, options, plans, scopes, sectionKeys, sections, suboptions} from '../lib/timeweb-access';
 import {webmasterRights, webmasterSections} from '../lib/webmaster-access';
-import {amoForms} from '../lib/amocrm';
+import {crmForms} from '../lib/crm-handoff';
 
-interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' | 'smartcaptcha' | 'amocrm' }
+interface Props { service: 'metrika' | 'webmaster' | 'mytracker' | 'timeweb' | 'smartcaptcha' | 'amocrm' | 'ramex' }
 const {service} = Astro.props;
 const webmaster = service === 'webmaster';
 const metrika = service === 'metrika';
 const captcha = service === 'smartcaptcha';
 const amo = service === 'amocrm';
-const roles = service === 'timeweb' || captcha || amo ? {} : {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
+const crm = amo || service === 'ramex';
+const roles = service === 'timeweb' || captcha || crm ? {} : {metrika: metrikaRights, webmaster: webmasterRights, mytracker: myTrackerRoles}[service];
 ---
 
 <div class="handoff-share" data-service={service} data-search-ignore hidden>
@@ -25,25 +26,29 @@ const roles = service === 'timeweb' || captcha || amo ? {} : {metrika: metrikaRi
 	<form id="share-form" autocomplete="off" hidden>
 		<h2>Ссылка для клиента</h2>
 		<div class="fields">
-			{amo ? <>
-				<label>Сайт
+			{crm ? <>
+				<label class:list={{wide: !amo}}>Сайт
 					<input name="domain" inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
 				</label>
-				<label>Способ подключения
+				{amo && <label>Способ подключения
 					<select name="method">
 						<option value="oauth">Подтверждение в amoCRM</option>
 						<option value="token">Токен действующей интеграции</option>
 					</select>
-				</label>
-				<label class="wide">Название интеграции в amoCRM
+				</label>}
+				{amo && <label class="wide">Название интеграции в amoCRM
 					<input name="integration" maxlength="48" placeholder="Заявки с сайта" />
-				</label>
+				</label>}
 				<fieldset class="wide">
 					<legend>Формы сайта</legend>
-					{Object.entries(amoForms).map(([key, title]) => (
+					{Object.entries(crmForms).map(([key, title]) => (
 						<label><input name="form" type="checkbox" value={key} />{title}</label>
 					))}
 				</fieldset>
+				{service === 'ramex' && <fieldset class="wide">
+					<legend>Вторая CRM</legend>
+					<label><input name="also" type="checkbox" value="amocrm" />Добавить инструкцию для amoCRM с теми же формами</label>
+				</fieldset>}
 			</> : captcha ? <>
 				<label>Сайт
 					<input name="domain" required inputmode="url" placeholder="example.ru" autocapitalize="off" spellcheck="false" />
@@ -91,7 +96,7 @@ const roles = service === 'timeweb' || captcha || amo ? {} : {metrika: metrikaRi
 					))}
 				</>}
 			</>}
-			{!captcha && !amo && <div class="wide" data-specialists>
+			{!captcha && !crm && <div class="wide" data-specialists>
 				<div class="fields specialist" role="group" data-specialist>
 					<div class="wide specialist-head">
 						<h3>Специалист 1</h3>
@@ -157,7 +162,7 @@ const roles = service === 'timeweb' || captcha || amo ? {} : {metrika: metrikaRi
 					</>}
 				</div>
 			</div>}
-			{!captcha && !amo && <button class="add" type="button" data-add-specialist>
+			{!captcha && !crm && <button class="add" type="button" data-add-specialist>
 				<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
 				Добавить специалиста
 			</button>}

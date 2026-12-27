@@ -1,0 +1,122 @@
+---
+import HandoffLayout from '../../layouts/HandoffLayout.astro';
+import ArticleScreenshot from '../../components/ArticleScreenshot.astro';
+import {crmForms} from '../../lib/crm-handoff';
+import {ramexKeys} from '../../lib/ramex';
+import menu from '../../assets/ramex/menu.png';
+import api from '../../assets/ramex/api.png';
+---
+
+<HandoffLayout service="ramex" slug="ramex-access" heading="Как подключить заявки с сайта к Ramex" handoffKeys={ramexKeys}>
+	<Fragment slot="lead">Для подключения разработчику нужны документация и ключ API. Пароль от Ramex останется у вас.</Fragment>
+
+	<p id="bad-link" role="alert" hidden>В ссылке ошибка. Попросите разработчика прислать новую.</p>
+	<div id="instructions">
+		<section class="role-section" aria-labelledby="menu-title">
+			<div class="role-heading"><span aria-hidden="true">01</span><h2 id="menu-title">Войдите в <a href="https://crmramex.ru/" target="_blank" rel="noopener noreferrer">Ramex</a></h2></div>
+			<div class="section-copy">
+				<p>Откройте <strong>«Настройки» → «Интеграция» → «Сайт»</strong>.</p>
+				<ArticleScreenshot {...menu} displayWidth={760} arrows={[[137, 357, 55, 411], [254, 567, 194, 567], [423, 567, 351, 567]]}
+					alt="В левом меню Ramex выбраны «Настройки», в следующем столбце «Интеграция», справа «Сайт»." />
+				<details>
+					<summary>Нет раздела «Сайт» или документации?</summary>
+					<p>Попросите администратора Ramex открыть этот раздел. Если его нет и у администратора, напишите в поддержку на <a id="support" href="mailto:support@ramex.ru">support@ramex.ru</a>.</p>
+					<blockquote id="request">Здравствуйте! Хотим передавать заявки с сайта<span id="site"></span> в Ramex. Доступно ли это на нашем тарифе? Пришлите, пожалуйста, документацию по API для форм сайта и подскажите, где получить ключ.</blockquote>
+				</details>
+			</div>
+		</section>
+
+		<section class="role-section" aria-labelledby="api-title">
+			<div class="role-heading"><span aria-hidden="true">02</span><h2 id="api-title">Передайте данные разработчику</h2></div>
+			<div class="section-copy">
+				<ol>
+					<li>Нажмите <strong>«Документация по работе»</strong>. Пришлите разработчику ссылку или файл без ключей. Укажите, кто будет принимать заявки.</li>
+					<li>По запросу разработчика скопируйте ключ из строки <strong>«Ваш API-key (Токен)»</strong>. Передайте его по одноразовой ссылке из менеджера паролей. Не отправляйте сам ключ или скриншот с ним в чат.</li>
+				</ol>
+				<ArticleScreenshot {...api} displayWidth={760} arrows={[[405, 251, 334, 242], [625, 227, 548, 213]]}
+					alt="На экране «API для формы сайта» ссылка на документацию расположена под ключом API. В примере ключ скрыт точками." />
+			</div>
+		</section>
+
+		<section class="role-section" aria-labelledby="check-title">
+			<div class="role-heading"><span aria-hidden="true">03</span><h2 id="check-title">Проверьте заявки</h2></div>
+			<div class="section-copy">
+				<p id="second" data-search-ignore hidden>Для тех же форм <a>подготовьте доступ к amoCRM</a>.</p>
+				<p>После подключения разработчик отправит по одной тестовой заявке из каждой формы. Найдите их <span id="destination">в Ramex</span>, сверьте номера телефонов и проверьте, нет ли дублей.</p>
+				<table aria-label="Проверка заявок" data-search-ignore hidden>
+					<thead><tr><th scope="col">Форма сайта</th><th scope="col">Ramex</th><th scope="col" hidden>amoCRM</th></tr></thead>
+					<tbody>
+						{Object.entries(crmForms).map(([key, title]) => (
+							<tr data-form={key} hidden>
+								<th scope="row">{title}</th>
+								{['Ramex', 'amoCRM'].map(crm => (
+									<td hidden={crm === 'amoCRM'}><label><input type="checkbox" aria-label={title + ' в ' + crm} /></label></td>
+								))}
+							</tr>
+						))}
+					</tbody>
+				</table>
+				<p id="cart" hidden>Для расчёта корзины сверьте товары, комплектацию и промокод.</p>
+			</div>
+		</section>
+	</div>
+	<footer class="guide-end" data-search-ignore>
+		<p>Экраны воспроизведены по материалам <a href="https://ramex.ru/crm-dlya-mebelnogo-biznesa/">Ramex</a> и <a href="https://www.jivo.ru/help/integrations/ramex-integrasia.html">справке Jivo</a>.</p>
+	</footer>
+</HandoffLayout>
+
+<script>
+	import {parseRamex} from '../../lib/ramex';
+
+	const {params, errors, domain, forms, amoLink} = parseRamex(new URLSearchParams(location.search));
+	if (errors.size) {
+		document.querySelector<HTMLElement>('#instructions')!.hidden = true;
+		document.querySelector<HTMLElement>('#bad-link')!.hidden = false;
+	} else {
+		for (const site of document.querySelectorAll('[data-domain], #site')) {
+			if (domain) site.textContent = ' ' + domain;
+		}
+		const cart = params.has('form', 'cart');
+		const request = document.querySelector('#request')!;
+		if (forms.length) request.append(' Формы — ' + forms.join(', ') + '.');
+		if (cart) request.append(' Как передать состав корзины, комплектацию и промокод?');
+		document.querySelector<HTMLAnchorElement>('#support')!.href =
+			'mailto:support@ramex.ru?subject=' + encodeURIComponent('Подключение форм сайта') + '&body=' + encodeURIComponent(request.textContent!);
+
+		const table = document.querySelector<HTMLTableElement>('#instructions table')!;
+		if (amoLink) {
+			document.querySelector<HTMLAnchorElement>('#second a')!.href = amoLink;
+			document.querySelector<HTMLElement>('#second')!.hidden = false;
+			document.querySelector('#destination')!.textContent = 'в обеих CRM';
+			for (const row of table.rows) row.cells[2].hidden = false;
+		}
+		for (const row of table.tBodies[0].rows) row.hidden = !params.has('form', row.dataset.form!);
+		table.hidden = !forms.length;
+		document.querySelector<HTMLElement>('#cart')!.hidden = !cart;
+	}
+</script>
+
+<style>
+	#bad-link { color: #a42520; }
+	summary { color: var(--guide-blue); cursor: pointer; font-weight: 560; }
+	details, ol { font-size: .98rem; line-height: 1.65; color: #515154; }
+	details p, details blockquote, li + li { margin-top: .75rem; }
+	details blockquote { font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; user-select: all; }
+	ol { padding-left: 1.4rem; }
+	li::marker { font-weight: 650; color: var(--guide-ink); }
+	table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: .92rem; }
+	th, td { border-bottom: 1px solid var(--guide-line); text-align: center; }
+	th { padding: .6rem .45rem; }
+	th:first-child { text-align: left; }
+	th[scope=row] { font-weight: 450; }
+	label { display: grid; min-height: 46px; place-items: center; cursor: pointer; }
+	input { width: 1.3rem; height: 1.3rem; accent-color: var(--guide-blue); cursor: pointer; }
+	@media (max-width: 900px) {
+		/* Keep the gallery controls clear of the Settings icon in the left sidebar. */
+		:global(.pswp .pswp__button--arrow) { top: auto; bottom: 0; height: 64px; }
+	}
+	@media (max-width: 430px) {
+		table { font-size: .85rem; }
+		th, td { padding-inline: .25rem; }
+	}
+</style>
